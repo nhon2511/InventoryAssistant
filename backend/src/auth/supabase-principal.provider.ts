@@ -24,6 +24,8 @@ export interface SupabaseAuthOptions {
   timeoutMs?: number;
   jwks?: JWTVerifyGetKey;
   fetcher?: typeof fetch;
+  /** Explicit loopback-only opt-in for isolated Supabase Auth integration tests. */
+  allowInsecureLocalAuthForTests?: boolean;
 }
 
 export const SUPABASE_AUTH_OPTIONS = 'SUPABASE_AUTH_OPTIONS';
@@ -45,8 +47,12 @@ export class SupabasePrincipalProvider implements VerifiedPrincipalProvider {
 
   constructor(@Inject(SUPABASE_AUTH_OPTIONS) private readonly options: SupabaseAuthOptions) {
     const url = new URL(options.projectUrl);
-    if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-      throw new Error('Supabase project URL must be an HTTPS origin');
+    const localTestOrigin = options.allowInsecureLocalAuthForTests === true
+      && url.protocol === 'http:'
+      && ['127.0.0.1', 'localhost'].includes(url.hostname)
+      && url.port !== '';
+    if ((url.protocol !== 'https:' && !localTestOrigin) || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
+      throw new Error('Supabase project URL must be an HTTPS origin (HTTP is allowed only for explicit loopback tests)');
     }
     this.issuer = `${url.origin}/auth/v1`;
     if (options.mode === 'jwks') {

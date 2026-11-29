@@ -78,12 +78,16 @@ export class EnvironmentVariables {
   SUPABASE_ANON_KEY?: string;
 
   @IsOptional()
+  @IsString({ message: 'SUPABASE_JWT_SECRET must be a string' })
+  SUPABASE_JWT_SECRET?: string;
+
+  @IsOptional()
   @IsString({ message: 'SUPABASE_SERVICE_ROLE_KEY must be a string' })
   SUPABASE_SERVICE_ROLE_KEY?: string;
 
   @IsOptional()
-  @IsString({ message: 'SUPABASE_JWT_SECRET must be a string' })
-  SUPABASE_JWT_SECRET?: string;
+  @IsString({ message: 'ROLE_PROVISIONER_ADMIN_IDS must be a comma-separated UUID list' })
+  ROLE_PROVISIONER_ADMIN_IDS?: string;
 
   @IsOptional()
   @IsString({ message: 'CORS_ORIGINS must be a string' })

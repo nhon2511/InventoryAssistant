@@ -50,7 +50,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'1bf686a97a671eccd9835df4b0e80d90cde50d4b';
+String _$authControllerHash() => r'8e753bac2384f1d8b8cf210f6a0603c3269288b4';
 
 /// Controller that manages authentication state.
 ///

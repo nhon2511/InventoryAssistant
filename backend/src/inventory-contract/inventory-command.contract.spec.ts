@@ -20,7 +20,6 @@ const command: MovementCommand = {
   method: 'POST',
   path: '/inventory/movements',
   body: { reason: 'receiving', quantity: 3 },
-  inventoryItemId: 'item-1',
   productId: 'product-1',
   locationId: 'location-1',
   delta: 3,
@@ -37,6 +36,7 @@ class FakeRunner implements InventoryTransactionRunner {
   ledger: Array<{ delta: number; balance: number }> = [];
   calls: string[] = [];
   failAppend = false;
+  inventoryMissing = false;
 
   async transaction<T>(work: (tx: InventoryTransactionPort) => Promise<T>): Promise<T> {
     let nextBalance = this.balance;
@@ -57,14 +57,34 @@ class FakeRunner implements InventoryTransactionRunner {
         };
         return null;
       },
-      lockInventory: async (id) => {
-        this.calls.push('lockInventory');
-        return {
-          id,
+      assertInventoryReferences: async () => true,
+      lockInventory: async (id) => ({
+        id,
+        productId: this.productId,
+        locationId: 'location-1',
+        quantityOnHand: nextBalance,
+        quantityReserved: this.reserved,
+      }),
+      lockInventoryForMovement: async () => {
+        this.calls.push('lockInventoryForMovement');
+        if (this.inventoryMissing) return [];
+        return [{
+          id: 'item-1',
           productId: this.productId,
           locationId: 'location-1',
           quantityOnHand: nextBalance,
           quantityReserved: this.reserved,
+          lotNumber: null,
+          expiryDate: null,
+        }];
+      },
+      createInventoryItem: async (input) => {
+        this.calls.push('createInventoryItem');
+        nextBalance = 0;
+        return {
+          id: 'item-created', productId: input.productId, locationId: input.locationId,
+          quantityOnHand: 0, quantityReserved: 0,
+          lotNumber: input.lotNumber, expiryDate: input.expiryDate,
         };
       },
       updateOnHand: async (_id, balance) => {
@@ -141,12 +161,12 @@ describe('offline inventory transaction contract', () => {
   it('orders claim, row lock, inventory update, ledger and completion atomically', async () => {
     const db = new FakeRunner();
     await expect(executeMovementContract(db, command)).resolves.toEqual({
-      kind: 'applied',
+      kind: 'applied', inventoryItemId: 'item-1',
       balance: 8,
     });
     expect(db.calls).toEqual([
       'claimOrLock',
-      'lockInventory',
+      'lockInventoryForMovement',
       'updateOnHand',
       'appendLedger',
       'completeClaim',
@@ -171,6 +191,16 @@ describe('offline inventory transaction contract', () => {
     expect(db.balance).toBe(5);
     expect(db.record).toBeNull();
     expect(db.ledger).toHaveLength(0);
+  });
+
+  it('creates a missing inventory identity and records its first inbound in one contract', async () => {
+    const db = new FakeRunner();
+    db.inventoryMissing = true;
+    await expect(executeMovementContract(db, command)).resolves.toEqual({
+      kind: 'applied', inventoryItemId: 'item-created', balance: 3,
+    });
+    expect(db.calls).toContain('createInventoryItem');
+    expect(db.ledger).toEqual([{ delta: 3, balance: 3 }]);
   });
 
   it('refuses negative, over-reserved and mismatched inventory before writing', async () => {

@@ -3,9 +3,13 @@ import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 
-/// Atomic draft/approval capability. Backend adapter intentionally pending.
+enum OrderConfirmationOutcome { applied, replay }
+
+/// Draft, read and review capability; production uses the NestJS adapter.
 abstract class OrderWorkflowRepository {
   bool get available;
+  FutureEither<List<WarehouseOrder>> list(OrderType type);
+  FutureEither<WarehouseOrder> detail(String id);
   FutureEither<WarehouseOrder> saveDraft({
     required OrderType type,
     required String createdBy,
@@ -20,5 +24,18 @@ abstract class OrderWorkflowRepository {
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
+  });
+
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required String orderId,
+    required String idempotencyKey,
+  });
+
+  FutureEither<OrderConfirmationOutcome> confirm({
+    required String orderId,
+    required OrderType type,
+    required Map<String, int> actualQuantities,
+    required String idempotencyKey,
   });
 }

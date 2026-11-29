@@ -1,7 +1,8 @@
 /// Maps to PostgreSQL ENUM `order_status`
-/// ('DRAFT', 'CONFIRMED', 'PROCESSING', 'COMPLETED', 'CANCELLED').
+/// ('DRAFT', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED').
 enum OrderStatus {
   draft('DRAFT'),
+  pending('PENDING'),
   confirmed('CONFIRMED'),
   processing('PROCESSING'),
   completed('COMPLETED'),
@@ -21,7 +22,7 @@ enum OrderStatus {
   }
 
   /// Whether the order can still be modified.
-  bool get isEditable => this == OrderStatus.draft || this == OrderStatus.confirmed;
+  bool get isEditable => this == OrderStatus.draft || this == OrderStatus.pending;
 
   /// Whether the order has reached a terminal state.
   bool get isTerminal => this == OrderStatus.completed || this == OrderStatus.cancelled;

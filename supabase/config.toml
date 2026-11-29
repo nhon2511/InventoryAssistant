@@ -1,0 +1,24 @@
+project_id = "smartwms-phase35-local"
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[api]
+enabled = false
+
+[auth]
+enabled = false
+
+[studio]
+enabled = false
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = false

@@ -30,6 +30,7 @@ enum OrderType {
 
 enum OrderStatus {
   DRAFT
+  PENDING
   CONFIRMED
   COMPLETED
   CANCELLED
@@ -99,6 +100,7 @@ model InventoryItem {
   product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
   stockLedgers StockLedger[]
+  reservations OrderInventoryReservation[]
 
   @@unique([productId, locationId, lotNumber])
   @@index([productId])
@@ -110,9 +112,12 @@ model WarehouseOrder {
   id        String   @id @default(uuid()) @db.Uuid
   orderCode String   @unique @map("order_code")
   type      String
-  status    String   @default("DRAFT")
+  status    String   @default("PENDING")
   createdBy String?  @map("created_by") @db.Uuid
   approvedBy String? @map("approved_by") @db.Uuid
+  approvedAt DateTime? @map("approved_at") @db.Timestamptz(6)
+  completedBy String? @map("completed_by") @db.Uuid
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
   note      String?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -141,10 +146,66 @@ model WarehouseOrderItem {
   order    WarehouseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product  Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   location Location?      @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  stockLedgerEvents StockLedger[]
+  reservation OrderInventoryReservation?
 
   @@index([orderId])
   @@index([productId])
   @@map("warehouse_order_items")
+}
+
+model OrderInventoryReservation {
+  orderItemId    String   @id @map("order_item_id") @db.Uuid
+  inventoryItemId String @map("inventory_item_id") @db.Uuid
+  quantity       Int
+  status         String   @default("ACTIVE")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  orderItem    WarehouseOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+
+  @@index([inventoryItemId, status], map: "order_inventory_reservations_inventory_status_idx")
+  @@map("order_inventory_reservations")
+}
+
+// Every user receives a database-backed role assignment. Signup rows are
+// marked SYSTEM_SIGNUP; administrator changes retain the granting actor.
+model TrustedUserRole {
+  userId           String   @id @map("user_id") @db.Uuid
+  role             String
+  grantedBy        String?  @map("granted_by") @db.Uuid
+  assignmentSource String   @default("ADMIN") @map("assignment_source")
+  grantedAt        DateTime @default(now()) @map("granted_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("trusted_user_roles")
+}
+
+model TrustedRoleChangeAudit {
+  id         String    @id @default(uuid()) @db.Uuid
+  targetUserId String  @map("target_user_id") @db.Uuid
+  actorId    String    @map("actor_id") @db.Uuid
+  oldRole    String    @map("old_role")
+  newRole    String    @map("new_role")
+  status     String    @default("PENDING")
+  requestedAt DateTime @default(now()) @map("requested_at") @db.Timestamptz(6)
+  appliedAt  DateTime? @map("applied_at") @db.Timestamptz(6)
+
+  @@index([targetUserId, requestedAt(sort: Desc)], map: "trusted_role_change_audit_target_idx")
+  @@map("trusted_role_change_audit")
+}
+
+model OrderAdminOverrideAudit {
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @map("order_id") @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  action    String
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([orderId, createdAt(sort: Desc)], map: "order_admin_override_audit_order_idx")
+  @@map("order_admin_override_audit")
 }
 
 // Planned in TASK-DB-04B; this model is unavailable until the migration is applied.
@@ -154,6 +215,7 @@ model StockLedger {
   transactionType String   @map("transaction_type")
   productId       String   @map("product_id") @db.Uuid
   locationId      String   @map("location_id") @db.Uuid
+  orderItemId     String?  @map("order_item_id") @db.Uuid
   delta           Int
   balance         Int
   orderId         String?  @map("order_id") @db.Uuid
@@ -165,6 +227,7 @@ model StockLedger {
   product  Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
   location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
   order WarehouseOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem WarehouseOrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
   // createdBy is an immutable auth actor snapshot, without a physical FK.
 
   @@index([inventoryItemId, createdAt(sort: Desc), id(sort: Desc)], map: "stock_ledger_item_history_idx")

@@ -3,6 +3,7 @@ import 'package:smart_wms/core/enums/order_status.dart';
 
 String orderStatusLabel(OrderStatus status) => switch (status) {
   OrderStatus.draft => 'Nháp',
+  OrderStatus.pending => 'Chờ duyệt',
   OrderStatus.confirmed => 'Đã duyệt',
   OrderStatus.processing => 'Đang xử lý',
   OrderStatus.completed => 'Hoàn tất',

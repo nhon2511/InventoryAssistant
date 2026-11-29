@@ -1,7 +1,6 @@
 import 'package:smart_wms/core/constants/app_constants.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/errors/exceptions.dart';
-import 'package:smart_wms/core/utils/order_code_generator.dart';
 import 'package:smart_wms/features/inbound/data/models/warehouse_order_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -20,25 +19,9 @@ class OutboundRemoteDataSourceImpl implements OutboundRemoteDataSource {
 
   @override
   Future<WarehouseOrderModel> createOutboundOrder({String? note}) async {
-    try {
-      final userId = _client.auth.currentUser?.id;
-      final orderCode = OrderCodeGenerator.generate(OrderType.outbound, 1);
-
-      final data = await _client
-          .from(AppConstants.warehouseOrdersTable)
-          .insert({
-            'order_code': orderCode,
-            'type': OrderType.outbound.dbValue,
-            'status': 'DRAFT',
-            'created_by': userId,
-            'note': note,
-          })
-          .select()
-          .single();
-      return WarehouseOrderModel.fromJson(data);
-    } on PostgrestException catch (e) {
-      throw ServerException(message: e.message);
-    }
+    throw const ServerException(
+      message: 'Tạo phiếu xuất trực tiếp đã tắt; hãy dùng Nest order workflow.',
+    );
   }
 
   @override
@@ -71,13 +54,8 @@ class OutboundRemoteDataSourceImpl implements OutboundRemoteDataSource {
 
   @override
   Future<void> confirmOutbound(String orderId) async {
-    try {
-      await _client.rpc<void>(
-        AppConstants.confirmOutboundOrderRpc,
-        params: {'p_order_id': orderId},
-      );
-    } on PostgrestException catch (e) {
-      throw ServerException(message: e.message);
-    }
+    throw const ServerException(
+      message: 'Direct outbound confirmation is disabled pending CP5 client integration.',
+    );
   }
 }

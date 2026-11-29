@@ -5,22 +5,17 @@ import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/auth/domain/entities/profile.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
-import 'package:smart_wms/features/inbound/domain/repositories/inbound_repository.dart';
 import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
 import 'package:smart_wms/features/orders/domain/repositories/order_workflow_repository.dart';
-import 'package:smart_wms/features/outbound/domain/repositories/outbound_repository.dart';
 
 class ReadOrdersUseCase {
-  const ReadOrdersUseCase(this.inbound, this.outbound);
-  final InboundRepository inbound;
-  final OutboundRepository outbound;
+  const ReadOrdersUseCase(this.repository);
+  final OrderWorkflowRepository repository;
   FutureEither<List<WarehouseOrder>> list(
     OrderType type,
     Profile profile,
   ) async {
-    final result = type == OrderType.inbound
-        ? await inbound.getInboundOrders()
-        : await outbound.getOutboundOrders();
+    final result = await repository.list(type);
     return result.map(
       (orders) => orders
           .where(
@@ -35,11 +30,11 @@ class ReadOrdersUseCase {
     String id,
     Profile profile,
   ) async {
-    final result = type == OrderType.inbound
-        ? await inbound.getInboundOrderById(id)
-        : await outbound.getOutboundOrderById(id);
+    final result = await repository.detail(id);
     return result.flatMap(
-      (order) => profile.role.isManagerOrAbove || order.createdBy == profile.id
+      (order) =>
+          order.type == type &&
+              (profile.role.isManagerOrAbove || order.createdBy == profile.id)
           ? Right(order)
           : const Left(
               ServerFailure(message: 'Bạn không có quyền xem phiếu này.'),
@@ -103,11 +98,12 @@ class OrderWorkspaceUseCase {
     WarehouseOrder order,
     Profile profile, {
     required bool approve,
+    required String idempotencyKey,
   }) async {
-    if (!profile.role.isManagerOrAbove || order.status != OrderStatus.draft) {
+    if (!profile.role.isManagerOrAbove || order.status != OrderStatus.pending) {
       return const Left(
         ServerFailure(
-          message: 'Chỉ Admin/Manager được duyệt hoặc từ chối phiếu nháp.',
+          message: 'Chỉ Admin/Manager được duyệt hoặc từ chối yêu cầu PENDING.',
         ),
       );
     }
@@ -116,6 +112,63 @@ class OrderWorkspaceUseCase {
       expectedStatus: order.status,
       approve: approve,
       reviewerId: profile.id,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required WarehouseOrder order,
+    required Profile profile,
+    required String idempotencyKey,
+  }) async {
+    if (!profile.role.isManagerOrAbove ||
+        order.type != OrderType.outbound ||
+        order.status != OrderStatus.confirmed) {
+      return const Left<Failure, WarehouseOrder>(
+        ServerFailure(message: 'Chỉ Admin/Manager được hủy đơn xuất đã duyệt.'),
+      );
+    }
+    return repository.cancelConfirmed(
+      orderId: order.id,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  FutureEither<OrderConfirmationOutcome> confirm(
+    WarehouseOrder order,
+    Profile profile, {
+    required Map<String, int> actualQuantities,
+    required String idempotencyKey,
+  }) async {
+    if (!profile.role.isManagerOrAbove ||
+        order.createdBy != profile.id ||
+        order.status != OrderStatus.confirmed) {
+      return const Left(
+        ServerFailure(message: 'Bạn không thể xác nhận phiếu này.'),
+      );
+    }
+    if (order.items.isEmpty ||
+        actualQuantities.length != order.items.length ||
+        idempotencyKey.trim().isEmpty ||
+        order.items.any((line) {
+          final quantity = actualQuantities[line.id];
+          return quantity == null ||
+              quantity <= 0 ||
+              quantity > line.expectedQuantity ||
+              line.locationId == null;
+        })) {
+      return const Left(
+        ServerFailure(
+          message:
+              'Nhập số lượng thực tế từ 1 đến số lượng dự kiến cho từng dòng.',
+        ),
+      );
+    }
+    return repository.confirm(
+      orderId: order.id,
+      type: order.type,
+      actualQuantities: actualQuantities,
+      idempotencyKey: idempotencyKey,
     );
   }
 }

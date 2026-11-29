@@ -9,10 +9,15 @@ import 'package:smart_wms/features/orders/domain/repositories/order_workflow_rep
 class PendingOrderWorkflowRepository implements OrderWorkflowRepository {
   const PendingOrderWorkflowRepository();
   static const failure = ServerFailure(
-    message: 'Chưa khả dụng: chờ backend lưu phiếu và dòng hàng nguyên tử, duyệt/từ chối có kiểm tra trạng thái.',
+    message: 'Chưa khả dụng: chờ Nest xử lý workflow phiếu có idempotency và reservation.',
   );
   @override
   bool get available => false;
+  @override
+  FutureEither<List<WarehouseOrder>> list(OrderType type) async =>
+      const Left(failure);
+  @override
+  FutureEither<WarehouseOrder> detail(String id) async => const Left(failure);
   @override
   FutureEither<WarehouseOrder> saveDraft({
     required OrderType type,
@@ -27,5 +32,15 @@ class PendingOrderWorkflowRepository implements OrderWorkflowRepository {
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
+  }) async => const Left(failure);
+  @override
+  FutureEither<WarehouseOrder> cancelConfirmed({required String orderId, required String idempotencyKey}) async => const Left(failure);
+  @override
+  FutureEither<OrderConfirmationOutcome> confirm({
+    required String orderId,
+    required OrderType type,
+    required Map<String, int> actualQuantities,
+    required String idempotencyKey,
   }) async => const Left(failure);
 }

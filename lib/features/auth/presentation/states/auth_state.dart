@@ -22,6 +22,13 @@ class AuthAuthenticated extends AuthState {
   final Profile profile;
 }
 
+/// Account was created but the user must confirm their email before signing in.
+class AuthConfirmationPending extends AuthState {
+  const AuthConfirmationPending(this.email);
+
+  final String email;
+}
+
 /// User is not authenticated.
 class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();

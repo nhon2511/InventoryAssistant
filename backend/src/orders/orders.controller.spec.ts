@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { ConflictException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { OrdersController } from './orders.controller.js';
 import { OrdersService } from './orders.service.js';
 import { OrderConfirmationService } from '../inventory-contract/order-confirmation.service.js';
@@ -9,7 +13,9 @@ import { ConfirmationTypeDto } from './dto/confirm-order.dto.js';
 import { VERIFIED_PRINCIPAL_PROVIDER } from '../inventory-contract/inventory-command.service.js';
 import { Reflector } from '@nestjs/core';
 
-function makeRequest(overrides?: Partial<AuthenticatedRequest>): AuthenticatedRequest {
+function makeRequest(
+  overrides?: Partial<AuthenticatedRequest>,
+): AuthenticatedRequest {
   return {
     headers: { authorization: 'Bearer test.jwt.token' },
     verifiedPrincipal: {
@@ -36,6 +42,9 @@ const SAMPLE_ORDER = {
   updatedAt: new Date('2026-11-01'),
   _count: { items: 1 },
 };
+const confirmLines = [
+  { lineId: '990e8400-e29b-41d4-a716-446655440001', actualQuantity: 2 },
+];
 
 describe('OrdersController', () => {
   let controller: OrdersController;
@@ -82,10 +91,20 @@ describe('OrdersController', () => {
     it('returns orders list matching query', async () => {
       ordersServiceMock.findAll.mockResolvedValue([SAMPLE_ORDER]);
 
-      const result = await controller.findAll({});
+      const result = await controller.findAll({}, makeRequest());
 
       expect(result).toEqual([SAMPLE_ORDER]);
-      expect(ordersServiceMock.findAll).toHaveBeenCalledWith({});
+      expect(ordersServiceMock.findAll).toHaveBeenCalledWith(
+        {},
+        '550e8400-e29b-41d4-a716-446655440001',
+        'ADMIN',
+      );
+    });
+    it('does not query orders without a verified principal', async () => {
+      await expect(
+        controller.findAll({}, makeRequest({ verifiedPrincipal: undefined })),
+      ).rejects.toThrow(InternalServerErrorException);
+      expect(ordersServiceMock.findAll).not.toHaveBeenCalled();
     });
   });
 
@@ -93,16 +112,27 @@ describe('OrdersController', () => {
     it('returns order details by id', async () => {
       ordersServiceMock.findById.mockResolvedValue(SAMPLE_ORDER);
 
-      const result = await controller.findOne({ id: SAMPLE_ORDER.id });
+      const result = await controller.findOne(
+        { id: SAMPLE_ORDER.id },
+        makeRequest(),
+      );
 
       expect(result).toEqual(SAMPLE_ORDER);
-      expect(ordersServiceMock.findById).toHaveBeenCalledWith(SAMPLE_ORDER.id);
+      expect(ordersServiceMock.findById).toHaveBeenCalledWith(
+        SAMPLE_ORDER.id,
+        '550e8400-e29b-41d4-a716-446655440001',
+        'ADMIN',
+      );
     });
 
     it('throws NotFoundException when order not found', async () => {
-      ordersServiceMock.findById.mockRejectedValue(new NotFoundException('Order not found'));
+      ordersServiceMock.findById.mockRejectedValue(
+        new NotFoundException('Order not found'),
+      );
 
-      await expect(controller.findOne({ id: 'nonexistent' })).rejects.toThrow(NotFoundException);
+      await expect(
+        controller.findOne({ id: 'nonexistent' }, makeRequest()),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -137,7 +167,7 @@ describe('OrdersController', () => {
 
       const result = await controller.reviewOrder(
         { id: SAMPLE_ORDER.id },
-        { approve: true },
+        { approve: true, idempotencyKey: 'review-key' },
         makeRequest(),
       );
 
@@ -146,6 +176,7 @@ describe('OrdersController', () => {
         SAMPLE_ORDER.id,
         true,
         '550e8400-e29b-41d4-a716-446655440001',
+        'review-key',
       );
     });
 
@@ -161,34 +192,59 @@ describe('OrdersController', () => {
   });
 
   it('returns applied result on successful confirmation', async () => {
-    const result = { kind: 'applied' as const, orderId: 'order-1', movements: 3 };
+    const result = {
+      kind: 'applied' as const,
+      orderId: 'order-1',
+      movements: 3,
+    };
     confirmSpy.mockResolvedValue(result);
 
     const response = await controller.confirm(
       { orderId: 'order-1' },
-      { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+      {
+        type: ConfirmationTypeDto.INBOUND,
+        idempotencyKey: 'key-1',
+        lines: confirmLines,
+      },
       makeRequest(),
     );
 
-    expect(response).toEqual({ kind: 'applied', orderId: 'order-1', movements: 3 });
+    expect(response).toEqual({
+      kind: 'applied',
+      orderId: 'order-1',
+      movements: 3,
+    });
     expect(confirmSpy).toHaveBeenCalledWith('test.jwt.token', {
       orderId: 'order-1',
       type: 'INBOUND',
       idempotencyKey: 'key-1',
+      lines: confirmLines,
     });
   });
 
   it('returns replay result on idempotent retry', async () => {
-    const result = { kind: 'replay' as const, orderId: 'order-1', movements: 2 };
+    const result = {
+      kind: 'replay' as const,
+      orderId: 'order-1',
+      movements: 2,
+    };
     confirmSpy.mockResolvedValue(result);
 
     const response = await controller.confirm(
       { orderId: 'order-1' },
-      { type: ConfirmationTypeDto.OUTBOUND, idempotencyKey: 'key-1' },
+      {
+        type: ConfirmationTypeDto.OUTBOUND,
+        idempotencyKey: 'key-1',
+        lines: confirmLines,
+      },
       makeRequest(),
     );
 
-    expect(response).toEqual({ kind: 'replay', orderId: 'order-1', movements: 2 });
+    expect(response).toEqual({
+      kind: 'replay',
+      orderId: 'order-1',
+      movements: 2,
+    });
   });
 
   it('throws ConflictException on idempotency conflict', async () => {
@@ -197,7 +253,11 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
     ).rejects.toThrow(ConflictException);
@@ -209,7 +269,11 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
     ).rejects.toThrow(ConflictException);
@@ -221,22 +285,30 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
     ).rejects.toThrow(ConflictException);
   });
 
-  it('throws ConflictException on domain error (order not found)', async () => {
+  it('throws NotFoundException on missing order', async () => {
     confirmSpy.mockRejectedValue(new Error('Order not found'));
 
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
-    ).rejects.toThrow(ConflictException);
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('throws ConflictException on insufficient stock', async () => {
@@ -245,7 +317,11 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.OUTBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.OUTBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
     ).rejects.toThrow(ConflictException);
@@ -257,7 +333,11 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest(),
       ),
     ).rejects.toThrow(InternalServerErrorException);
@@ -267,7 +347,11 @@ describe('OrdersController', () => {
     await expect(
       controller.confirm(
         { orderId: 'order-1' },
-        { type: ConfirmationTypeDto.INBOUND, idempotencyKey: 'key-1' },
+        {
+          type: ConfirmationTypeDto.INBOUND,
+          idempotencyKey: 'key-1',
+          lines: confirmLines,
+        },
         makeRequest({ verifiedPrincipal: undefined }),
       ),
     ).rejects.toThrow(InternalServerErrorException);

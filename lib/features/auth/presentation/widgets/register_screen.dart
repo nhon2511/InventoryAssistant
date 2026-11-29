@@ -36,6 +36,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     ref.listen(authControllerProvider, (previous, next) {
       if (next is AuthAuthenticated) {
         context.goNamed(RouteNames.home);
+      } else if (next is AuthConfirmationPending) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Tài khoản đã được tạo. Hãy xác nhận email ${next.email} rồi đăng nhập.',
+            ),
+          ),
+        );
+        context.goNamed(RouteNames.login);
       } else if (next is AuthError) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

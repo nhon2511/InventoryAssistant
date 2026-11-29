@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MinLength,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -35,7 +36,7 @@ export class ReceiveInventoryDto {
   @Min(1, { message: 'quantity must be at least 1' })
   quantity!: number;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'Số lô sản xuất',
     example: 'LOT-202611-01',
   })
@@ -56,10 +57,11 @@ export class ReceiveInventoryDto {
     description: 'Idempotency key cho giao dịch nhập',
     example: 'recv-key-001',
   })
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
+  @MinLength(1)
   @MaxLength(200)
-  idempotencyKey?: string;
+  idempotencyKey!: string;
 }
 
 export class ShipInventoryDto {
@@ -87,7 +89,7 @@ export class ShipInventoryDto {
   @Min(1, { message: 'quantity must be at least 1' })
   quantity!: number;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     description: 'Số lô sản xuất (nếu chỉ định xuất theo lô cụ thể)',
     example: 'LOT-202611-01',
   })
@@ -100,10 +102,11 @@ export class ShipInventoryDto {
     description: 'Idempotency key cho giao dịch xuất',
     example: 'ship-key-001',
   })
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
+  @MinLength(1)
   @MaxLength(200)
-  idempotencyKey?: string;
+  idempotencyKey!: string;
 }
 
 export class InventoryStockQueryDto {

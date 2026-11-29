@@ -8,6 +8,7 @@ import 'package:smart_wms/core/enums/user_role.dart';
 import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/auth/domain/entities/profile.dart';
+import 'package:smart_wms/features/auth/domain/entities/sign_up_result.dart';
 import 'package:smart_wms/features/auth/domain/repositories/auth_repository.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 import 'package:smart_wms/features/inbound/domain/repositories/inbound_repository.dart';
@@ -226,7 +227,7 @@ class PreviewRepository
   }
 
   @override
-  FutureEither<Profile> signUp({
+  FutureEither<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -238,7 +239,7 @@ class PreviewRepository
       role: UserRole.staff,
       phoneNumber: phoneNumber,
     );
-    return Right(profile!);
+    return Right(SignUpAuthenticated(profile!));
   }
 
   @override
@@ -350,9 +351,20 @@ class PreviewRepository
     )) {
       return const Left(ServerFailure(message: 'SKU hoặc mã vạch đã tồn tại.'));
     }
-    products.removeWhere((p) => p.id == product.id);
-    products.add(product);
-    return Right(product);
+    final saved = product.id.isEmpty
+        ? Product(
+            id: const Uuid().v4(),
+            sku: product.sku,
+            barcode: product.barcode,
+            name: product.name,
+            unit: product.unit,
+            minSafetyStock: product.minSafetyStock,
+            description: product.description,
+          )
+        : product;
+    products.removeWhere((p) => p.id == saved.id);
+    products.add(saved);
+    return Right(saved);
   }
 
   @override
@@ -381,9 +393,20 @@ class PreviewRepository
         ServerFailure(message: 'Mã vị trí hoặc mã vạch đã tồn tại.'),
       );
     }
-    locations.removeWhere((l) => l.id == location.id);
-    locations.add(location);
-    return Right(location);
+    final saved = location.id.isEmpty
+        ? Location(
+            id: const Uuid().v4(),
+            zoneCode: location.zoneCode,
+            aisleCode: location.aisleCode,
+            rackCode: location.rackCode,
+            binCode: location.binCode,
+            locationBarcode: location.locationBarcode,
+            maxCapacityKg: location.maxCapacityKg,
+          )
+        : location;
+    locations.removeWhere((l) => l.id == saved.id);
+    locations.add(saved);
+    return Right(saved);
   }
 
   @override
@@ -415,7 +438,7 @@ class PreviewRepository
       orderCode:
           '${type == OrderType.inbound ? "PN" : "PX"}-XEM-${orders.length + 1}',
       type: type,
-      status: OrderStatus.draft,
+      status: OrderStatus.pending,
       createdBy: createdBy,
       createdAt: DateTime.now(),
       note: note,
@@ -444,6 +467,7 @@ class PreviewRepository
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
   }) async {
     final old = orders.where((o) => o.id == orderId).firstOrNull;
     if (old == null) return const Left(missing);
@@ -469,11 +493,32 @@ class PreviewRepository
   }
 
   @override
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required String orderId,
+    required String idempotencyKey,
+  }) async => const Left(
+    ServerFailure(message: 'Preview cannot change confirmed orders.'),
+  );
+
+  @override
   FutureEither<List<WarehouseOrder>> getInboundOrders() async =>
       Right(orders.where((o) => o.type == OrderType.inbound).toList());
   @override
   FutureEither<List<WarehouseOrder>> getOutboundOrders() async =>
       Right(orders.where((o) => o.type == OrderType.outbound).toList());
+  @override
+  FutureEither<List<WarehouseOrder>> list(OrderType type) async =>
+      Right(orders.where((o) => o.type == type).toList());
+  @override
+  FutureEither<WarehouseOrder> detail(String id) => _order(id);
+  @override
+  FutureEither<OrderConfirmationOutcome> confirm({
+    required String orderId,
+    required OrderType type,
+    required Map<String, int> actualQuantities,
+    required String idempotencyKey,
+  }) async =>
+      const Left(ServerFailure(message: 'Preview không xác nhận tồn kho.'));
   FutureEither<WarehouseOrder> _order(String id) async {
     final o = orders.where((o) => o.id == id).firstOrNull;
     return o == null ? const Left(missing) : Right(o);

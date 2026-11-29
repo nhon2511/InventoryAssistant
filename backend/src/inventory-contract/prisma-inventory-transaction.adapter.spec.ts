@@ -13,6 +13,7 @@ import {
 } from './prisma-inventory-transaction.adapter.js';
 
 const now = new Date('2026-11-13T00:00:00Z');
+const itemId = '00000000-0000-4000-8000-000000000002';
 const command: MovementCommand = {
   transactionType: 'OUTBOUND',
   scopeId: '00000000-0000-4000-8000-000000000001',
@@ -20,7 +21,6 @@ const command: MovementCommand = {
   method: 'POST',
   path: '/inventory/movements',
   body: { quantity: 2 },
-  inventoryItemId: '00000000-0000-4000-8000-000000000002',
   productId: '00000000-0000-4000-8000-000000000003',
   locationId: '00000000-0000-4000-8000-000000000004',
   actorId: '00000000-0000-4000-8000-000000000005',
@@ -35,13 +35,17 @@ function fixture(existing?: IdempotencyRecord) {
     const sql = strings.join('?');
     statements.push(sql);
     if (sql.includes('set_config')) return [{ set_config: '3s' }];
+    if (sql.includes('pg_advisory_xact_lock')) return [{}];
+    if (sql.includes('EXISTS (SELECT 1 FROM public.products')) {
+      return [{ productExists: true, locationExists: true }];
+    }
     if (sql.includes('INSERT INTO public.idempotency_keys')) {
       return existing ? [] : [{ scope_id: command.scopeId }];
     }
     if (sql.includes('FROM public.idempotency_keys')) return existing ? [existing] : [];
     if (sql.includes('FROM public.inventory_items')) {
       return [{
-        id: command.inventoryItemId,
+        id: itemId,
         productId: command.productId,
         locationId: command.locationId,
         quantityOnHand: 7,
@@ -71,7 +75,7 @@ describe('Prisma transaction adapter with SQL-shaped mocks only', () => {
   it('runs claim, parameterized row lock, stock update, ledger and completion on one tx', async () => {
     const f = fixture();
     await expect(executeMovementContract(f.adapter, command)).resolves.toEqual({
-      kind: 'applied', balance: 5,
+      kind: 'applied', inventoryItemId: itemId, balance: 5,
     });
     expect(f.run).toHaveBeenCalledTimes(1);
     expect(f.run.mock.calls[0][1]).toMatchObject({
@@ -81,12 +85,12 @@ describe('Prisma transaction adapter with SQL-shaped mocks only', () => {
     expect(f.statements.some((sql) => sql.includes('FROM public.inventory_items') && sql.includes('FOR UPDATE'))).toBe(true);
     expect(f.statements.some((sql) => sql.includes('ON CONFLICT (scope_id, key) DO NOTHING'))).toBe(true);
     expect(f.updateInventory).toHaveBeenCalledWith({
-      where: { id: command.inventoryItemId }, data: { quantityOnHand: 5 },
+      where: { id: itemId }, data: { quantityOnHand: 5 },
     });
     expect(f.createLedger).toHaveBeenCalledWith({
       data: expect.objectContaining({
         transactionType: 'OUTBOUND', delta: -2, balance: 5,
-        inventoryItemId: command.inventoryItemId, createdBy: command.actorId,
+        inventoryItemId: itemId, createdBy: command.actorId,
       }),
     });
     expect(f.completeKey).toHaveBeenCalledTimes(1);
@@ -105,7 +109,7 @@ describe('Prisma transaction adapter with SQL-shaped mocks only', () => {
       requestHash: hash,
       processingStatus: 'completed',
       statusCode: 200,
-      response: { inventoryItemId: command.inventoryItemId, balance: 5 },
+      response: { inventoryItemId: itemId, balance: 5 },
       expiresAt: command.expiresAt,
     };
     const f = fixture(record);
@@ -162,7 +166,7 @@ describe('Prisma transaction adapter with SQL-shaped mocks only', () => {
     const duplicate = fixture({
       httpMethod: command.method, requestPath: command.path, requestHash: hash,
       processingStatus: 'completed', statusCode: 200,
-      response: { inventoryItemId: command.inventoryItemId, balance: 5 },
+      response: { inventoryItemId: itemId, balance: 5 },
       expiresAt: command.expiresAt,
     });
     const replay = executeMovementContract(duplicate.adapter, command);

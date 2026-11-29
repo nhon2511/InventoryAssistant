@@ -8,7 +8,7 @@ import {
   type VerifiedPrincipalProvider,
 } from './inventory-command.service.js';
 
-function fixture(role?: 'ADMIN' | 'MANAGER' | 'STAFF') {
+function fixture(role: 'ADMIN' | 'MANAGER' | 'STAFF' | undefined = 'MANAGER') {
   const claims: Array<{ scopeId: string; key: string }> = [];
   const ledger: Array<{ transactionType: string; actorId: string; delta: number }> = [];
   const tx: InventoryTransactionPort = {
@@ -16,10 +16,16 @@ function fixture(role?: 'ADMIN' | 'MANAGER' | 'STAFF') {
       claims.push({ scopeId: input.scopeId, key: input.key });
       return null;
     },
+    assertInventoryReferences: async () => true,
     lockInventory: async (id) => ({
       id, productId: 'product-1', locationId: 'location-1',
       quantityOnHand: 5, quantityReserved: 1,
     }),
+    lockInventoryForMovement: async () => [{
+      id: 'item-1', productId: 'product-1', locationId: 'location-1',
+      quantityOnHand: 5, quantityReserved: 1, lotNumber: null, expiryDate: null,
+    }],
+    createInventoryItem: async () => { throw new Error('unexpected create'); },
     updateOnHand: async () => {},
     appendLedger: async (input) => {
       ledger.push({ transactionType: input.transactionType,
@@ -43,18 +49,18 @@ function fixture(role?: 'ADMIN' | 'MANAGER' | 'STAFF') {
 }
 
 const input = {
-  idempotencyKey: 'key-1', inventoryItemId: 'item-1',
+  idempotencyKey: 'key-1',
   productId: 'product-1', locationId: 'location-1', quantity: 2,
 };
 
-describe('unwired inventory service with verified-principal port', () => {
+describe('verified-principal inventory command service', () => {
   it('derives scope/actor from provider and maps inbound/outbound signs', async () => {
     const f = fixture();
     await expect(f.service.receive('verified-token', input)).resolves.toEqual({
-      kind: 'applied', balance: 7,
+      kind: 'applied', inventoryItemId: 'item-1', balance: 7,
     });
     await expect(f.service.ship('verified-token', { ...input, idempotencyKey: 'key-2' })).resolves.toEqual({
-      kind: 'applied', balance: 3,
+      kind: 'applied', inventoryItemId: 'item-1', balance: 3,
     });
     expect(f.verifyAccessToken).toHaveBeenCalledWith('verified-token');
     expect(f.claims).toEqual([
@@ -77,7 +83,13 @@ describe('unwired inventory service with verified-principal port', () => {
   });
 
   it('rejects approval without a trusted role or for STAFF', async () => {
-    await expect(fixture().service.authorizeApproval('token')).rejects.toThrow('Trusted approval authority');
+    const untrusted = fixture();
+    untrusted.verifyAccessToken.mockResolvedValueOnce({
+      subjectId: 'verified-actor', scopeId: 'verified-scope',
+      issuer: 'https://example.supabase.co/auth/v1', audience: 'authenticated',
+      authorizationSource: 'verified-jwt', trustedRole: undefined,
+    });
+    await expect(untrusted.service.authorizeApproval('token')).rejects.toThrow('Trusted approval authority');
     await expect(fixture('STAFF').service.authorizeApproval('token')).rejects.toThrow('ADMIN or MANAGER');
     await expect(fixture('MANAGER').service.authorizeApproval('token')).resolves.toBe('verified-actor');
   });
