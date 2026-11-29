@@ -1,6 +1,6 @@
 # G3.16 canonical chain review
 
-This chain supersedes G3.7 for future review; it does not rewrite G3.7 history or authorize Production adoption.
+This reviewed compatibility chain is now the active local Supabase CLI path. It supersedes G3.7 for review; it does not rewrite G3.7 history or authorize Production adoption.
 
 | G3.16 version | Source / disposition |
 | --- | --- |
@@ -12,7 +12,9 @@ This chain supersedes G3.7 for future review; it does not rewrite G3.7 history o
 | `20261128106000` signup provisioning | Copy of the G3.15 review migration. |
 | `conditional_hardening/20261128107000` | Not in the active CLI migration path. Replaces legacy RPC with fail-closed body and revokes legacy/API/service_role/default ACLs and public helper EXECUTE only when consumer inventory and Owner approval references are supplied. |
 
-G3.14 ACL review migration is superseded by the gated hardening draft; it is not run between compatibility handoff and hardening. The unconditional G3.7 `20261128103000_cp5_authz_cutover.sql` is excluded from this chain because its commit revokes service_role and RPC rights. No legacy EXECUTE grant is added or removed before the final gate. The unsafe RPC body remains callable in the compatibility phase, so the entire compatibility chain is **not safe for Production** until all callers have moved to Nest; do not mistake preserved grants for an endorsement of the RPC.
+G3.14 ACL review migration remains a draft outside the active path: its preflight requires a fail-closed legacy RPC, while this G3.16 compatibility chain intentionally keeps the baseline RPC implementation callable until the gated cutover. Applying it here would violate the reviewed compatibility state. G3.15 signup provisioning is included unchanged as `20261128106000`. The unconditional G3.7 `20261128103000_cp5_authz_cutover.sql` is archived because its commit revokes service_role and RPC rights. No legacy EXECUTE grant is added or removed before the final gate. The unsafe RPC body remains callable in the compatibility phase, so the entire compatibility chain is **not safe for Production** until all callers have moved to Nest; do not mistake preserved grants for an endorsement of the RPC.
+
+`supabase/roles.sql` is the CLI custom-role bootstrap that runs before migrations. It creates or validates the restricted `wms_backend` role without embedding a credential or HBA rule. The role is included in the local rehearsal setup; a deployment credential remains an operator-managed concern outside this repository.
 
 ## Preconditions / caveats
 

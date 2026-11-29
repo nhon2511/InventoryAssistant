@@ -146,16 +146,7 @@ CREATE TRIGGER warehouse_orders_state_transition_guard
   BEFORE UPDATE OF status ON public.warehouse_orders
   FOR EACH ROW EXECUTE FUNCTION public.enforce_warehouse_order_transition();
 
-CREATE OR REPLACE FUNCTION public.confirm_outbound_order(p_order_id uuid)
-RETURNS void
-LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = pg_catalog
-AS $legacy_rpc$
-BEGIN
-  RAISE EXCEPTION USING ERRCODE = '0A000',
-    MESSAGE = 'Legacy RPC disabled; use the protected CP5 backend transaction.';
-END;
-$legacy_rpc$;
+-- G3.16 retains the baseline RPC implementation until all legacy callers are verified and migrated.
+-- The gated hardening draft replaces it with fail-closed behavior and revokes EXECUTE in one transaction.
 
 COMMIT;
