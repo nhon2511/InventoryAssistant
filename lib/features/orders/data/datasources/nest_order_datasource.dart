@@ -48,12 +48,18 @@ class NestOrderDataSource {
     }),
   );
 
-  Future<WarehouseOrder> review(String id, {required bool approve}) async =>
+  Future<WarehouseOrder> review(String id, {required bool approve, required String idempotencyKey}) async =>
       _parse(
         await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/review', {
           'approve': approve,
+          'idempotencyKey': idempotencyKey,
         }),
       );
+
+  Future<WarehouseOrder> cancelConfirmed(String id, {required String idempotencyKey}) async =>
+      _parse(await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/cancel', {
+        'idempotencyKey': idempotencyKey,
+      }));
 
   Future<OrderConfirmationOutcome> confirm({
     required String orderId,

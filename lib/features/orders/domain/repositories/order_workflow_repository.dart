@@ -24,6 +24,12 @@ abstract class OrderWorkflowRepository {
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
+  });
+
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required String orderId,
+    required String idempotencyKey,
   });
 
   FutureEither<OrderConfirmationOutcome> confirm({

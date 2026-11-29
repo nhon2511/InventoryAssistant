@@ -3,7 +3,7 @@ import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 import 'package:smart_wms/features/inbound/domain/repositories/inbound_repository.dart';
 
-/// Confirms an inbound order, updating its status and adding stock.
+/// Legacy contract. Remote confirmation remains disabled pending CP5 client integration.
 class ConfirmInboundOrderUseCase extends UseCase<WarehouseOrder, String> {
   const ConfirmInboundOrderUseCase(this._repository);
 

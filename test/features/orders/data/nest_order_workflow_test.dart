@@ -153,17 +153,18 @@ void main() {
         expectedStatus: status,
         approve: approve,
         reviewerId: 'untrusted-client-reviewer',
+        idempotencyKey: 'review-test-${approvals.length}',
       );
       expect(
         (await review(
-          OrderStatus.draft,
+          OrderStatus.pending,
           approve: true,
         )).getRight().toNullable()!.status,
         OrderStatus.confirmed,
       );
       expect(
         (await review(
-          OrderStatus.draft,
+          OrderStatus.pending,
           approve: false,
         )).getRight().toNullable()!.status,
         OrderStatus.cancelled,

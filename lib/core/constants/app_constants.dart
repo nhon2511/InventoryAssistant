@@ -12,7 +12,6 @@ abstract final class AppConstants {
   static const String warehouseOrderItemsTable = 'warehouse_order_items';
 
   // ── Supabase RPC Function Names ───────────────────────────────────
-  static const String confirmOutboundOrderRpc = 'confirm_outbound_order';
 
   // ── Supabase Storage Buckets ──────────────────────────────────────
   static const String productImagesBucket = 'product-images';

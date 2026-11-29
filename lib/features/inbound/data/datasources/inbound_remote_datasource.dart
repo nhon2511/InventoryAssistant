@@ -1,7 +1,6 @@
 import 'package:smart_wms/core/constants/app_constants.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/errors/exceptions.dart';
-import 'package:smart_wms/core/utils/order_code_generator.dart';
 import 'package:smart_wms/features/inbound/data/models/warehouse_order_item_model.dart';
 import 'package:smart_wms/features/inbound/data/models/warehouse_order_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -30,25 +29,9 @@ class InboundRemoteDataSourceImpl implements InboundRemoteDataSource {
 
   @override
   Future<WarehouseOrderModel> createInboundOrder({String? note}) async {
-    try {
-      final userId = _client.auth.currentUser?.id;
-      final orderCode = OrderCodeGenerator.generate(OrderType.inbound, 1);
-
-      final data = await _client
-          .from(AppConstants.warehouseOrdersTable)
-          .insert({
-            'order_code': orderCode,
-            'type': OrderType.inbound.dbValue,
-            'status': 'DRAFT',
-            'created_by': userId,
-            'note': note,
-          })
-          .select()
-          .single();
-      return WarehouseOrderModel.fromJson(data);
-    } on PostgrestException catch (e) {
-      throw ServerException(message: e.message);
-    }
+    throw const ServerException(
+      message: 'Tạo phiếu nhập trực tiếp đã tắt; hãy dùng Nest order workflow.',
+    );
   }
 
   @override
@@ -60,39 +43,16 @@ class InboundRemoteDataSourceImpl implements InboundRemoteDataSource {
     String? lotNumber,
     String? expiryDate,
   }) async {
-    try {
-      final data = await _client
-          .from(AppConstants.warehouseOrderItemsTable)
-          .insert({
-            'order_id': orderId,
-            'product_id': productId,
-            'expected_quantity': quantity,
-            'actual_quantity': quantity,
-            'location_id': locationId,
-            'lot_number': lotNumber,
-            'expiry_date': expiryDate,
-          })
-          .select()
-          .single();
-      return WarehouseOrderItemModel.fromJson(data);
-    } on PostgrestException catch (e) {
-      throw ServerException(message: e.message);
-    }
+    throw const ServerException(
+      message: 'Ghi dòng phiếu trực tiếp đã tắt; hãy dùng Nest order workflow.',
+    );
   }
 
   @override
   Future<WarehouseOrderModel> confirmInbound(String orderId) async {
-    try {
-      final data = await _client
-          .from(AppConstants.warehouseOrdersTable)
-          .update({'status': 'COMPLETED'})
-          .eq('id', orderId)
-          .select()
-          .single();
-      return WarehouseOrderModel.fromJson(data);
-    } on PostgrestException catch (e) {
-      throw ServerException(message: e.message);
-    }
+    throw const ServerException(
+      message: 'Direct inbound confirmation is disabled pending CP5 client integration.',
+    );
   }
 
   @override

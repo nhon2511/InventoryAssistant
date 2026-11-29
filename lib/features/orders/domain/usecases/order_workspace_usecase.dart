@@ -98,11 +98,12 @@ class OrderWorkspaceUseCase {
     WarehouseOrder order,
     Profile profile, {
     required bool approve,
+    required String idempotencyKey,
   }) async {
-    if (!profile.role.isManagerOrAbove || order.status != OrderStatus.draft) {
+    if (!profile.role.isManagerOrAbove || order.status != OrderStatus.pending) {
       return const Left(
         ServerFailure(
-          message: 'Chỉ Admin/Manager được duyệt hoặc từ chối phiếu nháp.',
+          message: 'Chỉ Admin/Manager được duyệt hoặc từ chối yêu cầu PENDING.',
         ),
       );
     }
@@ -111,6 +112,25 @@ class OrderWorkspaceUseCase {
       expectedStatus: order.status,
       approve: approve,
       reviewerId: profile.id,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required WarehouseOrder order,
+    required Profile profile,
+    required String idempotencyKey,
+  }) async {
+    if (!profile.role.isManagerOrAbove ||
+        order.type != OrderType.outbound ||
+        order.status != OrderStatus.confirmed) {
+      return const Left<Failure, WarehouseOrder>(
+        ServerFailure(message: 'Chỉ Admin/Manager được hủy đơn xuất đã duyệt.'),
+      );
+    }
+    return repository.cancelConfirmed(
+      orderId: order.id,
+      idempotencyKey: idempotencyKey,
     );
   }
 

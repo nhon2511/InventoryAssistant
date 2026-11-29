@@ -74,7 +74,7 @@ void main() {
       isNotNull,
     );
   });
-  test('draft save is idempotent and approval never modifies stock', () async {
+  test('request save is idempotent and approval does not change on-hand stock', () async {
     final usecase = OrderWorkspaceUseCase(repository);
     final first = await usecase.save(
       type: OrderType.inbound,
@@ -89,20 +89,20 @@ void main() {
       requestId: 'same-request',
     );
     expect(first, second);
-    final order = first.getOrElse((_) => throw StateError('expected draft'));
+    final order = first.getOrElse((_) => throw StateError('expected request'));
     final before = repository.stock.map((s) => s.quantityOnHand).toList();
     expect(
-      (await usecase.review(order, staff, approve: true)).isLeft(),
+      (await usecase.review(order, staff, approve: true, idempotencyKey: 'staff-key')).isLeft(),
       isTrue,
     );
-    final approved = await usecase.review(order, admin, approve: true);
+    final approved = await usecase.review(order, admin, approve: true, idempotencyKey: 'admin-key');
     expect(
       approved.getOrElse((_) => throw StateError('expected review')).status,
       OrderStatus.confirmed,
     );
     expect(repository.stock.map((s) => s.quantityOnHand), before);
     expect(
-      (await usecase.review(order, admin, approve: false)).isLeft(),
+      (await usecase.review(order, admin, approve: false, idempotencyKey: 'reject-key')).isLeft(),
       isTrue,
     );
   });

@@ -37,6 +37,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   bool busy = false;
   String? error;
   String? confirmationKey;
+  final transitionKeys = <String, String>{};
   final actualControllers = <String, TextEditingController>{};
   final barcodeController = TextEditingController();
   final previewControllers = <String, TextEditingController>{};
@@ -193,8 +194,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              const Text(
-                'Duyệt phiếu chưa cập nhật tồn kho. Xác nhận sau khi nhập số lượng thực tế.',
+              Text(
+                widget.type == OrderType.outbound
+                    ? 'Duyệt sẽ giữ chỗ số lượng dự kiến. Chỉ hoàn tất mới trừ tồn và ghi sổ cái.'
+                    : 'Duyệt phiếu chưa cập nhật tồn kho. Xác nhận sau khi nhập số lượng thực tế.',
               ),
               if (manager &&
                   !ref.watch(orderWorkflowRepositoryProvider).available)
@@ -204,7 +207,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     'Duyệt / từ chối: chưa khả dụng, chờ adapter backend.',
                   ),
                 ),
-              if (manager && order.status == OrderStatus.draft)
+              if (manager && order.status == OrderStatus.pending)
                 Wrap(
                   spacing: 12,
                   children: [
@@ -219,8 +222,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                       ? 'Duyệt phiếu?'
                                       : 'Từ chối phiếu?',
                                   content: approve
-                                      ? 'Chuyển Nháp → Đã duyệt. Không cập nhật tồn kho.'
-                                      : 'Chuyển Nháp → Đã hủy / từ chối.',
+                                      ? 'Chuyển Chờ duyệt → Đã duyệt. Đơn xuất sẽ giữ chỗ hàng.'
+                                      : 'Chuyển Chờ duyệt → Đã hủy.',
                                   isDestructive: !approve,
                                 )) {
                                   return;
@@ -230,9 +233,18 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                   busy = true;
                                   error = null;
                                 });
+                                final transitionId =
+                                    'review-${approve ? 'approve' : 'reject'}';
+                                final transitionKey = transitionKeys
+                                    .putIfAbsent(transitionId, const Uuid().v4);
                                 final result = await ref
                                     .read(orderWorkspaceProvider)
-                                    .review(order, profile!, approve: approve);
+                                    .review(
+                                      order,
+                                      profile!,
+                                      approve: approve,
+                                      idempotencyKey: transitionKey,
+                                    );
                                 if (!mounted) return;
                                 result.fold(
                                   (f) => setState(() {
@@ -240,14 +252,18 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                     error = f.message;
                                   }),
                                   (_) {
+                                    transitionKeys.remove(transitionId);
                                     setState(() => busy = false);
                                     ref
                                       ..invalidate(orderDetailProvider(key))
                                       ..invalidate(ordersProvider(widget.type));
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
+                                      SnackBar(
                                         content: Text(
-                                          'Đã cập nhật trạng thái phiếu; tồn kho chưa thay đổi.',
+                                          widget.type == OrderType.outbound &&
+                                                  approve
+                                              ? 'Đã duyệt và giữ chỗ hàng; tồn thực tế chưa giảm.'
+                                              : 'Đã cập nhật trạng thái phiếu.',
                                         ),
                                       ),
                                     );
@@ -504,6 +520,66 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   label: Text(busy ? 'Đang xác nhận...' : 'Xác nhận tồn kho'),
                 ),
               ],
+              if (manager &&
+                  widget.type == OrderType.outbound &&
+                  order.status == OrderStatus.confirmed)
+                OutlinedButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          if (!await ConfirmDialog.show(
+                                context,
+                                title: 'Hủy đơn đã duyệt?',
+                                content: 'Lượng giữ chỗ sẽ được giải phóng.',
+                                isDestructive: true,
+                              ) ||
+                              !mounted) {
+                            return;
+                          }
+                          final cancelKey = transitionKeys.putIfAbsent(
+                            'cancel',
+                            const Uuid().v4,
+                          );
+                          setState(() {
+                            busy = true;
+                            error = null;
+                          });
+                          final result = await ref
+                              .read(orderWorkspaceProvider)
+                              .cancelConfirmed(
+                                order: order,
+                                profile: profile!,
+                                idempotencyKey: cancelKey,
+                              );
+                          if (!mounted) return;
+                          result.fold(
+                            (failure) => setState(() {
+                              busy = false;
+                              error = failure.message;
+                            }),
+                            (_) {
+                              setState(() {
+                                busy = false;
+                                transitionKeys.remove('cancel');
+                              });
+                              ref
+                                ..invalidate(orderDetailProvider(key))
+                                ..invalidate(ordersProvider(widget.type))
+                                ..invalidate(stockSnapshotProvider)
+                                ..invalidate(stockOverviewItemsProvider);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Đã hủy đơn và giải phóng lượng giữ chỗ.',
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                  icon: const Icon(Icons.cancel_outlined),
+                  label: const Text('Hủy đơn và giải phóng giữ chỗ'),
+                ),
               if (error != null)
                 Text(
                   error!,

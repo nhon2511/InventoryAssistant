@@ -8,6 +8,7 @@ import 'package:smart_wms/core/enums/user_role.dart';
 import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/auth/domain/entities/profile.dart';
+import 'package:smart_wms/features/auth/domain/entities/sign_up_result.dart';
 import 'package:smart_wms/features/auth/domain/repositories/auth_repository.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 import 'package:smart_wms/features/inbound/domain/repositories/inbound_repository.dart';
@@ -226,7 +227,7 @@ class PreviewRepository
   }
 
   @override
-  FutureEither<Profile> signUp({
+  FutureEither<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -238,7 +239,7 @@ class PreviewRepository
       role: UserRole.staff,
       phoneNumber: phoneNumber,
     );
-    return Right(profile!);
+    return Right(SignUpAuthenticated(profile!));
   }
 
   @override
@@ -437,7 +438,7 @@ class PreviewRepository
       orderCode:
           '${type == OrderType.inbound ? "PN" : "PX"}-XEM-${orders.length + 1}',
       type: type,
-      status: OrderStatus.draft,
+      status: OrderStatus.pending,
       createdBy: createdBy,
       createdAt: DateTime.now(),
       note: note,
@@ -466,6 +467,7 @@ class PreviewRepository
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
   }) async {
     final old = orders.where((o) => o.id == orderId).firstOrNull;
     if (old == null) return const Left(missing);
@@ -489,6 +491,14 @@ class PreviewRepository
     orders[orders.indexOf(old)] = updated;
     return Right(updated);
   }
+
+  @override
+  FutureEither<WarehouseOrder> cancelConfirmed({
+    required String orderId,
+    required String idempotencyKey,
+  }) async => const Left(
+    ServerFailure(message: 'Preview cannot change confirmed orders.'),
+  );
 
   @override
   FutureEither<List<WarehouseOrder>> getInboundOrders() async =>

@@ -59,16 +59,26 @@ class NestOrderWorkflowRepository implements OrderWorkflowRepository {
     required OrderStatus expectedStatus,
     required bool approve,
     required String reviewerId,
+    required String idempotencyKey,
   }) async {
-    if (expectedStatus != OrderStatus.draft) {
+    if (expectedStatus != OrderStatus.pending) {
       return const Left(
-        ServerFailure(message: 'Chỉ có thể duyệt hoặc hủy phiếu nháp.'),
+        ServerFailure(message: 'Chỉ có thể duyệt hoặc hủy yêu cầu PENDING.'),
       );
     }
     try {
-      return Right(await source.review(orderId, approve: approve));
+      return Right(await source.review(orderId, approve: approve, idempotencyKey: idempotencyKey));
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
+    }
+  }
+
+  @override
+  FutureEither<WarehouseOrder> cancelConfirmed({required String orderId, required String idempotencyKey}) async {
+    try {
+      return Right(await source.cancelConfirmed(orderId, idempotencyKey: idempotencyKey));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
