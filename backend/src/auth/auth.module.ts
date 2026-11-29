@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { VERIFIED_PRINCIPAL_PROVIDER } from '../inventory-contract/inventory-command.service.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { DatabaseBackedPrincipalProvider } from './database-backed-principal.provider.js';
+import { CurrentRoleController } from './current-role.controller.js';
+import { RoleProvisioningController } from './role-provisioning.controller.js';
+import { RoleProvisioningService } from './role-provisioning.service.js';
 import {
   SUPABASE_AUTH_OPTIONS,
   SupabasePrincipalProvider,
@@ -8,6 +14,8 @@ import {
 } from './supabase-principal.provider.js';
 
 @Module({
+  imports: [PrismaModule],
+  controllers: [RoleProvisioningController, CurrentRoleController],
   providers: [
     {
       provide: SUPABASE_AUTH_OPTIONS,
@@ -19,7 +27,8 @@ import {
         return {
           projectUrl: supabaseUrl,
           mode: 'jwks',
-          trustAppMetadataRole: true,
+          // JWTs authenticate identity only. Business role comes from live DB state.
+          trustAppMetadataRole: false,
         };
       },
       inject: [ConfigService],
@@ -28,10 +37,14 @@ import {
       provide: SupabasePrincipalProvider,
       useClass: SupabasePrincipalProvider,
     },
+    DatabaseBackedPrincipalProvider,
     {
       provide: VERIFIED_PRINCIPAL_PROVIDER,
-      useExisting: SupabasePrincipalProvider,
+      useFactory: (jwt: SupabasePrincipalProvider, prisma: PrismaService) =>
+        new DatabaseBackedPrincipalProvider(jwt, prisma),
+      inject: [SupabasePrincipalProvider, PrismaService],
     },
+    RoleProvisioningService,
   ],
   exports: [VERIFIED_PRINCIPAL_PROVIDER, SupabasePrincipalProvider],
 })

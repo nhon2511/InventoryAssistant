@@ -22,7 +22,6 @@ describe('validateEnvironment', () => {
     // Ensure no fake credentials are used as defaults
     expect(validated.SUPABASE_URL).toBeUndefined();
     expect(validated.SUPABASE_ANON_KEY).toBeUndefined();
-    expect(validated.SUPABASE_SERVICE_ROLE_KEY).toBeUndefined();
     expect(validated.SUPABASE_JWT_SECRET).toBeUndefined();
     expect(validated.DIRECT_URL).toBeUndefined();
   });
@@ -68,6 +67,16 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment(config)).toThrow(
       /Property "DIRECT_URL"/,
     );
+  });
+
+  it('accepts server-only role administration configuration', () => {
+    expect(validateEnvironment({ DATABASE_URL: validDbUrl }).SUPABASE_SERVICE_ROLE_KEY)
+      .toBeUndefined();
+    expect(validateEnvironment({
+      DATABASE_URL: validDbUrl,
+      SUPABASE_SERVICE_ROLE_KEY: 'server-test-key',
+      ROLE_PROVISIONER_ADMIN_IDS: '123e4567-e89b-42d3-a456-426614174000',
+    }).ROLE_PROVISIONER_ADMIN_IDS).toBe('123e4567-e89b-42d3-a456-426614174000');
   });
 
   it('should parse custom port as number and validate bounds', () => {
