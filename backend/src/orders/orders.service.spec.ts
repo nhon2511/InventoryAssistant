@@ -4,6 +4,16 @@ import { OrderStatusEnum, OrderTypeEnum } from './dto/order-query.dto.js';
 import { OrdersService } from './orders.service.js';
 
 function makePrisma() {
+  const orderLookup = vi.fn().mockResolvedValue([{
+    id: '770e8400-e29b-41d4-a716-446655440001', type: 'INBOUND', status: 'PENDING',
+  }]);
+  const queryRaw = vi.fn(async (parts: TemplateStringsArray) => {
+    const statement = parts.join('?');
+    if (statement.includes('set_config')) return [{}];
+    if (statement.includes('INSERT INTO public.idempotency_keys')) return [{ scope_id: 'scope' }];
+    if (statement.includes('FROM public.warehouse_orders')) return orderLookup();
+    throw new Error('Unexpected SQL');
+  });
   const warehouseOrder = {
     findMany: vi.fn(),
     findUnique: vi.fn(),
@@ -20,15 +30,21 @@ function makePrisma() {
   };
 
   const tx = {
+    $queryRaw: queryRaw,
     warehouseOrder,
     product,
     location,
+    inventoryItem: { update: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    orderInventoryReservation: { create: vi.fn(), update: vi.fn() },
+    warehouseOrderItem: { count: vi.fn().mockResolvedValue(1) },
+    idempotencyKey: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
   };
 
   return {
     warehouseOrder,
     product,
     location,
+    orderLookup,
     $transaction: vi.fn((fn: (innerTx: typeof tx) => unknown) => fn(tx)),
   };
 }
@@ -37,7 +53,7 @@ const SAMPLE_ORDER = {
   id: '770e8400-e29b-41d4-a716-446655440001',
   orderCode: 'INB-202611-0001',
   type: 'INBOUND',
-  status: 'DRAFT',
+  status: 'PENDING',
   createdBy: '880e8400-e29b-41d4-a716-446655440001',
   approvedBy: null,
   note: 'Nhập hàng đầu tháng',
@@ -205,7 +221,7 @@ describe('OrdersService', () => {
     });
 
     it('throws NotFoundException when order does not exist', async () => {
-      prisma.warehouseOrder.findUnique.mockResolvedValue(null);
+      prisma.orderLookup.mockResolvedValue([]);
 
       await expect(service.findById('nonexistent')).rejects.toThrow(
         NotFoundException,
@@ -250,7 +266,7 @@ describe('OrdersService', () => {
           data: expect.objectContaining({
             orderCode: expect.stringMatching(/^INB-\d{6}-0004$/),
             type: 'INBOUND',
-            status: 'DRAFT',
+            status: 'PENDING',
             createdBy: 'user-actor-id',
             id: draftDto.requestId,
           }),
@@ -335,10 +351,8 @@ describe('OrdersService', () => {
   });
 
   describe('reviewOrder', () => {
-    it('approves draft order and transitions status to CONFIRMED', async () => {
-      prisma.warehouseOrder.findUnique
-        .mockResolvedValueOnce(SAMPLE_ORDER)
-        .mockResolvedValueOnce({
+    it('approves a pending inbound order and transitions status to CONFIRMED idempotently', async () => {
+      prisma.warehouseOrder.findUnique.mockResolvedValue({
           ...SAMPLE_ORDER_DETAIL,
           status: 'CONFIRMED',
           approvedBy: 'approver-id',
@@ -349,19 +363,22 @@ describe('OrdersService', () => {
         SAMPLE_ORDER.id,
         true,
         'approver-id',
+        'review-key',
       );
 
       expect(result.status).toBe('CONFIRMED');
       expect(prisma.warehouseOrder.updateMany).toHaveBeenCalledWith({
-        where: { id: SAMPLE_ORDER.id, status: 'DRAFT' },
-        data: { status: 'CONFIRMED', approvedBy: 'approver-id' },
+        where: { id: SAMPLE_ORDER.id, status: 'PENDING' },
+        data: {
+          status: 'CONFIRMED',
+          approvedBy: 'approver-id',
+          approvedAt: expect.any(Date),
+        },
       });
     });
 
-    it('rejects/cancels draft order and transitions status to CANCELLED', async () => {
-      prisma.warehouseOrder.findUnique
-        .mockResolvedValueOnce(SAMPLE_ORDER)
-        .mockResolvedValueOnce({
+    it('rejects a pending order and transitions status to CANCELLED', async () => {
+      prisma.warehouseOrder.findUnique.mockResolvedValue({
           ...SAMPLE_ORDER_DETAIL,
           status: 'CANCELLED',
           approvedBy: null,
@@ -372,40 +389,38 @@ describe('OrdersService', () => {
         SAMPLE_ORDER.id,
         false,
         'approver-id',
+        'reject-key',
       );
 
       expect(result.status).toBe('CANCELLED');
       expect(prisma.warehouseOrder.updateMany).toHaveBeenCalledWith({
-        where: { id: SAMPLE_ORDER.id, status: 'DRAFT' },
-        data: { status: 'CANCELLED', approvedBy: null },
+        where: { id: SAMPLE_ORDER.id, status: 'PENDING' },
+        data: { status: 'CANCELLED', approvedBy: null, approvedAt: null },
       });
     });
 
     it('throws NotFoundException when order does not exist', async () => {
-      prisma.warehouseOrder.findUnique.mockResolvedValue(null);
+      prisma.orderLookup.mockResolvedValue([]);
 
       await expect(
-        service.reviewOrder('nonexistent', true, 'approver-id'),
+        service.reviewOrder('nonexistent', true, 'approver-id', 'notfound-key'),
       ).rejects.toThrow(NotFoundException);
     });
 
     it('throws ConflictException when order is not in DRAFT status', async () => {
-      prisma.warehouseOrder.findUnique.mockResolvedValue({
-        ...SAMPLE_ORDER,
-        status: 'CONFIRMED',
-      });
+      prisma.orderLookup.mockResolvedValue([{ id: SAMPLE_ORDER.id, type: 'INBOUND', status: 'CONFIRMED' }]);
 
       await expect(
-        service.reviewOrder(SAMPLE_ORDER.id, true, 'approver-id'),
+        service.reviewOrder(SAMPLE_ORDER.id, true, 'approver-id', 'wrong-state-key'),
       ).rejects.toThrow(ConflictException);
     });
 
     it('throws ConflictException when compare-and-set detects race condition', async () => {
-      prisma.warehouseOrder.findUnique.mockResolvedValue(SAMPLE_ORDER);
+      prisma.orderLookup.mockResolvedValue([{ id: SAMPLE_ORDER.id, type: 'INBOUND', status: 'PENDING' }]);
       prisma.warehouseOrder.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
-        service.reviewOrder(SAMPLE_ORDER.id, true, 'approver-id'),
+        service.reviewOrder(SAMPLE_ORDER.id, true, 'approver-id', 'race-key'),
       ).rejects.toThrow(ConflictException);
     });
   });

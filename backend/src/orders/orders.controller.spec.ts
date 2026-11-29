@@ -167,7 +167,7 @@ describe('OrdersController', () => {
 
       const result = await controller.reviewOrder(
         { id: SAMPLE_ORDER.id },
-        { approve: true },
+        { approve: true, idempotencyKey: 'review-key' },
         makeRequest(),
       );
 
@@ -176,6 +176,7 @@ describe('OrdersController', () => {
         SAMPLE_ORDER.id,
         true,
         '550e8400-e29b-41d4-a716-446655440001',
+        'review-key',
       );
     });
 

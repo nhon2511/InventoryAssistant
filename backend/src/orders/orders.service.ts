@@ -7,6 +7,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OrderTypeEnum, type OrderQueryDto } from './dto/order-query.dto.js';
 import type { CreateOrderDraftDto } from './dto/create-order-draft.dto.js';
+import { PrismaInventoryTransactionPort } from '../inventory-contract/prisma-inventory-transaction.adapter.js';
+import { decideClaim, requestFingerprint, type JsonValue } from '../inventory-contract/inventory-command.contract.js';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -152,7 +154,7 @@ export class OrdersService {
             id: dto.requestId,
             orderCode,
             type: dto.type,
-            status: 'DRAFT',
+            status: 'PENDING',
             createdBy: actorId,
             note: dto.note ?? null,
             items: {
@@ -245,36 +247,168 @@ export class OrdersService {
     return order;
   }
 
-  async reviewOrder(id: string, approve: boolean, actorId: string) {
-    const where = UUID_RE.test(id) ? { id } : { orderCode: id };
-    const order = await this.prisma.warehouseOrder.findUnique({ where });
-
-    if (!order) {
-      throw new NotFoundException(`Order not found: ${id}`);
-    }
-
-    if (order.status !== 'DRAFT') {
-      throw new ConflictException(
-        `Order status is ${order.status}. Only DRAFT orders can be reviewed.`,
-      );
-    }
-
-    const nextStatus = approve ? 'CONFIRMED' : 'CANCELLED';
-
-    const updateResult = await this.prisma.warehouseOrder.updateMany({
-      where: { id: order.id, status: 'DRAFT' },
-      data: {
-        status: nextStatus,
-        approvedBy: approve ? actorId : null,
+  async reviewOrder(id: string, approve: boolean, actorId: string, idempotencyKey: string) {
+    const orderId = await this.runIdempotentTransition(
+      id, actorId, idempotencyKey, 'review', { approve },
+      async (tx, order) => {
+        if (order.status !== 'PENDING') {
+          throw new ConflictException('Only PENDING orders can be reviewed.');
+        }
+        if (approve && order.type === 'OUTBOUND') {
+          const lines = await tx.$queryRaw<Array<{
+            id: string; productId: string; locationId: string | null;
+            lotNumber: string | null; expiryDate: Date | null; quantity: number;
+          }>>`
+            SELECT id, product_id AS "productId", location_id AS "locationId",
+                   lot_number AS "lotNumber", expiry_date AS "expiryDate",
+                   expected_quantity AS quantity
+            FROM public.warehouse_order_items WHERE order_id=${order.id}::uuid
+            ORDER BY product_id, location_id, lot_number, id FOR UPDATE
+          `;
+          if (!lines.length) throw new ConflictException('Order has no lines.');
+          for (const line of lines) {
+            if (!line.locationId || line.quantity < 1) {
+              throw new ConflictException('Outbound line is missing location or quantity.');
+            }
+            const inventory = await tx.$queryRaw<Array<{
+              id: string; quantityOnHand: number; quantityReserved: number;
+              expiryDate: Date | null;
+            }>>`
+              SELECT id, quantity_on_hand AS "quantityOnHand",
+                     quantity_reserved AS "quantityReserved", expiry_date AS "expiryDate"
+              FROM public.inventory_items
+              WHERE product_id=${line.productId}::uuid AND location_id=${line.locationId}::uuid
+                AND lot_number IS NOT DISTINCT FROM ${line.lotNumber}
+              ORDER BY id FOR UPDATE
+            `;
+            if (inventory.length !== 1 ||
+                inventory[0].expiryDate?.toISOString().slice(0, 10) !==
+                  line.expiryDate?.toISOString().slice(0, 10)) {
+              throw new ConflictException('Inventory identity is missing or ambiguous.');
+            }
+            const item = inventory[0];
+            const nextReserved = item.quantityReserved + line.quantity;
+            if (nextReserved > item.quantityOnHand || nextReserved > 2147483647) {
+              throw new ConflictException('Insufficient available stock to reserve order.');
+            }
+            await tx.inventoryItem.update({
+              where: { id: item.id }, data: { quantityReserved: nextReserved },
+            });
+            await tx.orderInventoryReservation.create({ data: {
+              orderItemId: line.id, inventoryItemId: item.id, quantity: line.quantity,
+            } });
+          }
+          const reservationCheck = await tx.$queryRaw<Array<{ valid: boolean }>>`
+            SELECT NOT EXISTS (
+              SELECT 1 FROM public.warehouse_order_items i
+              LEFT JOIN public.order_inventory_reservations r ON r.order_item_id=i.id
+              WHERE i.order_id=${order.id}::uuid
+                AND (r.status IS DISTINCT FROM 'ACTIVE' OR r.quantity IS DISTINCT FROM i.expected_quantity)
+            ) AS valid
+          `;
+          if (!reservationCheck[0]?.valid) {
+            throw new ConflictException('Outbound reservations failed consistency validation.');
+          }
+        }
+        const changed = await tx.warehouseOrder.updateMany({
+          where: { id: order.id, status: 'PENDING' },
+          data: {
+            status: approve ? 'CONFIRMED' : 'CANCELLED',
+            approvedBy: approve ? actorId : null,
+            approvedAt: approve ? new Date() : null,
+          },
+        });
+        if (changed.count !== 1) throw new ConflictException('Order state changed.');
       },
-    });
+    );
+    return this.findById(orderId);
+  }
 
-    if (updateResult.count === 0) {
-      throw new ConflictException(
-        'Order cannot be reviewed because it is no longer in DRAFT status.',
-      );
-    }
+  async cancelConfirmed(id: string, actorId: string, idempotencyKey: string) {
+    const orderId = await this.runIdempotentTransition(
+      id, actorId, idempotencyKey, 'cancel', {},
+      async (tx, order) => {
+        if (order.type !== 'OUTBOUND' || order.status !== 'CONFIRMED') {
+          throw new ConflictException('Only CONFIRMED outbound orders can be cancelled.');
+        }
+        const reservations = await tx.$queryRaw<Array<{
+          orderItemId: string; inventoryItemId: string; quantity: number; status: string;
+        }>>`
+          SELECT r.order_item_id AS "orderItemId", r.inventory_item_id AS "inventoryItemId",
+                 r.quantity, r.status
+          FROM public.order_inventory_reservations r
+          JOIN public.warehouse_order_items i ON i.id=r.order_item_id
+          WHERE i.order_id=${order.id}::uuid ORDER BY r.inventory_item_id, r.order_item_id FOR UPDATE
+        `;
+        const lines = await tx.warehouseOrderItem.count({ where: { orderId: order.id } });
+        if (lines === 0 || reservations.length !== lines ||
+            reservations.some((r) => r.status !== 'ACTIVE')) {
+          throw new ConflictException('Active reservations are incomplete.');
+        }
+        for (const reservation of reservations) {
+          const result = await tx.inventoryItem.updateMany({
+            where: { id: reservation.inventoryItemId, quantityReserved: { gte: reservation.quantity } },
+            data: { quantityReserved: { decrement: reservation.quantity } },
+          });
+          if (result.count !== 1) throw new ConflictException('Reservation balance changed.');
+          await tx.orderInventoryReservation.update({
+            where: { orderItemId: reservation.orderItemId }, data: { status: 'RELEASED' },
+          });
+        }
+        const changed = await tx.warehouseOrder.updateMany({
+          where: { id: order.id, status: 'CONFIRMED' }, data: { status: 'CANCELLED' },
+        });
+        if (changed.count !== 1) throw new ConflictException('Order state changed.');
+      },
+    );
+    return this.findById(orderId);
+  }
 
-    return this.findById(order.id);
+  private async runIdempotentTransition(
+    identifier: string,
+    actorId: string,
+    key: string,
+    action: 'review' | 'cancel',
+    body: JsonValue,
+    operation: (
+      tx: Prisma.TransactionClient,
+      order: { id: string; type: string; status: string },
+    ) => Promise<void>,
+  ): Promise<string> {
+    if (!key || key.length > 200) throw new ConflictException('Invalid idempotency key.');
+    const path = `/backend/orders/${identifier}/${action}`;
+    const hash = requestFingerprint('POST', path, { body, identifier, action });
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT set_config('lock_timeout', '3s', true)`;
+      const idempotency = new PrismaInventoryTransactionPort(tx);
+      const now = new Date();
+      const existing = await idempotency.claimOrLock({
+        scopeId: actorId, key, method: 'POST', path, hash, now,
+        expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+      });
+      const decision = decideClaim(existing, { method: 'POST', path, hash }, now);
+      if (decision.kind === 'conflict' || decision.kind === 'expired' || decision.kind === 'in_progress') {
+        throw new ConflictException(`Idempotency ${decision.kind}.`);
+      }
+      if (decision.kind === 'replay') {
+        const response = decision.response;
+        if (!response || typeof response !== 'object' || Array.isArray(response) ||
+            typeof response.orderId !== 'string') throw new ConflictException('Invalid idempotency response.');
+        return response.orderId;
+      }
+      const rows = UUID_RE.test(identifier)
+        ? await tx.$queryRaw<Array<{ id: string; type: string; status: string }>>`
+            SELECT id, type, status FROM public.warehouse_orders WHERE id=${identifier}::uuid FOR UPDATE`
+        : await tx.$queryRaw<Array<{ id: string; type: string; status: string }>>`
+            SELECT id, type, status FROM public.warehouse_orders WHERE order_code=${identifier} FOR UPDATE`;
+      if (rows.length !== 1) throw new NotFoundException(`Order not found: ${identifier}`);
+      const order = rows[0];
+      await operation(tx, order);
+      await idempotency.completeClaim({
+        scopeId: actorId, key, statusCode: 200,
+        response: { orderId: order.id, action } as JsonValue,
+      });
+      return order.id;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 2000, timeout: 10000 });
   }
 }

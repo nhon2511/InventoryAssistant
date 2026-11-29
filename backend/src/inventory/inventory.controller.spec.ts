@@ -42,17 +42,18 @@ describe('InventoryController', () => {
 
   describe('receive', () => {
     it('calls service.receive and returns updated item', async () => {
-      service.receive.mockResolvedValue(SAMPLE_ITEM);
+      service.receive.mockResolvedValue({ kind: 'applied', inventoryItemId: SAMPLE_ITEM.id, balance: 150 });
       const dto = {
         productId: SAMPLE_ITEM.productId,
         locationId: SAMPLE_ITEM.locationId,
         quantity: 50,
+        idempotencyKey: 'receive-1',
       };
 
-      const result = await controller.receive(dto);
+      const result = await controller.receive(dto, { headers: { authorization: 'Bearer a.b.c' } });
 
-      expect(result).toEqual(SAMPLE_ITEM);
-      expect(service.receive).toHaveBeenCalledWith(dto);
+      expect(result).toEqual({ kind: 'applied', inventoryItemId: SAMPLE_ITEM.id, balance: 150 });
+      expect(service.receive).toHaveBeenCalledWith(dto, 'a.b.c');
     });
 
     it('throws NotFoundException when referenced entity missing', async () => {
@@ -63,24 +64,26 @@ describe('InventoryController', () => {
           productId: 'nonexistent',
           locationId: SAMPLE_ITEM.locationId,
           quantity: 10,
-        }),
+          idempotencyKey: 'receive-2',
+        }, { headers: { authorization: 'Bearer a.b.c' } }),
       ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('ship', () => {
     it('calls service.ship and returns updated item', async () => {
-      service.ship.mockResolvedValue(SAMPLE_ITEM);
+      service.ship.mockResolvedValue({ kind: 'applied', inventoryItemId: SAMPLE_ITEM.id, balance: 90 });
       const dto = {
         productId: SAMPLE_ITEM.productId,
         locationId: SAMPLE_ITEM.locationId,
         quantity: 10,
+        idempotencyKey: 'ship-1',
       };
 
-      const result = await controller.ship(dto);
+      const result = await controller.ship(dto, { headers: { authorization: 'Bearer a.b.c' } });
 
-      expect(result).toEqual(SAMPLE_ITEM);
-      expect(service.ship).toHaveBeenCalledWith(dto);
+      expect(result).toEqual({ kind: 'applied', inventoryItemId: SAMPLE_ITEM.id, balance: 90 });
+      expect(service.ship).toHaveBeenCalledWith(dto, 'a.b.c');
     });
 
     it('throws UnprocessableEntityException when stock insufficient', async () => {
@@ -93,7 +96,8 @@ describe('InventoryController', () => {
           productId: SAMPLE_ITEM.productId,
           locationId: SAMPLE_ITEM.locationId,
           quantity: 999,
-        }),
+          idempotencyKey: 'ship-2',
+        }, { headers: { authorization: 'Bearer a.b.c' } }),
       ).rejects.toThrow(UnprocessableEntityException);
     });
   });

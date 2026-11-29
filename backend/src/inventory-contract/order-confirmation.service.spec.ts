@@ -36,7 +36,9 @@ class FakeDb implements OrderConfirmationRunner {
   type: ConfirmationType = 'OUTBOUND';
   createdBy: string | null = actor;
   balance = 10;
-  reserved = 2;
+  reserved = 3;
+  reservationStatus = 'ACTIVE';
+  reservationQuantity = 3;
   lines: ConfirmationLine[] = [
     {
       id: lineId,
@@ -61,7 +63,13 @@ class FakeDb implements OrderConfirmationRunner {
   ];
   record: IdempotencyRecord | null = null;
   recordKey: string | null = null;
-  ledger: Array<{ delta: number; balance: number; orderId?: string }> = [];
+  ledger: Array<{
+    delta: number;
+    balance: number;
+    orderId?: string;
+    orderItemId?: string;
+  }> = [];
+  overrideAudits: Array<{ orderId: string; actorId: string; reason: string }> = [];
   calls: string[] = [];
   failAt?: string;
   private queue: Promise<void> = Promise.resolve();
@@ -77,11 +85,14 @@ class FakeDb implements OrderConfirmationRunner {
     await predecessor;
     try {
       let balance = this.balance;
+      let reserved = this.reserved;
+      const reservationStatuses = new Map(this.lines.map((line) => [line.id, this.reservationStatus]));
       let status = this.status;
       let record = this.record;
       let recordKey = this.recordKey;
       let lines = this.lines.map((line) => ({ ...line }));
       const ledger = [...this.ledger];
+      const overrideAudits = [...this.overrideAudits];
       const step = (name: string) => {
         this.calls.push(name);
         if (this.failAt === name) throw new Error(`${name} failed`);
@@ -102,6 +113,7 @@ class FakeDb implements OrderConfirmationRunner {
           recordKey = claim.key;
           return null;
         },
+        assertInventoryReferences: async () => true,
         lockOrder: async () => {
           step('order');
           return {
@@ -133,11 +145,37 @@ class FakeDb implements OrderConfirmationRunner {
             .map((row) => ({
               ...row,
               quantityOnHand: balance,
-              quantityReserved: this.reserved,
+              quantityReserved: reserved,
             }));
+        },
+        lockReservation: async (id) => {
+          step('reservation');
+          return {
+            inventoryItemId: itemId,
+            quantity: id === lineId ? this.reservationQuantity : 2,
+            status: reservationStatuses.get(id) ?? this.reservationStatus,
+          };
+        },
+        updateReserved: async (_id, next) => {
+          step('reserveUpdate');
+          reserved = next;
+        },
+        markReservation: async (_lineId, status) => {
+          step('reservationState');
+          reservationStatuses.set(_lineId, status);
+        },
+        appendAdminOverrideAudit: async (audit) => {
+          step('overrideAudit');
+          overrideAudits.push(audit);
         },
         lockInventory: async () => {
           throw new Error('unexpected direct lookup');
+        },
+        lockInventoryForMovement: async () => {
+          throw new Error('unexpected standalone movement lookup');
+        },
+        createInventoryItem: async () => {
+          throw new Error('unexpected standalone movement create');
         },
         updateOnHand: async (_id, next) => {
           step('update');
@@ -149,6 +187,7 @@ class FakeDb implements OrderConfirmationRunner {
             delta: entry.delta,
             balance: entry.balance,
             orderId: entry.orderId,
+            orderItemId: entry.orderItemId,
           });
         },
         completeOrder: async () => {
@@ -169,11 +208,14 @@ class FakeDb implements OrderConfirmationRunner {
       };
       const result = await work(tx);
       this.balance = balance;
+      this.reserved = reserved;
+      this.reservationStatus = reservationStatuses.get(lineId) ?? this.reservationStatus;
       this.status = status;
       this.record = record;
       this.recordKey = recordKey;
       this.lines = lines;
       this.ledger = ledger;
+      this.overrideAudits = overrideAudits;
       return result;
     } finally {
       release();
@@ -196,6 +238,48 @@ function fixture(role: VerifiedPrincipal['trustedRole'] = 'MANAGER') {
 }
 
 describe('offline order confirmation transaction', () => {
+  it('allows a STAFF creator to complete a confirmed order', async () => {
+    const { db, service } = fixture('STAFF');
+    await expect(service.confirm('token', input())).resolves.toMatchObject({
+      kind: 'applied',
+    });
+    expect(db.overrideAudits).toHaveLength(0);
+    expect(db.status).toBe('COMPLETED');
+  });
+
+  it('requires ADMIN reason and records override audit in the transaction', async () => {
+    const { db, service } = fixture('ADMIN');
+    db.createdBy = '00000000-0000-4000-8000-000000000009';
+    await expect(service.confirm('token', input())).rejects.toThrow(
+      'Admin override reason is required',
+    );
+    expect(db.overrideAudits).toHaveLength(0);
+
+    await expect(
+      service.confirm('token', {
+        ...input(),
+        adminOverrideReason: 'Emergency close after supervisor handoff',
+      }),
+    ).resolves.toMatchObject({ kind: 'applied' });
+    expect(db.overrideAudits).toEqual([{
+      orderId,
+      actorId: actor,
+      reason: 'Emergency close after supervisor handoff',
+    }]);
+  });
+
+  it('rolls back ADMIN override audit when completion later fails', async () => {
+    const { db, service } = fixture('ADMIN');
+    db.createdBy = '00000000-0000-4000-8000-000000000009';
+    db.failAt = 'ledger';
+    await expect(service.confirm('token', {
+      ...input(), adminOverrideReason: 'Approved exception',
+    })).rejects.toThrow('ledger failed');
+    expect(db.overrideAudits).toHaveLength(0);
+    expect(db.status).toBe('CONFIRMED');
+    expect(db.ledger).toHaveLength(0);
+  });
+
   it('confirms inbound with one stock update, ledger append and state transition', async () => {
     const { db, service } = fixture();
     db.type = 'INBOUND';
@@ -206,7 +290,7 @@ describe('offline order confirmation transaction', () => {
     });
     expect(db.balance).toBe(13);
     expect(db.status).toBe('COMPLETED');
-    expect(db.ledger).toEqual([{ delta: 3, balance: 13, orderId }]);
+    expect(db.ledger).toEqual([{ delta: 3, balance: 13, orderId, orderItemId: lineId }]);
     expect(db.lines[0].actualQuantity).toBe(3);
     expect(db.calls).toEqual([
       'claim',
@@ -227,7 +311,9 @@ describe('offline order confirmation transaction', () => {
       kind: 'applied',
     });
     expect(db.balance).toBe(7);
-    expect(db.ledger).toEqual([{ delta: -3, balance: 7, orderId }]);
+    expect(db.reserved).toBe(0);
+    expect(db.reservationStatus).toBe('CONSUMED');
+    expect(db.ledger).toEqual([{ delta: -3, balance: 7, orderId, orderItemId: lineId }]);
   });
 
   it('replays one key, rejects changed body/key and prevents a second business event', async () => {
@@ -286,10 +372,9 @@ describe('offline order confirmation transaction', () => {
     );
     expect(db.calls.filter((call) => call === 'claim')).toHaveLength(5);
     const staff = fixture('STAFF');
-    await expect(staff.service.confirm('token', input())).rejects.toThrow(
-      'Trusted confirmation authority',
-    );
-    expect(staff.db.calls).toHaveLength(0);
+    await expect(staff.service.confirm('token', input())).resolves.toMatchObject({
+      kind: 'applied',
+    });
     const denied = fixture();
     denied.verifyAccessToken.mockResolvedValueOnce({
       ...principal,
@@ -327,12 +412,11 @@ describe('offline order confirmation transaction', () => {
     expect(db.ledger).toHaveLength(0);
   });
 
-  it('rejects insufficient stock and rolls back all lines on a later ledger failure', async () => {
+  it('rejects a missing reservation and rolls back all lines on a later ledger failure', async () => {
     const { db, service } = fixture();
-    db.balance = 4;
-    await expect(service.confirm('token', input())).rejects.toThrow(
-      'Insufficient available stock',
-    );
+    db.reservationStatus = 'RELEASED';
+    await expect(service.confirm('token', input())).rejects.toThrow('reservation is missing');
+    db.reservationStatus = 'ACTIVE';
     db.balance = 10;
     const secondId = '00000000-0000-4000-8000-000000000008';
     db.lines.push({
@@ -341,6 +425,7 @@ describe('offline order confirmation transaction', () => {
       actualQuantity: 0,
       expectedQuantity: 2,
     });
+    db.reserved = 5;
     db.failAt = 'completeOrder';
     await expect(
       service.confirm(
@@ -417,6 +502,7 @@ describe('offline order confirmation transaction', () => {
       expectedQuantity: 2,
       actualQuantity: 0,
     });
+    db.reserved = 5;
     const twoLines = input('OUTBOUND', 'confirmation-1', [
       { lineId, actualQuantity: 3 },
       { lineId: secondId, actualQuantity: 2 },
@@ -425,11 +511,12 @@ describe('offline order confirmation transaction', () => {
       movements: 2,
     });
     expect(db.ledger).toEqual([
-      { delta: -3, balance: 7, orderId },
-      { delta: -2, balance: 5, orderId },
+      { delta: -3, balance: 7, orderId, orderItemId: lineId },
+      { delta: -2, balance: 5, orderId, orderItemId: secondId },
     ]);
     const failing = fixture();
     failing.db.lines = [...db.lines];
+    failing.db.reserved = 5;
     failing.db.failAt = 'ledger';
     await expect(failing.service.confirm('token', twoLines)).rejects.toThrow(
       'ledger failed',

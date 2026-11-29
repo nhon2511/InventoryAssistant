@@ -81,6 +81,59 @@ export class PrismaInventoryTransactionPort implements InventoryTransactionPort 
     return rows[0];
   }
 
+  async assertInventoryReferences(productId: string, locationId: string): Promise<boolean> {
+    const rows = await this.tx.$queryRaw<Array<{ productExists: boolean; locationExists: boolean }>>`
+      SELECT EXISTS (SELECT 1 FROM public.products WHERE id = ${productId}::uuid) AS "productExists",
+             EXISTS (SELECT 1 FROM public.locations WHERE id = ${locationId}::uuid) AS "locationExists"
+    `;
+    return rows[0]?.productExists === true && rows[0]?.locationExists === true;
+  }
+
+  async lockInventoryForMovement(input: {
+    productId: string;
+    locationId: string;
+    lotNumber: string | null;
+    matchAnyLot: boolean;
+  }): Promise<LockedInventoryItem[]> {
+    // Serialize every lot at one product/location so absent-row receives and
+    // wildcard shipments cannot race each other.
+    await this.tx.$queryRaw`
+      SELECT pg_advisory_xact_lock(hashtextextended(
+        ${`${input.productId}:${input.locationId}`}, 0
+      ))::text AS lock_result
+    `;
+    return this.tx.$queryRaw<LockedInventoryItem[]>`
+      SELECT id, product_id AS "productId", location_id AS "locationId",
+             quantity_on_hand AS "quantityOnHand", quantity_reserved AS "quantityReserved",
+             lot_number AS "lotNumber", expiry_date AS "expiryDate"
+      FROM public.inventory_items
+      WHERE product_id = ${input.productId}::uuid
+        AND location_id = ${input.locationId}::uuid
+        AND (${input.matchAnyLot} OR lot_number IS NOT DISTINCT FROM ${input.lotNumber})
+      ORDER BY id FOR UPDATE
+    `;
+  }
+
+  async createInventoryItem(input: {
+    productId: string;
+    locationId: string;
+    lotNumber: string | null;
+    expiryDate: Date | null;
+  }): Promise<LockedInventoryItem> {
+    const rows = await this.tx.$queryRaw<LockedInventoryItem[]>`
+      INSERT INTO public.inventory_items
+        (product_id, location_id, lot_number, expiry_date)
+      VALUES (${input.productId}::uuid, ${input.locationId}::uuid,
+              ${input.lotNumber}, ${input.expiryDate})
+      RETURNING id, product_id AS "productId", location_id AS "locationId",
+                quantity_on_hand AS "quantityOnHand",
+                quantity_reserved AS "quantityReserved",
+                lot_number AS "lotNumber", expiry_date AS "expiryDate"
+    `;
+    if (rows.length !== 1) throw new Error('Inventory item creation failed');
+    return rows[0];
+  }
+
   async updateOnHand(itemId: string, balance: number): Promise<void> {
     const result = await this.tx.inventoryItem.updateMany({
       where: { id: itemId },
@@ -98,6 +151,7 @@ export class PrismaInventoryTransactionPort implements InventoryTransactionPort 
     balance: number;
     actorId: string;
     orderId?: string;
+    orderItemId?: string;
   }): Promise<void> {
     await this.tx.stockLedger.create({
       data: {
@@ -109,6 +163,7 @@ export class PrismaInventoryTransactionPort implements InventoryTransactionPort 
         balance: input.balance,
         createdBy: input.actorId,
         orderId: input.orderId,
+        orderItemId: input.orderItemId,
       },
     });
   }
@@ -135,7 +190,7 @@ export class PrismaInventoryTransactionPort implements InventoryTransactionPort 
   }
 }
 
-// Deliberately not registered in AppModule: Cloud tables/role are not deployed.
+// Registered by InventoryModule. Production database role grants remain a separate cutover gate.
 export class PrismaInventoryTransactionAdapter implements InventoryTransactionRunner {
   constructor(
     private readonly prisma: PrismaService,

@@ -106,6 +106,8 @@ export interface LockedInventoryItem {
   locationId: string;
   quantityOnHand: number;
   quantityReserved: number;
+  lotNumber?: string | null;
+  expiryDate?: Date | null;
 }
 
 export interface MovementCommand {
@@ -115,10 +117,13 @@ export interface MovementCommand {
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   body: JsonValue;
-  inventoryItemId: string;
   productId: string;
   locationId: string;
+  lotNumber?: string | null;
+  expiryDate?: Date | null;
+  matchAnyLot?: boolean;
   delta: number;
+  responseStatusCode?: 200 | 201;
   actorId: string;
   orderId?: string;
   now: Date;
@@ -137,8 +142,21 @@ export interface InventoryTransactionPort {
     now: Date;
     expiresAt: Date;
   }): Promise<IdempotencyRecord | null>;
+  assertInventoryReferences(productId: string, locationId: string): Promise<boolean>;
   // Adapter must SELECT inventory_items FOR UPDATE, not a plain Prisma findUnique.
   lockInventory(itemId: string): Promise<LockedInventoryItem>;
+  lockInventoryForMovement(input: {
+    productId: string;
+    locationId: string;
+    lotNumber: string | null;
+    matchAnyLot: boolean;
+  }): Promise<LockedInventoryItem[]>;
+  createInventoryItem(input: {
+    productId: string;
+    locationId: string;
+    lotNumber: string | null;
+    expiryDate: Date | null;
+  }): Promise<LockedInventoryItem>;
   updateOnHand(itemId: string, balance: number): Promise<void>;
   appendLedger(input: {
     transactionType: 'INBOUND' | 'OUTBOUND';
@@ -149,6 +167,7 @@ export interface InventoryTransactionPort {
     balance: number;
     actorId: string;
     orderId?: string;
+    orderItemId?: string;
   }): Promise<void>;
   completeClaim(input: {
     scopeId: string;
@@ -163,7 +182,7 @@ export interface InventoryTransactionRunner {
 }
 
 export type MovementResult =
-  | { kind: 'applied'; balance: number }
+  | { kind: 'applied'; inventoryItemId: string; balance: number }
   | Exclude<ClaimDecision, { kind: 'claimed' }>;
 
 export async function executeMovementContract(
@@ -200,11 +219,35 @@ export async function executeMovementContract(
     );
     if (decision.kind !== 'claimed') return decision;
 
-    const item = await tx.lockInventory(command.inventoryItemId);
+    if (!(await tx.assertInventoryReferences(command.productId, command.locationId))) {
+      throw new Error('Product or location not found');
+    }
+
+    const matches = await tx.lockInventoryForMovement({
+      productId: command.productId,
+      locationId: command.locationId,
+      lotNumber: command.lotNumber ?? null,
+      matchAnyLot: command.matchAnyLot ?? false,
+    });
+    if (matches.length > 1) {
+      throw new Error('Inventory identity is ambiguous');
+    }
+    let item = matches[0];
+    if (!item && command.transactionType === 'INBOUND') {
+      item = await tx.createInventoryItem({
+        productId: command.productId,
+        locationId: command.locationId,
+        lotNumber: command.lotNumber ?? null,
+        expiryDate: command.expiryDate ?? null,
+      });
+    }
+    if (!item) throw new Error('Inventory item not found');
     if (
-      item.id !== command.inventoryItemId ||
       item.productId !== command.productId ||
-      item.locationId !== command.locationId
+      item.locationId !== command.locationId ||
+      (command.expiryDate !== undefined &&
+        item.expiryDate?.toISOString().slice(0, 10) !==
+          command.expiryDate?.toISOString().slice(0, 10))
     ) {
       throw new Error('Ledger item/product/location mismatch');
     }
@@ -227,9 +270,9 @@ export async function executeMovementContract(
     await tx.completeClaim({
       scopeId: command.scopeId,
       key: command.key,
-      statusCode: 200,
+      statusCode: command.responseStatusCode ?? 200,
       response: { inventoryItemId: item.id, balance },
     });
-    return { kind: 'applied', balance };
+    return { kind: 'applied', inventoryItemId: item.id, balance };
   });
 }

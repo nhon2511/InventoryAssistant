@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
@@ -61,6 +62,15 @@ export class ConfirmOrderDto {
   @ValidateNested({ each: true })
   @Type(() => ConfirmOrderLineDto)
   lines!: ConfirmOrderLineDto[];
+
+  @ApiPropertyOptional({
+    description: 'Lý do bắt buộc khi ADMIN hoàn tất đơn không do mình tạo.',
+    maxLength: 500,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  adminOverrideReason?: string;
 }
 
 export class ConfirmOrderParamsDto {

@@ -38,6 +38,8 @@ function fixture() {
           actualQuantity: 2,
         },
       ];
+    if (statement.includes('FROM public.order_inventory_reservations'))
+      return [{ inventoryItemId: itemId, quantity: 2, status: 'ACTIVE' }];
     if (statement.includes('FROM public.inventory_items'))
       return [
         {
@@ -57,6 +59,8 @@ function fixture() {
   const ledger = vi.fn(async () => ({ id: 'ledger' }));
   const updateOrder = vi.fn(async () => ({ count: 1 }));
   const completeKey = vi.fn(async () => ({ count: 1 }));
+  const updateReservation = vi.fn(async () => ({ count: 1 }));
+  const overrideAudit = vi.fn(async () => ({ id: 'override-audit' }));
   const tx = {
     $queryRaw: raw,
     inventoryItem: { updateMany: updateStock },
@@ -64,6 +68,8 @@ function fixture() {
     stockLedger: { create: ledger },
     warehouseOrder: { updateMany: updateOrder },
     idempotencyKey: { updateMany: completeKey },
+    orderInventoryReservation: { updateMany: updateReservation },
+    orderAdminOverrideAudit: { create: overrideAudit },
   };
   const run = vi.fn(
     async (work: (client: typeof tx) => Promise<unknown>, _options?: unknown) =>
@@ -83,6 +89,8 @@ function fixture() {
     ledger,
     updateOrder,
     completeKey,
+    updateReservation,
+    overrideAudit,
   };
 }
 
@@ -112,6 +120,9 @@ describe('unwired Prisma confirmation adapter (SQL-shaped mocks)', () => {
         await tx.lockInventoryByIdentity(product, location, null),
       ).toHaveLength(1);
       await tx.updateOnHand(itemId, 3);
+      expect(await tx.lockReservation('00000000-0000-4000-8000-000000000006')).toMatchObject({ status: 'ACTIVE' });
+      await tx.updateReserved(itemId, 0);
+      await tx.markReservation('00000000-0000-4000-8000-000000000006', 'CONSUMED');
       await tx.appendLedger({
         transactionType: 'OUTBOUND',
         inventoryItemId: itemId,
@@ -121,8 +132,9 @@ describe('unwired Prisma confirmation adapter (SQL-shaped mocks)', () => {
         balance: 3,
         actorId: actor,
         orderId,
+        orderItemId: '00000000-0000-4000-8000-000000000006',
       });
-      await tx.completeOrder(orderId, 'OUTBOUND');
+      await tx.completeOrder(orderId, 'OUTBOUND', actor, new Date());
       await tx.completeClaim({
         scopeId: actor,
         key: 'key',
@@ -172,17 +184,47 @@ describe('unwired Prisma confirmation adapter (SQL-shaped mocks)', () => {
     });
     expect(f.updateOrder).toHaveBeenCalledWith({
       where: { id: orderId, type: 'OUTBOUND', status: 'CONFIRMED' },
-      data: { status: 'COMPLETED' },
+      data: {
+        status: 'COMPLETED',
+        completedBy: actor,
+        completedAt: expect.any(Date),
+      },
     });
     expect(f.ledger).toHaveBeenCalledTimes(1);
+    expect(f.ledger).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        orderItemId: '00000000-0000-4000-8000-000000000006',
+      }),
+    });
     expect(f.completeKey).toHaveBeenCalledTimes(1);
+    expect(f.updateReservation).toHaveBeenCalledWith({
+      where: { orderItemId: '00000000-0000-4000-8000-000000000006', status: 'ACTIVE' },
+      data: { status: 'CONSUMED' },
+    });
+  });
+
+  it('writes the ADMIN override audit through the active Prisma transaction', async () => {
+    const f = fixture();
+    await f.adapter.transaction((tx) => tx.appendAdminOverrideAudit({
+      orderId,
+      actorId: actor,
+      reason: 'Approved exception',
+    }));
+    expect(f.overrideAudit).toHaveBeenCalledWith({
+      data: {
+        orderId,
+        actorId: actor,
+        action: 'COMPLETE',
+        reason: 'Approved exception',
+      },
+    });
   });
 
   it('propagates state count failure before claim completion', async () => {
     const f = fixture();
     f.updateOrder.mockResolvedValueOnce({ count: 0 });
     await expect(
-      f.adapter.transaction((tx) => tx.completeOrder(orderId, 'INBOUND')),
+      f.adapter.transaction((tx) => tx.completeOrder(orderId, 'INBOUND', actor, new Date())),
     ).rejects.toThrow('Order state changed');
     expect(f.completeKey).not.toHaveBeenCalled();
   });

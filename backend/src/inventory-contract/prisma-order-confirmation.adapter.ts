@@ -64,10 +64,64 @@ class PrismaOrderConfirmationPort
     `;
   }
 
-  async completeOrder(id: string, type: ConfirmationType): Promise<void> {
+  async lockReservation(lineId: string): Promise<{
+    inventoryItemId: string;
+    quantity: number;
+    status: string;
+  } | null> {
+    const rows = await this.tx.$queryRaw<Array<{
+      inventoryItemId: string;
+      quantity: number;
+      status: string;
+    }>>`
+      SELECT inventory_item_id AS "inventoryItemId", quantity, status
+      FROM public.order_inventory_reservations
+      WHERE order_item_id = ${lineId}::uuid
+      FOR UPDATE
+    `;
+    return rows[0] ?? null;
+  }
+
+  async updateReserved(itemId: string, quantity: number): Promise<void> {
+    const result = await this.tx.inventoryItem.updateMany({
+      where: { id: itemId },
+      data: { quantityReserved: quantity },
+    });
+    if (result.count !== 1) throw new Error('Reservation balance update count changed');
+  }
+
+  async markReservation(lineId: string, status: 'CONSUMED'): Promise<void> {
+    const result = await this.tx.orderInventoryReservation.updateMany({
+      where: { orderItemId: lineId, status: 'ACTIVE' },
+      data: { status },
+    });
+    if (result.count !== 1) throw new Error('Reservation state changed');
+  }
+
+  async appendAdminOverrideAudit(input: {
+    orderId: string;
+    actorId: string;
+    reason: string;
+  }): Promise<void> {
+    await this.tx.orderAdminOverrideAudit.create({
+      data: {
+        orderId: input.orderId,
+        actorId: input.actorId,
+        action: 'COMPLETE',
+        reason: input.reason,
+      },
+    });
+  }
+
+  async completeOrder(
+    id: string,
+    type: ConfirmationType,
+    actorId: string,
+    completedAt: Date,
+  ): Promise<void> {
     const result = await this.tx.warehouseOrder.updateMany({
       where: { id, type, status: 'CONFIRMED' },
-      data: { status: 'COMPLETED' },
+      data: { status: 'COMPLETED', completedBy: actorId, completedAt },
     });
     if (result.count !== 1) throw new Error('Order state changed');
   }

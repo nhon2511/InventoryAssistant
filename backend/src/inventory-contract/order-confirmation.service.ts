@@ -47,7 +47,20 @@ export interface OrderConfirmationPort extends InventoryTransactionPort {
     locationId: string,
     lotNumber: string | null,
   ): Promise<MatchedInventory[]>;
-  completeOrder(id: string, type: ConfirmationType): Promise<void>;
+  lockReservation(lineId: string): Promise<{ inventoryItemId: string; quantity: number; status: string } | null>;
+  updateReserved(itemId: string, quantity: number): Promise<void>;
+  markReservation(lineId: string, status: 'CONSUMED'): Promise<void>;
+  appendAdminOverrideAudit(input: {
+    orderId: string;
+    actorId: string;
+    reason: string;
+  }): Promise<void>;
+  completeOrder(
+    id: string,
+    type: ConfirmationType,
+    actorId: string,
+    completedAt: Date,
+  ): Promise<void>;
 }
 export interface OrderConfirmationRunner {
   transaction<T>(work: (tx: OrderConfirmationPort) => Promise<T>): Promise<T>;
@@ -76,7 +89,7 @@ function checkedPrincipal(principal: VerifiedPrincipal): void {
       principal.authorizationSource,
     ) ||
     !principal.trustedRole ||
-    !['ADMIN', 'MANAGER'].includes(principal.trustedRole)
+    !['ADMIN', 'MANAGER', 'STAFF'].includes(principal.trustedRole)
   ) {
     throw new Error('Trusted confirmation authority is unavailable');
   }
@@ -97,16 +110,27 @@ export class OrderConfirmationService {
       type: ConfirmationType;
       idempotencyKey: string;
       lines: ActualLineInput[];
+      adminOverrideReason?: string;
     },
   ): Promise<ConfirmationResult> {
     const principal = await this.principals.verifyAccessToken(token);
     checkedPrincipal(principal);
+    if (
+      input.adminOverrideReason !== undefined &&
+      principal.trustedRole !== 'ADMIN'
+    ) {
+      throw new Error('Only ADMIN may submit an override reason');
+    }
     if (
       !UUID.test(input.orderId) ||
       !['INBOUND', 'OUTBOUND'].includes(input.type) ||
       input.idempotencyKey.length < 1 ||
       input.idempotencyKey.length > 200 ||
       !Array.isArray(input.lines) ||
+      (input.adminOverrideReason !== undefined &&
+        (typeof input.adminOverrideReason !== 'string' ||
+          input.adminOverrideReason.trim().length === 0 ||
+          input.adminOverrideReason.trim().length > 500)) ||
       input.lines.length === 0 ||
       input.lines.some(
         (line) =>
@@ -131,6 +155,7 @@ export class OrderConfirmationService {
         lineId: line.lineId,
         actualQuantity: line.actualQuantity,
       })),
+      adminOverrideReason: input.adminOverrideReason?.trim() ?? null,
     });
     return this.runner.transaction(async (tx) => {
       const existing = await tx.claimOrLock({
@@ -168,9 +193,19 @@ export class OrderConfirmationService {
       }
 
       const order = await tx.lockOrder(input.orderId);
-      // Even privileged roles cannot bypass ownership until a separate policy is approved.
-      if (order.id !== input.orderId || order.createdBy !== principal.subjectId)
+      if (order.id !== input.orderId)
         throw new Error('Order ownership mismatch');
+      if (order.createdBy !== principal.subjectId) {
+        if (principal.trustedRole !== 'ADMIN')
+          throw new Error('Order ownership mismatch');
+        const reason = input.adminOverrideReason?.trim();
+        if (!reason) throw new Error('Admin override reason is required');
+        await tx.appendAdminOverrideAudit({
+          orderId: order.id,
+          actorId: principal.subjectId,
+          reason,
+        });
+      }
       if (order.type !== input.type || order.status !== 'CONFIRMED')
         throw new Error('Order cannot be confirmed');
       const lines = await tx.loadLines(order.id);
@@ -225,10 +260,26 @@ export class OrderConfirmationService {
         }
         const delta =
           input.type === 'INBOUND' ? actualQuantity : -actualQuantity;
+        let reservation: { inventoryItemId: string; quantity: number; status: string } | null = null;
+        if (input.type === 'OUTBOUND') {
+          reservation = await tx.lockReservation(line.id);
+          if (!reservation || reservation.status !== 'ACTIVE' ||
+              reservation.inventoryItemId !== item.id ||
+              actualQuantity > reservation.quantity) {
+            throw new Error('Active outbound reservation is missing or insufficient');
+          }
+        }
         const balance = nextOnHand(item.quantityOnHand, delta);
-        if (balance < item.quantityReserved)
+        const reserved = item.quantityReserved - (reservation?.quantity ?? 0);
+        if (reserved < 0 || balance < reserved)
           throw new Error('Insufficient available stock');
         await tx.updateActualQuantity(order.id, line.id, actualQuantity);
+        if (reservation) {
+          // Lower the reservation first so the CHECK remains true at each
+          // statement boundary while on-hand is consumed.
+          await tx.updateReserved(item.id, reserved);
+          await tx.markReservation(line.id, 'CONSUMED');
+        }
         await tx.updateOnHand(item.id, balance);
         await tx.appendLedger({
           transactionType: input.type,
@@ -239,9 +290,10 @@ export class OrderConfirmationService {
           balance,
           actorId: principal.subjectId,
           orderId: order.id,
+          orderItemId: line.id,
         });
       }
-      await tx.completeOrder(order.id, input.type);
+      await tx.completeOrder(order.id, input.type, principal.subjectId, now);
       await tx.completeClaim({
         scopeId: principal.scopeId,
         key: input.idempotencyKey,

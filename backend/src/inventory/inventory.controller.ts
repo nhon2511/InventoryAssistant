@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,7 +20,11 @@ import {
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { JwtAuthenticationGuard } from '../auth/authentication.guard.js';
+import {
+  bearerToken,
+  JwtAuthenticationGuard,
+  type AuthenticatedRequest,
+} from '../auth/authentication.guard.js';
 import { RequireTrustedRoles, TrustedRolesGuard } from '../auth/trusted-roles.guard.js';
 import {
   InventoryItemResponseDto,
@@ -27,6 +32,7 @@ import {
   ReceiveInventoryDto,
   ShipInventoryDto,
 } from './dto/inventory-movement.dto.js';
+import type { MovementResult } from '../inventory-contract/inventory-command.contract.js';
 import { InventoryService } from './inventory.service.js';
 
 @ApiTags('Inventory')
@@ -39,25 +45,31 @@ export class InventoryController {
   @Post('receive')
   @RequireTrustedRoles('ADMIN', 'MANAGER', 'STAFF')
   @ApiOperation({ summary: 'Nhập hàng trực tiếp vào vị trí kho' })
-  @ApiCreatedResponse({ description: 'Đã nhập hàng thành công.', type: InventoryItemResponseDto })
+  @ApiCreatedResponse({ description: 'Đã nhập hàng; phản hồi gồm trạng thái idempotency và tồn sau giao dịch.' })
   @ApiNotFoundResponse({ description: 'Sản phẩm hoặc vị trí không tồn tại.' })
   @ApiUnauthorizedResponse({ description: 'Token không hợp lệ.' })
   @ApiForbiddenResponse({ description: 'Cần quyền ADMIN, MANAGER hoặc STAFF.' })
-  async receive(@Body() dto: ReceiveInventoryDto): Promise<InventoryItemResponseDto> {
-    return this.inventoryService.receive(dto);
+  async receive(
+    @Body() dto: ReceiveInventoryDto,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<MovementResult> {
+    return this.inventoryService.receive(dto, bearerToken(request.headers.authorization));
   }
 
   @Post('ship')
   @HttpCode(HttpStatus.OK)
   @RequireTrustedRoles('ADMIN', 'MANAGER', 'STAFF')
   @ApiOperation({ summary: 'Xuất hàng trực tiếp từ vị trí kho' })
-  @ApiOkResponse({ description: 'Đã xuất hàng thành công.', type: InventoryItemResponseDto })
+  @ApiOkResponse({ description: 'Đã xuất hàng; phản hồi gồm trạng thái idempotency và tồn sau giao dịch.' })
   @ApiNotFoundResponse({ description: 'Không tìm thấy tồn kho cho sản phẩm tại vị trí.' })
   @ApiUnprocessableEntityResponse({ description: 'Tồn khả dụng không đủ để xuất.' })
   @ApiUnauthorizedResponse({ description: 'Token không hợp lệ.' })
   @ApiForbiddenResponse({ description: 'Cần quyền ADMIN, MANAGER hoặc STAFF.' })
-  async ship(@Body() dto: ShipInventoryDto): Promise<InventoryItemResponseDto> {
-    return this.inventoryService.ship(dto);
+  async ship(
+    @Body() dto: ShipInventoryDto,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<MovementResult> {
+    return this.inventoryService.ship(dto, bearerToken(request.headers.authorization));
   }
 
   @Get('stock')

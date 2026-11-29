@@ -44,6 +44,7 @@ import {
   ConfirmOrderParamsDto,
   ConfirmOrderResponseDto,
 } from './dto/confirm-order.dto.js';
+import { CancelConfirmedOrderDto } from './dto/review-order.dto.js';
 import { CreateOrderDraftDto } from './dto/create-order-draft.dto.js';
 import { OrderParamDto, OrderQueryDto } from './dto/order-query.dto.js';
 import {
@@ -148,17 +149,32 @@ export class OrdersController {
     if (!actorId) {
       throw new InternalServerErrorException('Principal not resolved');
     }
-    return this.ordersService.reviewOrder(params.id, dto.approve, actorId);
+    return this.ordersService.reviewOrder(params.id, dto.approve, actorId, dto.idempotencyKey);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @RequireTrustedRoles('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Hủy đơn xuất CONFIRMED và giải phóng lượng giữ chỗ' })
+  @ApiOkResponse({ description: 'Đơn đã hủy và giữ chỗ đã giải phóng.', type: OrderDetailResponseDto })
+  async cancelConfirmed(
+    @Param() params: OrderParamDto,
+    @Body() dto: CancelConfirmedOrderDto,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<OrderDetailResponseDto> {
+    const actorId = req.verifiedPrincipal?.subjectId;
+    if (!actorId) throw new InternalServerErrorException('Principal not resolved');
+    return this.ordersService.cancelConfirmed(params.id, actorId, dto.idempotencyKey);
   }
 
   @Post(':orderId/confirm')
   @HttpCode(HttpStatus.OK)
-  @RequireTrustedRoles('ADMIN', 'MANAGER')
+  @RequireTrustedRoles('ADMIN', 'MANAGER', 'STAFF')
   @ApiOperation({
     summary: 'Xác nhận đơn hàng nhập/xuất kho',
     description:
-      'Xác nhận đơn hàng CONFIRMED, cập nhật tồn kho và ghi sổ cái. ' +
-      'Yêu cầu Bearer JWT token với vai trò ADMIN hoặc MANAGER. ' +
+      'Hoàn tất đơn CONFIRMED do người tạo xác nhận; ADMIN có thể override với lý do. ' +
+      'Thay đổi tồn kho, ledger và idempotency cùng transaction. ' +
       'Idempotency key đảm bảo gọi trùng an toàn.',
   })
   @ApiResponse({
@@ -168,7 +184,7 @@ export class OrdersController {
   })
   @ApiUnauthorizedResponse({ description: 'Token không hợp lệ hoặc hết hạn.' })
   @ApiForbiddenResponse({
-    description: 'Vai trò không đủ quyền (cần ADMIN hoặc MANAGER).',
+    description: 'Chỉ người tạo hoặc ADMIN override có lý do mới được hoàn tất.',
   })
   @ApiNotFoundResponse({ description: 'Đơn hàng không tồn tại.' })
   @ApiConflictResponse({
@@ -203,6 +219,7 @@ export class OrdersController {
         type: body.type,
         idempotencyKey: body.idempotencyKey,
         lines: body.lines,
+        adminOverrideReason: body.adminOverrideReason,
       });
     } catch (error) {
       // Map domain errors to HTTP status codes.
@@ -210,10 +227,11 @@ export class OrdersController {
         error instanceof Error ? error.message : 'Confirmation failed';
       if (message.includes('Order not found'))
         throw new NotFoundException(message);
-      if (message.includes('ownership mismatch'))
+      if (message.includes('ownership mismatch') || message.includes('Only ADMIN'))
         throw new ForbiddenException(message);
       if (
         message.includes('cannot be confirmed') ||
+        message.includes('Admin override reason') ||
         message.includes('Invalid') ||
         message.includes('no lines') ||
         message.includes('Missing or ambiguous') ||

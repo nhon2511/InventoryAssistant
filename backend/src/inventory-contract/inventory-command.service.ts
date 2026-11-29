@@ -25,9 +25,10 @@ export const VERIFIED_PRINCIPAL_PROVIDER = 'VERIFIED_PRINCIPAL_PROVIDER';
 
 export interface InventoryMovementInput {
   idempotencyKey: string;
-  inventoryItemId: string;
   productId: string;
   locationId: string;
+  lotNumber?: string | null;
+  expiryDate?: string | null;
   quantity: number;
   orderId?: string;
 }
@@ -54,7 +55,7 @@ export interface InventoryWorkflowRepository {
   }): Promise<void>;
 }
 
-// Deliberately not registered in AppModule: no trusted provider or Cloud tables.
+// Registered by InventoryModule for the guarded standalone movement routes.
 export class InventoryCommandService {
   constructor(
     private readonly transactions: InventoryTransactionRunner,
@@ -71,6 +72,9 @@ export class InventoryCommandService {
     if (!principal.subjectId || !principal.scopeId) {
       throw new Error('Verified principal is required');
     }
+    if (!['ADMIN', 'MANAGER', 'STAFF'].includes(principal.trustedRole ?? '')) {
+      throw new Error('Trusted inventory authority is unavailable');
+    }
     if (!Number.isSafeInteger(input.quantity) || input.quantity <= 0) {
       throw new Error('Movement quantity must be a positive integer');
     }
@@ -81,9 +85,10 @@ export class InventoryCommandService {
     const delta = transactionType === 'INBOUND' ? input.quantity : -input.quantity;
     // This body is a small canonical fingerprint, never a raw HTTP body/token.
     const body = {
-      inventoryItemId: input.inventoryItemId,
       productId: input.productId,
       locationId: input.locationId,
+      lotNumber: input.lotNumber ?? null,
+      expiryDate: input.expiryDate ?? null,
       quantity: input.quantity,
       orderId: input.orderId ?? null,
       transactionType,
@@ -94,13 +99,18 @@ export class InventoryCommandService {
       actorId: principal.subjectId,
       key: input.idempotencyKey,
       method: 'POST',
-      path: '/backend/inventory/movements',
+      path: transactionType === 'INBOUND'
+        ? '/api/v1/inventory/receive'
+        : '/api/v1/inventory/ship',
       body,
-      inventoryItemId: input.inventoryItemId,
       productId: input.productId,
       locationId: input.locationId,
+      lotNumber: input.lotNumber ?? null,
+      expiryDate: input.expiryDate ? new Date(input.expiryDate) : undefined,
+      matchAnyLot: transactionType === 'OUTBOUND' && input.lotNumber === undefined,
       orderId: input.orderId,
       delta,
+      responseStatusCode: transactionType === 'INBOUND' ? 201 : 200,
       now: timestamp,
       expiresAt: new Date(timestamp.getTime() + 24 * 60 * 60 * 1000),
     });
