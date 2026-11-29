@@ -1,6 +1,8 @@
 import 'package:smart_wms/core/utils/typedefs.dart';
-import 'package:smart_wms/features/auth/data/repositories/auth_repository_impl.dart' show AuthRepositoryImpl;
+import 'package:smart_wms/features/auth/data/repositories/auth_repository_impl.dart'
+    show AuthRepositoryImpl;
 import 'package:smart_wms/features/auth/domain/entities/profile.dart';
+import 'package:smart_wms/features/auth/domain/entities/sign_up_result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 /// Abstract repository contract for authentication operations.
@@ -14,7 +16,7 @@ abstract class AuthRepository {
   });
 
   /// Registers a new user with profile data.
-  FutureEither<Profile> signUp({
+  FutureEither<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,

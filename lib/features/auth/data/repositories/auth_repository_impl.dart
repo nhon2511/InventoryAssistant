@@ -4,6 +4,7 @@ import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:smart_wms/features/auth/domain/entities/profile.dart';
+import 'package:smart_wms/features/auth/domain/entities/sign_up_result.dart';
 import 'package:smart_wms/features/auth/domain/repositories/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
@@ -35,7 +36,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  FutureEither<Profile> signUp({
+  FutureEither<SignUpResult> signUp({
     required String email,
     required String password,
     required String fullName,
@@ -48,7 +49,14 @@ class AuthRepositoryImpl implements AuthRepository {
         fullName: fullName,
         phoneNumber: phoneNumber,
       );
-      return Right(model.toEntity());
+      if (model.confirmationRequired) {
+        return Right(SignUpConfirmationPending(email));
+      }
+      final profile = model.profile;
+      if (profile == null) {
+        return const Left(ServerFailure(message: 'Đăng ký chưa hoàn tất.'));
+      }
+      return Right(SignUpAuthenticated(profile.toEntity()));
     } on AuthException catch (e) {
       return Left(AuthFailure(message: e.message, statusCode: e.statusCode));
     } on ServerException catch (e) {

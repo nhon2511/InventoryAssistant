@@ -1,6 +1,9 @@
 import 'package:smart_wms/core/constants/app_constants.dart';
+import 'package:smart_wms/core/enums/user_role.dart';
 import 'package:smart_wms/core/errors/exceptions.dart';
+import 'package:smart_wms/core/network/nest_api_client.dart';
 import 'package:smart_wms/features/auth/data/models/profile_model.dart';
+import 'package:smart_wms/features/auth/data/models/sign_up_outcome_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 /// Remote data source for authentication using Supabase Auth & profiles table.
@@ -12,7 +15,7 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
-  Future<ProfileModel> signUpWithEmail({
+  Future<SignUpOutcomeModel> signUpWithEmail({
     required String email,
     required String password,
     required String fullName,
@@ -28,9 +31,10 @@ abstract class AuthRemoteDataSource {
 
 /// Implementation of [AuthRemoteDataSource] using Supabase SDK.
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  const AuthRemoteDataSourceImpl(this._client);
+  const AuthRemoteDataSourceImpl(this._client, this._nestApi);
 
   final supabase.SupabaseClient _client;
+  final NestApiClient _nestApi;
 
   @override
   String? get currentUserId => _client.auth.currentUser?.id;
@@ -56,7 +60,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<ProfileModel> signUpWithEmail({
+  Future<SignUpOutcomeModel> signUpWithEmail({
     required String email,
     required String password,
     required String fullName,
@@ -66,21 +70,25 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final response = await _client.auth.signUp(
         email: email,
         password: password,
+        data: {
+          'full_name': fullName.trim(),
+          if (phoneNumber != null && phoneNumber.trim().isNotEmpty)
+            'phone_number': phoneNumber.trim(),
+        },
       );
       final userId = response.user?.id;
       if (userId == null) {
         throw const AuthException(message: 'Đăng ký thất bại.');
       }
 
-      // Create profile record in the profiles table.
-      await _client.from(AppConstants.profilesTable).insert({
-        'id': userId,
-        'full_name': fullName,
-        'role': 'STAFF', // Default role for new users
-        'phone_number': phoneNumber,
-      });
+      // A database trigger provisions the profile and STAFF registry row in
+      // the Auth user transaction. A null session means email confirmation is
+      // still pending, so do not query RLS-protected profile data yet.
+      if (response.session == null) {
+        return const SignUpOutcomeModel.confirmationRequired();
+      }
 
-      return await getProfile(userId);
+      return SignUpOutcomeModel.authenticated(await getProfile(userId));
     } on supabase.AuthException catch (e) {
       throw AuthException(message: e.message, statusCode: 400);
     } on supabase.PostgrestException catch (e) {
@@ -108,7 +116,22 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           .select()
           .eq('id', userId)
           .single();
-      return ProfileModel.fromJson(data);
+      final profile = ProfileModel.fromJson(data);
+      final authority = await _nestApi.get('/api/v1/auth/me/role');
+      if (authority is! Map<String, dynamic> || authority['role'] is! String) {
+        throw const ServerException(message: 'Vai trò tài khoản không hợp lệ.');
+      }
+      final role = authority['role'] as String;
+      if (!UserRole.values.any((candidate) => candidate.dbValue == role)) {
+        throw const ServerException(message: 'Vai trò tài khoản không hợp lệ.');
+      }
+      return ProfileModel(
+        id: profile.id,
+        fullName: profile.fullName,
+        role: role,
+        phoneNumber: profile.phoneNumber,
+        createdAt: profile.createdAt,
+      );
     } on supabase.PostgrestException catch (e) {
       throw ServerException(message: e.message);
     }

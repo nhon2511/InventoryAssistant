@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart' show AsyncNotifier;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_wms/core/di/auth_providers.dart';
 import 'package:smart_wms/core/usecases/usecase.dart';
+import 'package:smart_wms/features/auth/domain/entities/sign_up_result.dart';
 import 'package:smart_wms/features/auth/domain/usecases/get_current_profile_usecase.dart';
 import 'package:smart_wms/features/auth/domain/usecases/sign_in_usecase.dart';
 import 'package:smart_wms/features/auth/domain/usecases/sign_out_usecase.dart';
@@ -71,10 +72,14 @@ class AuthController extends _$AuthController {
         phoneNumber: phoneNumber,
       ),
     );
-    state = result.fold(
-      (failure) => AuthError(failure.message),
-      AuthAuthenticated.new,
-    );
+    state = result.fold((failure) => AuthError(failure.message), (outcome) {
+      return switch (outcome) {
+        SignUpAuthenticated(:final profile) => AuthAuthenticated(profile),
+        SignUpConfirmationPending(:final email) => AuthConfirmationPending(
+          email,
+        ),
+      };
+    });
   }
 
   /// Signs out the current user.
