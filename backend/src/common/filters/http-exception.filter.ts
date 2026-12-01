@@ -36,9 +36,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = (respObj.message as string | object) || exception.message;
         error = (respObj.error as string) || exception.name;
       }
-    } else if (exception instanceof Error) {
-      message = exception.message;
-      error = exception.name;
     }
 
     this.logger.error(

@@ -1,0 +1,358 @@
+{
+  "target": "https://smart-wms-api.onrender.com/api/v1",
+  "observedAt": "2026-12-01T13:05:19.616Z",
+  "results": [
+    {
+      "label": "/health/liveness",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "/health/readiness",
+      "status": 200,
+      "pass": true,
+      "database": "connected"
+    },
+    {
+      "label": "/health",
+      "status": 200,
+      "pass": true,
+      "database": "connected"
+    },
+    {
+      "label": "missing JWT /auth/me/role",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /products",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /locations",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /inventory/stock",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /orders",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /warehouse/ledger",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /warehouse/reports",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "missing JWT /warehouse/dashboard",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "invalid JWT",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "invalid JWT",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "label": "fresh login ADMIN",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN /auth/me/role",
+      "status": 200,
+      "pass": true,
+      "resolvedRole": "ADMIN"
+    },
+    {
+      "label": "ADMIN /products",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "ADMIN /locations",
+      "status": 200,
+      "pass": true,
+      "rows": 15
+    },
+    {
+      "label": "ADMIN /inventory/stock",
+      "status": 200,
+      "pass": true,
+      "rows": 9
+    },
+    {
+      "label": "ADMIN /orders",
+      "status": 200,
+      "pass": true,
+      "rows": 19
+    },
+    {
+      "label": "ADMIN /warehouse/ledger",
+      "status": 200,
+      "pass": true,
+      "rows": 25
+    },
+    {
+      "label": "ADMIN /warehouse/reports",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "ADMIN /warehouse/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN role versus configured DB (not Render environment proof)",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "ADMIN report/dashboard consistency",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "ADMIN AI available quantity versus REST stock",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN Vietnamese parse query_stock",
+      "status": 200,
+      "pass": true,
+      "intent": "query_stock"
+    },
+    {
+      "label": "ADMIN Vietnamese parse report",
+      "status": 200,
+      "pass": true,
+      "intent": "report"
+    },
+    {
+      "label": "ADMIN Vietnamese parse create_order",
+      "status": 200,
+      "pass": true,
+      "intent": "create_order"
+    },
+    {
+      "label": "ADMIN AI empty stock",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN invalid AI input",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "label": "fresh login MANAGER",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER /auth/me/role",
+      "status": 200,
+      "pass": true,
+      "resolvedRole": "MANAGER"
+    },
+    {
+      "label": "MANAGER /products",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "MANAGER /locations",
+      "status": 200,
+      "pass": true,
+      "rows": 15
+    },
+    {
+      "label": "MANAGER /inventory/stock",
+      "status": 200,
+      "pass": true,
+      "rows": 9
+    },
+    {
+      "label": "MANAGER /orders",
+      "status": 200,
+      "pass": true,
+      "rows": 19
+    },
+    {
+      "label": "MANAGER /warehouse/ledger",
+      "status": 200,
+      "pass": true,
+      "rows": 25
+    },
+    {
+      "label": "MANAGER /warehouse/reports",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "MANAGER /warehouse/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER role versus configured DB (not Render environment proof)",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "MANAGER report/dashboard consistency",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "MANAGER AI available quantity versus REST stock",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER Vietnamese parse query_stock",
+      "status": 200,
+      "pass": true,
+      "intent": "query_stock"
+    },
+    {
+      "label": "MANAGER Vietnamese parse report",
+      "status": 200,
+      "pass": true,
+      "intent": "report"
+    },
+    {
+      "label": "MANAGER Vietnamese parse create_order",
+      "status": 200,
+      "pass": true,
+      "intent": "create_order"
+    },
+    {
+      "label": "MANAGER AI empty stock",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER invalid AI input",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "label": "fresh login STAFF",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF /auth/me/role",
+      "status": 200,
+      "pass": true,
+      "resolvedRole": "STAFF"
+    },
+    {
+      "label": "STAFF /products",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "STAFF /locations",
+      "status": 200,
+      "pass": true,
+      "rows": 15
+    },
+    {
+      "label": "STAFF /inventory/stock",
+      "status": 200,
+      "pass": true,
+      "rows": 9
+    },
+    {
+      "label": "STAFF /orders",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "STAFF /warehouse/ledger",
+      "status": 200,
+      "pass": true,
+      "rows": 25
+    },
+    {
+      "label": "STAFF /warehouse/reports",
+      "status": 200,
+      "pass": true,
+      "rows": 16
+    },
+    {
+      "label": "STAFF /warehouse/dashboard",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF role versus configured DB (not Render environment proof)",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "STAFF report/dashboard consistency",
+      "status": null,
+      "pass": true
+    },
+    {
+      "label": "STAFF AI available quantity versus REST stock",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF Vietnamese parse query_stock",
+      "status": 200,
+      "pass": true,
+      "intent": "query_stock"
+    },
+    {
+      "label": "STAFF Vietnamese parse report",
+      "status": 200,
+      "pass": true,
+      "intent": "report"
+    },
+    {
+      "label": "STAFF Vietnamese parse create_order",
+      "status": 200,
+      "pass": true,
+      "intent": "create_order"
+    },
+    {
+      "label": "STAFF AI empty stock",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "label": "STAFF invalid AI input",
+      "status": 400,
+      "pass": true
+    }
+  ]
+}
