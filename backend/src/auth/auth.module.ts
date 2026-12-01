@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { allowsLocalTestAuth } from './local-test-auth.js';
 import { VERIFIED_PRINCIPAL_PROVIDER } from '../inventory-contract/inventory-command.service.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -29,6 +30,7 @@ import {
           mode: 'jwks',
           // JWTs authenticate identity only. Business role comes from live DB state.
           trustAppMetadataRole: false,
+          allowInsecureLocalAuthForTests: allowsLocalTestAuth(config),
         };
       },
       inject: [ConfigService],

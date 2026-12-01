@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { allowsLocalTestAuth } from './local-test-auth.js';
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -79,7 +80,7 @@ export class RoleProvisioningService {
     try {
       const origin = new URL(projectUrl);
       if (
-        origin.protocol !== 'https:' ||
+        (origin.protocol !== 'https:' && !allowsLocalTestAuth(this.config)) ||
         origin.pathname !== '/' ||
         origin.search ||
         origin.hash

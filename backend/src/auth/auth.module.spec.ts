@@ -31,4 +31,16 @@ describe('AuthModule', () => {
       ],
     }).compile()).rejects.toThrow('SUPABASE_URL is required');
   });
+
+  it('compiles with local Auth only under the explicit isolated test opt-in', async () => {
+    vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:55421');
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('WMS_TEST_PROJECT_ID', 'smartwms-business-e2e-01');
+    vi.stubEnv('ALLOW_LOCAL_AUTH_FOR_TESTS', 'true');
+    const moduleRef = await Test.createTestingModule({
+      imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), AuthModule],
+    }).compile();
+    expect(moduleRef.get(VERIFIED_PRINCIPAL_PROVIDER)).toBeInstanceOf(DatabaseBackedPrincipalProvider);
+    await moduleRef.close();
+  });
 });

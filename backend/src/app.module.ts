@@ -16,6 +16,8 @@ import { WarehouseOperationsModule } from './warehouse-operations/warehouse-oper
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // Test launchers supply an explicit env. Never fall back to cloud .env files.
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
       validate: validateEnvironment,
       envFilePath: [
         '.env',
