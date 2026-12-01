@@ -5,6 +5,7 @@ import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { root, runtime, dbName, docker, config, assertStack, save } from './environment.mjs';
 import { TEST_PROJECT_ID } from './target-guard.mjs';
+import { parseEnv } from 'node:util';
 
 const cli = resolve(root, 'test-environment/tooling/node_modules/supabase/dist/supabase.js');
 const action = process.argv[2];
@@ -33,12 +34,15 @@ function capture() {
     throw Error('New stack identity failed');
   save('.env.identity.json',{containerId:c.Id,volumeName});
   const s=JSON.parse(runCli(['status','-o','json']));
+  const previous=existsSync(privateFile('.env.test'))?parseEnv(readFileSync(privateFile('.env.test'),'utf8')):{};
+  const ownedPrevious=previous.WMS_TEST_PROJECT_ID===TEST_PROJECT_ID && previous.SUPABASE_URL==='http://127.0.0.1:55421';
   const values={NODE_ENV:'test',WMS_TEST_PROJECT_ID:TEST_PROJECT_ID,ALLOW_LOCAL_AUTH_FOR_TESTS:'true',
     DATABASE_URL:s.DB_URL+'?schema=public',DIRECT_URL:s.DB_URL+'?schema=public',SUPABASE_URL:s.API_URL,
     SUPABASE_ANON_KEY:s.ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:s.SERVICE_ROLE_KEY,
     NEST_API_BASE_URL:'http://127.0.0.1:3301/api/v1',WEB_BASE_URL:'http://127.0.0.1:8181',
     PORT:'3301',API_PREFIX:'/api/v1',CORS_ORIGINS:'http://127.0.0.1:8181',PRISMA_SKIP_CONNECT:'false',
-    GEMINI_MODEL:'gemini-3.5-flash-lite',GEMINI_API_KEY:''};
+    GEMINI_MODEL:ownedPrevious?(previous.GEMINI_MODEL||'gemini-3.5-flash-lite'):'gemini-3.5-flash-lite',
+    GEMINI_API_KEY:ownedPrevious?(previous.GEMINI_API_KEY||''):''};
   if(existsSync(privateFile('.env.accounts.json'))) values.ROLE_PROVISIONER_ADMIN_IDS=JSON.parse(readFileSync(privateFile('.env.accounts.json'))).ADMIN.id;
   writeFileSync(privateFile('.env.test'),Object.entries(values).map(([k,v])=>k+'='+JSON.stringify(v)).join('\n'));
   config(); assertStack();
