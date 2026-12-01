@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:smart_wms/core/errors/failure_state_error.dart';
 import 'package:smart_wms/core/network/nest_api_client.dart';
 import 'package:smart_wms/core/network/supabase_client_provider.dart';
 import 'package:smart_wms/features/inventory/data/datasources/inventory_remote_datasource.dart';
@@ -46,7 +47,7 @@ final stockOverviewItemsProvider =
           .watch(inventoryRepositoryProvider)
           .getAllInventoryItems();
       return result.fold(
-        (failure) => throw StateError(failure.message),
+        (failure) => throw FailureStateError(failure),
         (items) => items,
       );
     });

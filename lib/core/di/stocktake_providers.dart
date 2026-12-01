@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smart_wms/core/di/inventory_providers.dart';
+import 'package:smart_wms/core/errors/failure_state_error.dart';
 import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
 import 'package:smart_wms/features/stocktake/data/nest_stocktake_repository.dart';
 import 'package:smart_wms/features/stocktake/domain/stocktake_repository.dart';
@@ -20,11 +21,11 @@ final stocktakeItemsProvider = FutureProvider.autoDispose<List<InventoryItem>>((
   final items = await ref.watch(stockOverviewItemsProvider.future);
   if (items.isEmpty) return items;
   final products = (await repository.getAllProducts()).fold(
-    (f) => throw StateError(f.message),
+    (f) => throw FailureStateError(f),
     (rows) => {for (final row in rows) row.id: row.name},
   );
   final locations = (await repository.getAllLocations()).fold(
-    (f) => throw StateError(f.message),
+    (f) => throw FailureStateError(f),
     (rows) => {for (final row in rows) row.id: row.locationBarcode},
   );
   return items
@@ -48,7 +49,7 @@ final ledgerHistoryProvider = FutureProvider.autoDispose
     .family<List<LedgerEvent>, String>((ref, id) async {
       final result = await ref.watch(stocktakeRepositoryProvider).history(id);
       return result.fold(
-        (f) => throw StateError(f.message),
+        (f) => throw FailureStateError(f),
         (events) => events,
       );
     });

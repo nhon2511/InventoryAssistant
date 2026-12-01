@@ -34,7 +34,7 @@ final class LocationControllerProvider
 }
 
 String _$locationControllerHash() =>
-    r'4e2d075f7ef57b3cc5ebf734659db917ef208841';
+    r'335d75cb044de3e012fdd92f5f0caf2b459ff4df';
 
 abstract class _$LocationController extends $AsyncNotifier<List<Location>> {
   FutureOr<List<Location>> build();

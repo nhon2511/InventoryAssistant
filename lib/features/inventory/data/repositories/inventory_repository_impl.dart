@@ -29,7 +29,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getAllProducts());
       return Right(models.map((m) => m.toEntity()).toList());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -41,7 +41,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getProductByBarcode(barcode));
       return Right(model.toEntity());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -53,7 +53,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getProductById(id));
       return Right(model.toEntity());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -65,7 +65,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getAllLocations());
       return Right(models.map((m) => m.toEntity()).toList());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -77,7 +77,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getLocationByBarcode(barcode));
       return Right(model.toEntity());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -89,7 +89,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getStockByProduct(productId));
       return Right(models.map((m) => m.toEntity()).toList());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -101,7 +101,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
               _remoteDataSource.getAllInventoryItems());
       return Right(models.map((m) => m.toEntity()).toList());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 

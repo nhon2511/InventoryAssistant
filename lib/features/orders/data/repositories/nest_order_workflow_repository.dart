@@ -18,7 +18,7 @@ class NestOrderWorkflowRepository implements OrderWorkflowRepository {
     try {
       return Right(await source.list(type));
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -27,7 +27,7 @@ class NestOrderWorkflowRepository implements OrderWorkflowRepository {
     try {
       return Right(await source.detail(id));
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -49,7 +49,7 @@ class NestOrderWorkflowRepository implements OrderWorkflowRepository {
         ),
       );
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -69,7 +69,7 @@ class NestOrderWorkflowRepository implements OrderWorkflowRepository {
     try {
       return Right(await source.review(orderId, approve: approve, idempotencyKey: idempotencyKey));
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
