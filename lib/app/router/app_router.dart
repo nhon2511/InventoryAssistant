@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smart_wms/features/stocktake/presentation/stocktake_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_wms/app/router/main_shell.dart';
@@ -27,6 +26,7 @@ import 'package:smart_wms/features/outbound/presentation/widgets/outbound_detail
 import 'package:smart_wms/features/outbound/presentation/widgets/outbound_list_screen.dart';
 import 'package:smart_wms/features/outbound/presentation/widgets/pick_verify_screen.dart';
 import 'package:smart_wms/features/reports/presentation/widgets/reports_screen.dart';
+import 'package:smart_wms/features/stocktake/presentation/stocktake_screen.dart';
 
 part 'app_router.g.dart';
 
