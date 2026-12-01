@@ -46,6 +46,8 @@ chỉ là record vừa được test tạo và chưa có tham chiếu.
   phụ thuộc biến build khi chạy toàn suite không truyền dart-define.
 - Flutter Web debug build tạo main.dart.js thành công; có cảnh báo Wasm dry-run
   từ dependency image, không phải build Wasm đã được xác minh.
+- Android debug build đạt (assembleDebug 54.1s), APK tại
+  `build/app/outputs/flutter-apk/app-debug.apk`; chưa test trên emulator/thiết bị.
 - Không chạy harness local-postgres cũ: nó phụ thuộc chain/schema riêng khác
   database hiện hành; không dùng quy trình adoption cũ để thay thế API test live.
 

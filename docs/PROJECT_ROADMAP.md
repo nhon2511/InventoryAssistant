@@ -88,3 +88,17 @@ Chưa áp dụng live; cần Owner duyệt SQL và xác nhận backup trước c
 Cập nhật tiếp: Owner đã phê duyệt; SQL đã áp dụng thành công sau preflight/backup.
 Chi tiết và giới hạn hiện hành: `DATABASE_DELIVERY_APPLIED_20261201.md`.
 API health/guard hoạt động; kiểm thử CRUD có token chờ tài khoản demo được chỉ định.
+
+## Kiểm thử tài khoản demo được Owner cho phép
+
+Đã tạo đúng 3 tài khoản ADMIN/MANAGER/STAFF; mật khẩu chỉ lưu local gitignored.
+39/39 checks live cho role, CRUD, receive/ship, phiếu nhập/xuất, cancel/reservation,
+idempotency, balance/ledger, refresh/logout đạt. Backend 183 tests và Flutter 157
+tests đạt; Web debug và Android debug APK build đạt. P05–P09 có bằng chứng live
+cho các nhánh đã liệt kê, chưa phải nghiệm thu mọi nhánh. Chi tiết:
+`DEMO_API_VERIFICATION_20261201.md`.
+
+Còn thiếu signup provisioning và bảng audit ADMIN override: hai file SQL review
+002/003 chưa được áp dụng, chờ Owner duyệt. Playwright bị chặn do thiếu Chrome
+extension; UI Web/Mobile chưa được nghiệm thu. P10/P11 (kiểm kê, lịch sử/report API)
+chưa hoàn tất. Không đánh dấu P14 hoặc toàn bộ đồ án hoàn thành.
