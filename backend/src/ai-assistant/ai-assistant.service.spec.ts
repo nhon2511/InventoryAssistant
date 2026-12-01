@@ -21,6 +21,16 @@ describe('AI runtime configuration', () => {
     mocks.generateContent.mockReset();
     mocks.options.mockReset();
   });
+  it('reports resolved runtime model and policy without logging credentials', () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      service({ GEMINI_MODEL: 'gemini-3.5-flash-lite', GEMINI_API_KEY: 'private-test-credential' });
+      const output = JSON.stringify(log.mock.calls);
+      expect(output).toContain('ai_runtime_configuration');
+      expect(output).toContain('gemini-3.5-flash-lite');
+      expect(output).not.toContain('private-test-credential');
+    } finally { log.mockRestore(); }
+  });
   it('starts without AI credentials but rejects AI calls with 503', async () => {
     await expect(service({}).parseIntent('demo')).rejects.toBeInstanceOf(
       ServiceUnavailableException,

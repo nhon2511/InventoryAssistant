@@ -67,7 +67,17 @@ export class AiAssistantService {
   constructor(
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
-  ) {}
+  ) {
+    // Server-only operational metadata. Never log credentials or fail core boot
+    // merely because an optional AI model is misconfigured.
+    let model = 'invalid';
+    try { model = this.model; } catch { /* reported safely on the next AI call */ }
+    this.logger.log(JSON.stringify({ event: 'ai_runtime_configuration', model,
+      configured: !!this.config.get<string>('GEMINI_API_KEY')?.trim(),
+      attemptTimeoutMs: AI_READ_POLICY.attemptTimeoutMs,
+      totalGenerationBudgetMs: AI_READ_POLICY.totalBudgetMs,
+      maxAttempts: AI_READ_POLICY.maxAttempts }));
+  }
 
   private unavailable(info: AiFailureInfo): ServiceUnavailableException {
     const message = info.category === 'rate_limit'
