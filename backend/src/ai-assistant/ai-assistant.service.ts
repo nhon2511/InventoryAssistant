@@ -310,7 +310,8 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
         data: {
           orderCode,
           type: dto.type,
-          status: 'DRAFT',
+          // AI requests enter the same reviewable state as manually saved drafts.
+          status: 'PENDING',
           createdBy: actorId,
           note: dto.note ?? `Tạo tự động bởi AI Assistant`,
           items: {

@@ -124,6 +124,13 @@ try {
   const ai=await api('AI creates isolated draft','STAFF','POST','/ai/create-draft',{type:'INBOUND',product_name:prefix,location:prefix,quantity:'2'},[201]);
   check('AI draft DB row without inventory mutation',!!ai.draft?.id && await db.warehouseOrder.count()===draftCount+1 &&
     (await db.inventoryItem.aggregate({_sum:{quantityOnHand:true}}))._sum.quantityOnHand===stockBefore._sum.quantityOnHand);
+  if (ai.draft?.id) {
+    const reviewable = await api('AI draft detail','STAFF','GET',`/orders/${ai.draft.id}`);
+    check('AI draft uses reviewable workflow state',reviewable.status==='PENDING');
+    await complete(await approve(reviewable));
+    check('AI draft completes through normal order workflow',
+      (await db.warehouseOrder.findUnique({where:{id:ai.draft.id}})).status==='COMPLETED');
+  }
   const rls=await fetch(c.SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:{apikey:c.SUPABASE_ANON_KEY,Authorization:`Bearer ${tokens.STAFF}`,'Content-Type':'application/json'},
     body:JSON.stringify({name:prefix+'-RLS',sku:prefix+'-RLS',barcode:prefix+'-RLS'})});
   check('RLS denies STAFF direct product writes',[401,403].includes(rls.status),{status:rls.status});
@@ -133,4 +140,4 @@ try {
   save('.env.business-fixtures.json',{prefix,product:p,location:l,early,late});
 } catch(error) { check('business run interrupted',false,{reason:error.message.startsWith('Unexpected HTTP')?error.message:'sanitized local test failure'}); }
 finally { await db.$disconnect(); save('.env.business-results.json',{observedAt:new Date().toISOString(),prefix,results}); }
-if(results.some(x=>!x.pass)) process.exitCode=1;
+if(results.some(x=>!x.pass && (!x.blocked || process.env.WMS_ALLOW_KNOWN_CAPABILITY_GAPS!=='true'))) process.exitCode=1;

@@ -136,6 +136,9 @@ describe('AI runtime configuration', () => {
       const result = await instance.createDraftOrder({ product_name: 'Demo', quantity: '2', type: 'INBOUND' }, 'synthetic-actor');
       expect(result.requiresConfirmation).toBe(false);
       expect(create).toHaveBeenCalledOnce();
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ status: 'PENDING' }),
+      }));
       expect(mocks.generateContent).not.toHaveBeenCalled();
       expect(JSON.stringify(errorLog.mock.calls)).not.toContain('private');
     } finally { errorLog.mockRestore(); }
