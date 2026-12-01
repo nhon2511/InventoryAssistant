@@ -80,6 +80,15 @@ Hướng dẫn chạy/cấu hình/đề xuất deploy: LOCAL_DEMO_GUIDE.md.
 
 ## Checklist bàn giao hiện hành
 
+Cập nhật kiểm tra key Gemini sau đó ngày 2026-12-01: key đã được Owner điền local.
+Model gemini-2.5-flash trả404 khi generateContent dù list vẫn liệt kê. Đã kiểm tra
+gemini-3.5-flash-lite gọi được; backend đọc GEMINI_MODEL từ cấu hình và đã restart.
+REST parse-intent200 trả query_stock/confidence0.98; query-stock200 trả một dòng
+demo cùng answer. Không in key/token hoặc gửi dữ liệu thành viên để kiểm thử.
+Provider failures nay được map503 thay vì trả unknown/0 giả như thành công.
+Thay đổi AI service vẫn là chỉnh sửa cục bộ trong nhóm source untracked của thành
+viên, chưa stage/commit toàn bộ module. Chưa kiểm tra toàn bộ luồng AI qua UI.
+
 | Hạng mục | Bằng chứng đạt | Còn thiếu |
 |---|---|---|
 | SQL002/003 | Backup, COMMIT, signup STAFF và audit ADMIN live | Full project restore chưa thử |
@@ -88,6 +97,6 @@ Hướng dẫn chạy/cấu hình/đề xuất deploy: LOCAL_DEMO_GUIDE.md.
 | Nhập/xuất | REST idempotency/reservations; UI create/review/confirm; lô mới | Stress/concurrency load, mọi nhánh lỗi UI |
 | Kiểm kê/ledger | REST count/replay/stale/reserved; UI count; actor/reason/ledger | Phân trang dài, stress concurrency |
 | Reports/dashboard | Snapshot aggregate API live; màn hình từ API | Chưa có số dư đầu/cuối kỳ |
-| AI | Nest JWT wiring, preview-no-write tests, missing-key503 live | Gemini key và nghiệm thu provider live |
+| AI | Nest JWT wiring; parse-intent và query-stock Gemini live200; missing-key503 | Toàn bộ luồng AI qua UI, tích hợp module source untracked |
 | Quality/build | 166 Flutter,188 backend,17 mock HTTP; analyze/lint; Web/APK/Nest | Android UI/hardware, fresh-clone reproducibility |
 | Deploy | Hướng dẫn và phương án free | Chưa public deploy |
