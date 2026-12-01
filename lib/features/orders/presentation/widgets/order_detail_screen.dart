@@ -274,8 +274,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       ),
                   ],
                 ),
-              if (manager &&
-                  profile?.id == order.createdBy &&
+              if (profile != null &&
+                  profile.id == order.createdBy &&
                   order.status == OrderStatus.confirmed &&
                   order.items.isNotEmpty) ...[
                 const SizedBox(height: 16),
@@ -489,7 +489,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                               .read(orderWorkspaceProvider)
                               .confirm(
                                 order,
-                                profile!,
+                                profile,
                                 actualQuantities: quantities,
                                 idempotencyKey: confirmationKey!,
                               );

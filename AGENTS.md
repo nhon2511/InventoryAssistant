@@ -2,6 +2,18 @@
 
 ## Project overview
 
+## Current delivery direction (2026-12-01)
+
+- This is an academic project. Follow `docs/PROJECT_ROADMAP.md` for delivery.
+- Keep Flutter Mobile/Web, Riverpod, NestJS REST, Prisma, Supabase PostgreSQL/Auth.
+- TASK-DB-04E advanced adoption review is DEFERRED, not PASS, and does not block
+  feature development. Preserve historical audits; do not resume Gate 1/5 by default.
+- Prefer small functional changes and real API/database integration over new gates.
+- Before database changes, present backup, SQL, impact and recovery for Owner approval.
+  Never automatically reset data, relax security or create adoption markers.
+- Preserve existing uncommitted work. Stage only the current task's verified files.
+
+
 Smart WMS is a Flutter application for warehouse inventory management. The main workflows are authentication, inbound receiving, inventory lookup, outbound picking, barcode/QR scanning, OCR, realtime stock updates, and an AI assistant.
 
 ## Technology constraints

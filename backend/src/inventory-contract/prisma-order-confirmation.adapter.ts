@@ -48,11 +48,24 @@ class PrismaOrderConfirmationPort
     if (result.count !== 1) throw new Error('Order line state changed');
   }
 
+  async createInboundInventory(input: { productId: string; locationId: string;
+    lotNumber: string | null; expiryDate: Date | null }): Promise<MatchedInventory> {
+    const rows = await this.tx.$queryRaw<MatchedInventory[]>`
+      INSERT INTO public.inventory_items(product_id,location_id,lot_number,expiry_date)
+      VALUES (${input.productId}::uuid,${input.locationId}::uuid,${input.lotNumber},${input.expiryDate})
+      RETURNING id,product_id AS "productId",location_id AS "locationId",lot_number AS "lotNumber",
+        expiry_date AS "expiryDate",quantity_on_hand AS "quantityOnHand",quantity_reserved AS "quantityReserved"`;
+    if (rows.length !== 1) throw new Error('Inventory creation failed');
+    return rows[0];
+  }
+
   async lockInventoryByIdentity(
     productId: string,
     locationId: string,
     lotNumber: string | null,
   ): Promise<MatchedInventory[]> {
+    await this.tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+      ${`${productId}:${locationId}`}, 0))::text`;
     return this.tx.$queryRaw<MatchedInventory[]>`
       SELECT id, product_id AS "productId", location_id AS "locationId",
              lot_number AS "lotNumber", expiry_date AS "expiryDate",

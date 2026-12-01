@@ -1,5 +1,10 @@
 # Smart WMS
 
+> Cập nhật 2026-12-01: đã có kiểm thử REST live trên Supabase demo, signup STAFF,
+> audit ADMIN và kiểm kê/ledger/report API. Xem [tiến độ có bằng chứng](docs/DELIVERY_PROGRESS_20261201.md)
+> và [hướng dẫn chạy/bàn giao local](docs/LOCAL_DEMO_GUIDE.md). Các trạng thái offline
+> bên dưới phản ánh phạm vi kiểm chứng trước đợt cập nhật này; chưa tuyên bố đồ án hoàn tất.
+
 Flutter Android/Web dùng Supabase Auth để lấy phiên đăng nhập và gửi Bearer JWT tới NestJS cho danh mục, tồn kho và phiếu nhập/xuất. Xem [kiến trúc](docs/system-architecture.md), [contract](docs/frontend-backend-contracts.md) và [nghiệm thu CP8](docs/audits/CP8_ACCEPTANCE_2026-11-27.md).
 
 ## Trạng thái kiểm chứng

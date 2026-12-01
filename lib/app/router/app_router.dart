@@ -26,6 +26,7 @@ import 'package:smart_wms/features/outbound/presentation/widgets/outbound_detail
 import 'package:smart_wms/features/outbound/presentation/widgets/outbound_list_screen.dart';
 import 'package:smart_wms/features/outbound/presentation/widgets/pick_verify_screen.dart';
 import 'package:smart_wms/features/reports/presentation/widgets/reports_screen.dart';
+import 'package:smart_wms/features/stocktake/presentation/stocktake_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -119,6 +120,7 @@ final _scannerRoutes = [
 final _mainShellRoute = ShellRoute(
   builder: (context, state, child) => MainShell(child: child),
   routes: [
+    GoRoute(path: '/stocktake', builder: (context, state) => const StocktakeScreen()),
     GoRoute(
       path: '/ai-draft',
       onExit: (context, state) => confirmOrderExit(context),

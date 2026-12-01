@@ -9,7 +9,14 @@ typedef AccessTokenReader = String? Function();
 
 class NestApiClient {
   NestApiClient(this.client, this.readAccessToken, {String? baseUrl})
-    : baseUrl = baseUrl ?? const String.fromEnvironment('NESTJS_BASE_URL');
+    : baseUrl =
+          baseUrl ??
+          const String.fromEnvironment(
+            'NEST_API_BASE_URL',
+            // Keep the legacy alias even when neither build variable is supplied.
+            // ignore: avoid_redundant_argument_values
+            defaultValue: String.fromEnvironment('NESTJS_BASE_URL'),
+          );
 
   final http.Client client;
   final AccessTokenReader readAccessToken;

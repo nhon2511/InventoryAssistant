@@ -140,8 +140,7 @@ class OrderWorkspaceUseCase {
     required Map<String, int> actualQuantities,
     required String idempotencyKey,
   }) async {
-    if (!profile.role.isManagerOrAbove ||
-        order.createdBy != profile.id ||
+    if (order.createdBy != profile.id ||
         order.status != OrderStatus.confirmed) {
       return const Left(
         ServerFailure(message: 'Bạn không thể xác nhận phiếu này.'),

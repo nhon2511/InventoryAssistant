@@ -10,6 +10,7 @@ import 'package:smart_wms/features/auth/presentation/controllers/auth_controller
 import 'package:smart_wms/features/auth/presentation/states/auth_state.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 import 'package:smart_wms/features/inbound/presentation/controllers/batch_scanner_controller.dart';
+import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
 import 'package:smart_wms/features/inventory/domain/entities/location.dart';
 import 'package:smart_wms/features/inventory/domain/entities/product.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/inventory_workspace_controller.dart';
@@ -60,7 +61,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
   late final String initialFingerprint;
   bool leaveAllowed = false;
   String get fingerprint =>
-      '${note.text}|${lines.map((line) => '${line.productId}:${line.locationId}:${line.quantity.text}:${line.lotNumber.text}:${line.expiryDate.text}').join('|')}';
+      '${note.text}|${lines.map((line) => '${line.productId}:${line.locationId}:${line.inventoryItemId}:${line.quantity.text}:${line.lotNumber.text}:${line.expiryDate.text}').join('|')}';
   Future<bool> confirmExit() async {
     if (leaveAllowed) return true;
     if (busy) return false;
@@ -327,7 +328,11 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                       .toList(),
                   onChanged: busy
                       ? null
-                      : (v) => setState(() => line.productId = v),
+                      : (v) => setState(() {
+                          line
+                            ..productId = v
+                            ..inventoryItemId = null;
+                        }),
                   menuMaxHeight: 320,
                   validator: (v) => v == null ? 'Chọn sản phẩm' : null,
                 ),
@@ -348,7 +353,11 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                       .toList(),
                   onChanged: busy
                       ? null
-                      : (v) => setState(() => line.locationId = v),
+                      : (v) => setState(() {
+                          line
+                            ..locationId = v
+                            ..inventoryItemId = null;
+                        }),
                   menuMaxHeight: 320,
                   validator: (v) => v == null ? 'Chọn vị trí' : null,
                 ),
@@ -483,10 +492,53 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
               );
             },
           ),
+          if (widget.type == OrderType.outbound) outboundLotSelector(line),
         ],
       ),
     ),
   );
+  List<InventoryItem> stockChoices(_Line line) =>
+      (ref.read(stockSnapshotProvider).value ?? <InventoryItem>[])
+          .where(
+            (item) =>
+                item.productId == line.productId &&
+                item.locationId == line.locationId &&
+                item.quantityAvailable > 0,
+          )
+          .toList();
+
+  InventoryItem? selectedStock(_Line line) {
+    final items = stockChoices(line);
+    return items.where((item) => item.id == line.inventoryItemId).firstOrNull ??
+        (items.length == 1 ? items.first : null);
+  }
+
+  Widget outboundLotSelector(_Line line) {
+    final items = stockChoices(line);
+    return DropdownButtonFormField<String>(
+      key: ValueKey('lot-${line.productId}-${line.locationId}'),
+      initialValue: selectedStock(line)?.id,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Lô tồn kho *'),
+      items: items
+          .map(
+            (item) => DropdownMenuItem(
+              value: item.id,
+              child: Text(
+                '${item.lotNumber ?? "Không lô"} · HSD ${item.expiryDate == null ? "—" : DateFormat("dd/MM/yyyy").format(item.expiryDate!)} · Còn ${item.quantityAvailable}',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          )
+          .toList(),
+      validator: (_) =>
+          selectedStock(line) == null ? 'Chọn lô tồn kho còn khả dụng.' : null,
+      onChanged: busy
+          ? null
+          : (id) => setState(() => line.inventoryItemId = id),
+    );
+  }
+
   List<Widget> unitSummary(List<Product> products) {
     final totals = <String, int>{};
     for (final line in lines) {
@@ -644,14 +696,14 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             orderId: '',
             productId: line.productId ?? '',
             locationId: line.locationId,
-            lotNumber:
-                widget.type == OrderType.inbound &&
-                    line.lotNumber.text.trim().isNotEmpty
+            lotNumber: widget.type == OrderType.outbound
+                ? selectedStock(line)?.lotNumber
+                : line.lotNumber.text.trim().isNotEmpty
                 ? line.lotNumber.text.trim()
                 : null,
-            expiryDate: widget.type == OrderType.inbound
-                ? _tryParseExpiryDate(line.expiryDate.text)
-                : null,
+            expiryDate: widget.type == OrderType.outbound
+                ? selectedStock(line)?.expiryDate
+                : _tryParseExpiryDate(line.expiryDate.text),
             productName: products
                 .where((p) => p.id == line.productId)
                 .firstOrNull
@@ -711,6 +763,7 @@ class _Line {
        expiryDate = TextEditingController(text: expiryDate);
   String? productId;
   String? locationId;
+  String? inventoryItemId;
   final TextEditingController quantity;
   final TextEditingController lotNumber;
   final TextEditingController expiryDate;

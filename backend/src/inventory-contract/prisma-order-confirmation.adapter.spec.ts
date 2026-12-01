@@ -52,6 +52,7 @@ function fixture() {
           quantityReserved: 1,
         },
       ];
+    if (statement.includes('pg_advisory_xact_lock')) return [];
     throw new Error('Unexpected SQL');
   });
   const updateStock = vi.fn(async () => ({ count: 1 }));
