@@ -136,7 +136,8 @@ try {
   check('RLS denies STAFF direct product writes',[401,403].includes(rls.status),{status:rls.status});
   check('non-negative DB constraints',await db.inventoryItem.count({where:{OR:[{quantityOnHand:{lt:0}},{quantityReserved:{lt:0}}]}})===0);
   // FEFO is not implemented by the current explicit-lot reservation contract.
-  results.push({label:'FEFO automatic allocation',pass:false,blocked:true,reason:'Explicit LOT required; automatic expiry allocation not implemented'});
+  const gap={label:'FEFO automatic allocation',pass:false,blocked:true,reason:'Explicit LOT required; automatic expiry allocation not implemented'};
+  results.push(gap);console.log(JSON.stringify(gap));
   save('.env.business-fixtures.json',{prefix,product:p,location:l,early,late});
 } catch(error) { check('business run interrupted',false,{reason:error.message.startsWith('Unexpected HTTP')?error.message:'sanitized local test failure'}); }
 finally { await db.$disconnect(); save('.env.business-results.json',{observedAt:new Date().toISOString(),prefix,results}); }
