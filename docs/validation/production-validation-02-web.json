@@ -1,0 +1,386 @@
+{
+  "observedAt": "2026-12-01T13:10:04.546Z",
+  "results": [
+    {
+      "label": "ADMIN protected route before login",
+      "pass": true
+    },
+    {
+      "label": "ADMIN UI login database role",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "ADMIN UI dashboard/stock",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN UI products",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/products",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN product creation visibility",
+      "pass": true
+    },
+    {
+      "label": "ADMIN UI locations",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/locations",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN UI inbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN UI outbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN UI reports",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "ADMIN UI AI parse",
+      "pass": true
+    },
+    {
+      "label": "ADMIN UI AI stock",
+      "pass": true
+    },
+    {
+      "label": "ADMIN controlled loading state",
+      "pass": true
+    },
+    {
+      "label": "ADMIN controlled service error",
+      "pass": true
+    },
+    {
+      "label": "ADMIN controlled 401 session message and no retry",
+      "pass": true
+    },
+    {
+      "label": "ADMIN controlled 401 feedback",
+      "pass": true,
+      "explicitExpiryGuidance": false
+    },
+    {
+      "label": "ADMIN logout and protected route",
+      "pass": true
+    },
+    {
+      "label": "ADMIN runtime diagnostics",
+      "pass": true,
+      "errors": 0,
+      "failedRequests": [],
+      "blockedBusinessWrites": [],
+      "injectedDiagnostics": 3,
+      "unexpectedStatuses": []
+    },
+    {
+      "label": "MANAGER protected route before login",
+      "pass": true
+    },
+    {
+      "label": "MANAGER UI login database role",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "MANAGER UI dashboard/stock",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER UI products",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/products",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER product creation visibility",
+      "pass": true
+    },
+    {
+      "label": "MANAGER UI locations",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/locations",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER UI inbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER UI outbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER UI reports",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "MANAGER UI AI parse",
+      "pass": true
+    },
+    {
+      "label": "MANAGER UI AI stock",
+      "pass": true
+    },
+    {
+      "label": "MANAGER controlled loading state",
+      "pass": true
+    },
+    {
+      "label": "MANAGER controlled service error",
+      "pass": true
+    },
+    {
+      "label": "MANAGER controlled 401 session message and no retry",
+      "pass": true
+    },
+    {
+      "label": "MANAGER controlled 401 feedback",
+      "pass": true,
+      "explicitExpiryGuidance": false
+    },
+    {
+      "label": "MANAGER logout and protected route",
+      "pass": true
+    },
+    {
+      "label": "MANAGER runtime diagnostics",
+      "pass": true,
+      "errors": 0,
+      "failedRequests": [],
+      "blockedBusinessWrites": [],
+      "injectedDiagnostics": 3,
+      "unexpectedStatuses": []
+    },
+    {
+      "label": "STAFF protected route before login",
+      "pass": true
+    },
+    {
+      "label": "STAFF UI login database role",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "STAFF UI dashboard/stock",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF UI products",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/products",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF product creation visibility",
+      "pass": true
+    },
+    {
+      "label": "STAFF UI locations",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/locations",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF UI inbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF UI outbound",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        },
+        {
+          "path": "/api/v1/orders",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF UI reports",
+      "pass": true,
+      "requests": [
+        {
+          "path": "/api/v1/inventory/stock",
+          "status": 200,
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "label": "STAFF UI AI parse",
+      "pass": true
+    },
+    {
+      "label": "STAFF UI AI stock",
+      "pass": true
+    },
+    {
+      "label": "STAFF controlled loading state",
+      "pass": true
+    },
+    {
+      "label": "STAFF controlled service error",
+      "pass": true
+    },
+    {
+      "label": "STAFF controlled 401 session message and no retry",
+      "pass": true
+    },
+    {
+      "label": "STAFF controlled 401 feedback",
+      "pass": true,
+      "explicitExpiryGuidance": false
+    },
+    {
+      "label": "STAFF logout and protected route",
+      "pass": true
+    },
+    {
+      "label": "STAFF runtime diagnostics",
+      "pass": true,
+      "errors": 0,
+      "failedRequests": [],
+      "blockedBusinessWrites": [],
+      "injectedDiagnostics": 3,
+      "unexpectedStatuses": []
+    }
+  ]
+}
