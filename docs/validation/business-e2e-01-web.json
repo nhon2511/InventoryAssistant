@@ -1,0 +1,109 @@
+{
+  "observedAt": "2026-12-01T13:59:51.252Z",
+  "results": [
+    {
+      "label": "MANAGER login",
+      "pass": true
+    },
+    {
+      "label": "POST products",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "UI product versus DB",
+      "pass": true
+    },
+    {
+      "label": "POST locations",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "POST orders/draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "POST orders/:id/review",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "POST orders/:id/confirm",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "inbound UI completed versus DB",
+      "pass": true
+    },
+    {
+      "label": "POST orders/draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "POST orders/:id/review",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "POST orders/:id/confirm",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "outbound UI completed versus DB",
+      "pass": true
+    },
+    {
+      "label": "UI receive/ship stock and ledger",
+      "pass": true
+    },
+    {
+      "label": "POST warehouse/counts",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "UI stocktake versus DB",
+      "pass": true
+    },
+    {
+      "label": "UI reports rendered",
+      "pass": true
+    },
+    {
+      "label": "local AI missing test key handled",
+      "pass": true
+    },
+    {
+      "label": "expired session reauthentication action",
+      "pass": true
+    },
+    {
+      "label": "STAFF login",
+      "pass": true
+    },
+    {
+      "label": "STAFF product write control hidden",
+      "pass": true
+    },
+    {
+      "label": "ADMIN login",
+      "pass": true
+    },
+    {
+      "label": "ADMIN write control available",
+      "pass": true
+    },
+    {
+      "label": "browser runtime diagnostics",
+      "pass": true,
+      "errors": 0,
+      "failedRequests": [],
+      "blockedExternal": []
+    }
+  ]
+}

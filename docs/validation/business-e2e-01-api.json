@@ -1,0 +1,431 @@
+{
+  "observedAt": "2026-12-01T13:53:30.807Z",
+  "results": [
+    {
+      "label": "resolved ADMIN",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "DB-backed ADMIN",
+      "pass": true
+    },
+    {
+      "label": "resolved MANAGER",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "DB-backed MANAGER",
+      "pass": true
+    },
+    {
+      "label": "resolved STAFF",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "DB-backed STAFF",
+      "pass": true
+    },
+    {
+      "label": "missing JWT",
+      "pass": true,
+      "status": 401
+    },
+    {
+      "label": "invalid JWT",
+      "pass": true,
+      "status": 401
+    },
+    {
+      "label": "STAFF create forbidden",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "product create",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "product update",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "product update versus DB",
+      "pass": true
+    },
+    {
+      "label": "duplicate product conflict",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "disposable product",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "MANAGER delete forbidden",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "ADMIN deletes unreferenced product",
+      "pass": true,
+      "status": 204
+    },
+    {
+      "label": "product delete versus DB",
+      "pass": true
+    },
+    {
+      "label": "location create",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "location update",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "location unique barcode",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "disposable location",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "location delete",
+      "pass": true,
+      "status": 204
+    },
+    {
+      "label": "location update versus DB",
+      "pass": true
+    },
+    {
+      "label": "INBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "draft does not change stock",
+      "pass": true
+    },
+    {
+      "label": "STAFF cannot approve",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "complete order",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "confirm replay",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "confirm replay ledger once",
+      "pass": true
+    },
+    {
+      "label": "confirm key payload conflict",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "INBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "draft does not change stock",
+      "pass": true
+    },
+    {
+      "label": "STAFF cannot approve",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "complete order",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "confirm replay",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "confirm replay ledger once",
+      "pass": true
+    },
+    {
+      "label": "confirm key payload conflict",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "two LOT/HSD identities preserved",
+      "pass": true
+    },
+    {
+      "label": "OUTBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "reservation versus DB",
+      "pass": true
+    },
+    {
+      "label": "complete order",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "outbound stock/reservation/ledger",
+      "pass": true
+    },
+    {
+      "label": "OUTBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "cancel confirmed",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "cancel releases reservation",
+      "pass": true
+    },
+    {
+      "label": "OUTBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "HSD mismatch rejected",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "OUTBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "multi-line reservation rollback",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "no partial reservation on failed transaction",
+      "pass": true
+    },
+    {
+      "label": "stock below available rejected",
+      "pass": true,
+      "status": 422
+    },
+    {
+      "label": "STAFF count forbidden",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "stocktake adjustment",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "stocktake replay",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "stocktake once and audit reason",
+      "pass": true
+    },
+    {
+      "label": "stale count rejected",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "INBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "complete order",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "ADMIN override audit versus DB",
+      "pass": true
+    },
+    {
+      "label": "INBOUND draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "STAFF cross-owner order hidden",
+      "pass": true,
+      "status": 404
+    },
+    {
+      "label": "concurrency fixture product",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "concurrency stock receive",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "concurrent ship prevents oversell",
+      "pass": true,
+      "statuses": [
+        200,
+        422
+      ]
+    },
+    {
+      "label": "concurrent stock versus DB",
+      "pass": true
+    },
+    {
+      "label": "concurrent same-key one effect",
+      "pass": true,
+      "statuses": [
+        201,
+        201
+      ]
+    },
+    {
+      "label": "ledger read",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "ledger API versus DB",
+      "pass": true
+    },
+    {
+      "label": "ledger rejects direct mutation trigger",
+      "pass": true
+    },
+    {
+      "label": "report read",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "dashboard read",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "dashboard versus actual DB",
+      "pass": true
+    },
+    {
+      "label": "report totals versus actual DB",
+      "pass": true
+    },
+    {
+      "label": "referenced product delete blocked",
+      "pass": true,
+      "status": 409
+    },
+    {
+      "label": "AI creates isolated draft",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "AI draft DB row without inventory mutation",
+      "pass": true
+    },
+    {
+      "label": "AI draft detail",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "AI draft uses reviewable workflow state",
+      "pass": true
+    },
+    {
+      "label": "manager approve",
+      "pass": true,
+      "status": 201
+    },
+    {
+      "label": "complete order",
+      "pass": true,
+      "status": 200
+    },
+    {
+      "label": "AI draft completes through normal order workflow",
+      "pass": true
+    },
+    {
+      "label": "RLS denies STAFF direct product writes",
+      "pass": true,
+      "status": 403
+    },
+    {
+      "label": "non-negative DB constraints",
+      "pass": true
+    },
+    {
+      "label": "FEFO automatic allocation",
+      "pass": false,
+      "blocked": true,
+      "reason": "Explicit LOT required; automatic expiry allocation not implemented"
+    }
+  ]
+}
