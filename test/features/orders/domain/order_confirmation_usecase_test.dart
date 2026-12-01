@@ -62,11 +62,31 @@ void main() {
     expect(repo.calls, 1);
   });
 
-  test('rejects staff, other owner, wrong status and invalid lines', () async {
+  test('accepts owner STAFF after approval', () async {
+    expect(
+      (await usecase.confirm(
+        order,
+        staff,
+        actualQuantities: {'line': 3},
+        idempotencyKey: 'staff-key',
+      )).isRight(),
+      isTrue,
+    );
+  });
+
+  test('rejects other owner, wrong status and invalid lines', () async {
     final before = repo.calls;
     const other = Profile(id: 'other', fullName: 'Other', role: UserRole.admin);
     for (final (candidate, profile, quantities) in [
-      (order, staff, {'line': 3}),
+      (
+        order,
+        const Profile(
+          id: 'other',
+          fullName: 'Other staff',
+          role: UserRole.staff,
+        ),
+        {'line': 3},
+      ),
       (order, other, {'line': 3}),
       (
         WarehouseOrder(
@@ -84,6 +104,18 @@ void main() {
       (order, owner, {'line': -1}),
       (order, owner, {'line': 6}),
       (order, owner, {'wrong': 1}),
+      (
+        WarehouseOrder(
+          id: order.id,
+          orderCode: order.orderCode,
+          type: order.type,
+          status: OrderStatus.pending,
+          createdBy: owner.id,
+          items: order.items,
+        ),
+        staff,
+        {'line': 3},
+      ),
     ]) {
       expect(
         (await usecase.confirm(
