@@ -1,0 +1,13 @@
+import { config, assertStack, sql } from './environment.mjs';
+const c = config(); assertStack();
+const pg = sql("SELECT current_database()||'|'||current_setting('server_version_num')::int/10000");
+if (pg !== 'postgres|17') throw Error('Unexpected PostgreSQL identity');
+const auth = await fetch(`${c.SUPABASE_URL}/auth/v1/health`, { headers: { apikey: c.SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(5000) });
+const jwks = await fetch(`${c.SUPABASE_URL}/auth/v1/.well-known/jwks.json`, { headers: { apikey: c.SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(5000) });
+const keys = (await jwks.json()).keys;
+if (!auth.ok || !jwks.ok || !keys?.some(k=>['ES256','RS256'].includes(k.alg))) throw Error('Local Auth/JWKS unhealthy');
+const rls = sql("SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' AND relrowsecurity");
+if (rls !== '12') throw Error('Missing application RLS');
+const readiness = await fetch(`${c.NEST_API_BASE_URL}/health/readiness`, { signal: AbortSignal.timeout(5000) });
+if (readiness.status !== 200 || (await readiness.json()).data?.database !== 'connected') throw Error('Nest readiness failed');
+console.log(JSON.stringify({ localOnly: true, postgresMajor: 17, rlsTables: 12, auth: auth.status, jwks: jwks.status, readiness: readiness.status }));
