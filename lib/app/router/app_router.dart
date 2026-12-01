@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_wms/features/stocktake/presentation/stocktake_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_wms/app/router/main_shell.dart';
@@ -119,6 +120,7 @@ final _scannerRoutes = [
 final _mainShellRoute = ShellRoute(
   builder: (context, state, child) => MainShell(child: child),
   routes: [
+    GoRoute(path: '/stocktake', builder: (context, state) => const StocktakeScreen()),
     GoRoute(
       path: '/ai-draft',
       onExit: (context, state) => confirmOrderExit(context),

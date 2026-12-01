@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -115,6 +116,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 title: 'Báo cáo kho',
                 description: 'Tồn hiện tại và danh sách phiếu theo ngày tạo từ dữ liệu đã tải.',
                 actions: [
+                  TextButton.icon(onPressed: () => context.push('/stocktake'),
+                    icon: const Icon(Icons.fact_check), label: const Text('Kiểm kê & lịch sử')),
                   IconButton(
                     tooltip: 'Làm mới báo cáo',
                     onPressed: () => ref.invalidate(warehouseReportProvider),
