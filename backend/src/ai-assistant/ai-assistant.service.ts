@@ -1,10 +1,20 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenAI } from '@google/genai';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ParseIntentResponseDto } from './dto/parse-intent.dto.js';
-import type { QueryStockResponseDto, QueryStockRequestDto } from './dto/query-stock.dto.js';
-import type { AiCreateDraftRequestDto, AiCreateDraftResponseDto } from './dto/create-draft.dto.js';
+import type {
+  QueryStockResponseDto,
+  QueryStockRequestDto,
+} from './dto/query-stock.dto.js';
+import type {
+  AiCreateDraftRequestDto,
+  AiCreateDraftResponseDto,
+} from './dto/create-draft.dto.js';
 
 const PARSE_INTENT_SYSTEM_PROMPT = `Bạn là hệ thống NLU (Natural Language Understanding) cho ứng dụng quản lý kho hàng thông minh Smart WMS.
 Nhiệm vụ: Phân tích câu tiếng Việt từ nhân viên kho và trả về JSON với đúng 3 trường sau:
@@ -33,29 +43,31 @@ Chỉ trả về JSON thuần túy, không có markdown, không có giải thíc
 @Injectable()
 export class AiAssistantService {
   private readonly logger = new Logger(AiAssistantService.name);
-  private readonly genai: GoogleGenAI;
-  private readonly model = 'gemini-2.5-flash';
+  private client?: GoogleGenAI;
+  private get genai(): GoogleGenAI {
+    const apiKey = this.config.get<string>('GEMINI_API_KEY')?.trim();
+    if (!apiKey) throw new ServiceUnavailableException('AI is not configured.');
+    return (this.client ??= new GoogleGenAI({ apiKey }));
+  }
+  private get model(): string {
+    return (
+      this.config.get<string>('GEMINI_MODEL')?.trim() || 'gemini-3.5-flash-lite'
+    );
+  }
 
   constructor(
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
-  ) {
-    const apiKey = this.config.get<string>('GEMINI_API_KEY');
-    if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not configured');
-    }
-    this.genai = new GoogleGenAI({ apiKey });
-  }
+  ) {}
 
   // ─── 1. Parse Intent ──────────────────────────────────────────────────────
 
   async parseIntent(text: string): Promise<ParseIntentResponseDto> {
+    const genai = this.genai;
     try {
-      const response = await this.genai.models.generateContent({
+      const response = await genai.models.generateContent({
         model: this.model,
-        contents: [
-          { role: 'user', parts: [{ text }] },
-        ],
+        contents: [{ role: 'user', parts: [{ text }] }],
         config: {
           systemInstruction: PARSE_INTENT_SYSTEM_PROMPT,
           responseMimeType: 'application/json',
@@ -75,15 +87,18 @@ export class AiAssistantService {
         confidence: parsed.confidence ?? 0.0,
         entities: parsed.entities ?? {},
       };
-    } catch (error) {
-      this.logger.error('parseIntent failed', error);
-      return { intent: 'unknown', confidence: 0.0, entities: {} };
+    } catch {
+      this.logger.error('parseIntent provider request failed');
+      throw new ServiceUnavailableException('AI temporarily unavailable.');
     }
   }
 
   // ─── 2. Query Stock ───────────────────────────────────────────────────────
 
-  async queryStock(query: QueryStockRequestDto): Promise<QueryStockResponseDto> {
+  async queryStock(
+    query: QueryStockRequestDto,
+  ): Promise<QueryStockResponseDto> {
+    const genai = this.genai;
     try {
       // Truy vấn DB thực tế: fuzzy search theo tên sản phẩm / SKU / vị trí
       const items = await this.prisma.$queryRaw<
@@ -98,12 +113,12 @@ export class AiAssistantService {
         SELECT
           p.name        AS "productName",
           p.sku         AS sku,
-          l."locationBarcode" AS location,
-          COALESCE(ii.quantity, 0) AS quantity,
+          l.location_barcode AS location,
+          COALESCE(ii.quantity_on_hand - ii.quantity_reserved, 0) AS quantity,
           COALESCE(p.unit, 'cái')  AS unit
-        FROM "Product" p
-        LEFT JOIN "InventoryItem" ii ON ii."productId" = p.id
-        LEFT JOIN "Location"  l  ON l.id = ii."locationId"
+        FROM public.products p
+        LEFT JOIN public.inventory_items ii ON ii.product_id = p.id
+        LEFT JOIN public.locations l ON l.id = ii.location_id
         WHERE
           (
             ${query.product_name ? query.product_name : null}::text IS NULL
@@ -116,10 +131,10 @@ export class AiAssistantService {
           )
           AND (
             ${query.location ? query.location : null}::text IS NULL
-            OR l."locationBarcode" ILIKE ${'%' + (query.location ?? '') + '%'}
-            OR l."zoneCode"        ILIKE ${'%' + (query.location ?? '') + '%'}
+            OR l.location_barcode ILIKE ${'%' + (query.location ?? '') + '%'}
+            OR l.zone_code ILIKE ${'%' + (query.location ?? '') + '%'}
           )
-        ORDER BY p.name, l."locationBarcode"
+        ORDER BY p.name, l.location_barcode
         LIMIT 20
       `;
 
@@ -132,11 +147,15 @@ export class AiAssistantService {
       }));
 
       // Sinh câu trả lời tự nhiên qua Gemini
-      const dataContext = mapped.length > 0
-        ? mapped.map((i) =>
-            `${i.productName} (SKU: ${i.sku}) tại kệ ${i.location}: ${i.quantity} ${i.unit}`
-          ).join('\n')
-        : 'Không tìm thấy sản phẩm nào phù hợp.';
+      const dataContext =
+        mapped.length > 0
+          ? mapped
+              .map(
+                (i) =>
+                  `${i.productName} (SKU: ${i.sku}) tại kệ ${i.location}: ${i.quantity} ${i.unit}`,
+              )
+              .join('\n')
+          : 'Không tìm thấy sản phẩm nào phù hợp.';
 
       const answerPrompt = `Dựa trên dữ liệu tồn kho thực tế dưới đây, hãy trả lời ngắn gọn, tự nhiên bằng tiếng Việt cho nhân viên kho:
 
@@ -147,7 +166,7 @@ Câu hỏi ban đầu: tra cứu tồn kho${query.product_name ? ` "${query.prod
 
 Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown.`;
 
-      const answerResp = await this.genai.models.generateContent({
+      const answerResp = await genai.models.generateContent({
         model: this.model,
         contents: [{ role: 'user', parts: [{ text: answerPrompt }] }],
         config: { temperature: 0.3 },
@@ -157,9 +176,9 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
         answer: answerResp.text?.trim() ?? dataContext,
         items: mapped,
       };
-    } catch (error) {
-      this.logger.error('queryStock failed', error);
-      return { answer: 'Có lỗi xảy ra khi truy vấn tồn kho. Vui lòng thử lại.', items: [] };
+    } catch {
+      this.logger.error('queryStock request failed');
+      throw new ServiceUnavailableException('AI temporarily unavailable.');
     }
   }
 
@@ -206,7 +225,12 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
         const loc = await this.prisma.location.findFirst({
           where: {
             OR: [
-              { locationBarcode: { contains: dto.location, mode: 'insensitive' } },
+              {
+                locationBarcode: {
+                  contains: dto.location,
+                  mode: 'insensitive',
+                },
+              },
               { zoneCode: { contains: dto.location, mode: 'insensitive' } },
             ],
           },
@@ -239,18 +263,22 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
           createdBy: actorId,
           note: dto.note ?? `Tạo tự động bởi AI Assistant`,
           items: {
-            create: [{
-              productId: product.id,
-              locationId: locationId ?? null,
-              expectedQuantity: qty,
-              actualQuantity: 0,
-            }],
+            create: [
+              {
+                productId: product.id,
+                locationId: locationId ?? null,
+                expectedQuantity: qty,
+                actualQuantity: 0,
+              },
+            ],
           },
         },
         include: {
           items: {
             include: {
-              product: { select: { id: true, name: true, sku: true, unit: true } },
+              product: {
+                select: { id: true, name: true, sku: true, unit: true },
+              },
               location: { select: { id: true, locationBarcode: true } },
             },
           },

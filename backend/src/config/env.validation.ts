@@ -96,6 +96,9 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString({ message: 'GEMINI_API_KEY must be a string' })
   GEMINI_API_KEY?: string;
+  @IsOptional()
+  @IsString({ message: 'GEMINI_MODEL must be a string' })
+  GEMINI_MODEL?: string;
 }
 
 export function formatValidationErrors(errors: ValidationError[]): string {
