@@ -27,7 +27,7 @@ tính hợp lệ của dữ liệu hoặc kết quả API.
 | trusted_user_roles | Chưa có | Auth đọc mỗi request; thiếu bảng khiến request xác thực lỗi. Có STAFF/MANAGER/ADMIN, source/actor/timestamps |
 | order_inventory_reservations | Chưa có | Orders review/cancel/confirm dùng để giữ/giải phóng/tiêu thụ tồn; PK line, FK inventory, index inventory/status |
 | trusted_role_change_audit | Chưa có | RoleProvisioningService ghi pending/applied/failed; unique pending/target chống thay role đồng thời |
-| order_admin_override_audit | Có model Prisma, chưa có bảng live | Chưa thấy code runtime sử dụng; không tạo bảng cho tính năng chưa triển khai |
+| order_admin_override_audit | Có model Prisma, chưa có bảng live | Đính chính sau kiểm tra demo: PrismaOrderConfirmationPort.appendAdminOverrideAudit gọi bảng này khi ADMIN hoàn tất thay người tạo; đề xuất SQL 002 riêng, chưa áp dụng |
 
 Indexes Prisma products sku/barcode và locations barcode đã có equivalent unique
 indexes; inventory product_id được phủ bởi prefix unique hiện có. Không thêm bản
