@@ -6,6 +6,7 @@ import 'package:smart_wms/core/di/ai_assistant_providers.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/services/speech_service.dart';
+import 'package:smart_wms/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
 import 'package:smart_wms/features/ai_assistant/presentation/widgets/ai_chat_screen.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 
@@ -39,7 +40,12 @@ void main() {
     final speech = _FakeSpeechService();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [speechServiceProvider.overrideWithValue(speech)],
+        overrides: [
+          speechServiceProvider.overrideWithValue(speech),
+          aiRemoteDataSourceProvider.overrideWithValue(
+            const UnavailableAiRemoteDataSource(),
+          ),
+        ],
         child: const MaterialApp(home: AiChatScreen()),
       ),
     );
@@ -57,7 +63,14 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: AiChatScreen())),
+      ProviderScope(
+        overrides: [
+          aiRemoteDataSourceProvider.overrideWithValue(
+            const UnavailableAiRemoteDataSource(),
+          ),
+        ],
+        child: const MaterialApp(home: AiChatScreen()),
+      ),
     );
     await tester.enterText(find.byType(TextField), 'Tồn kho còn bao nhiêu?');
     await tester.tap(find.byIcon(Icons.send));
