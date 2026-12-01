@@ -26,6 +26,11 @@ export function assertStack() {
       !c.HostConfig.PortBindings['5432/tcp'].some(p => p.HostPort === '55422') ||
       !c.Mounts.some(m => m.Name === identity.volumeName) || !c.State.Running)
     throw Error('Isolated Docker identity mismatch');
+  const services=JSON.parse(docker(['inspect',`supabase_kong_${TEST_PROJECT_ID}`,`supabase_auth_${TEST_PROJECT_ID}`]));
+  if(services.some(s=>s.Config.Labels['com.supabase.cli.project']!==TEST_PROJECT_ID ||
+      !s.NetworkSettings.Networks[`supabase_network_${TEST_PROJECT_ID}`] || !s.State.Running) ||
+      !services[0].HostConfig.PortBindings['8000/tcp']?.some(p=>p.HostPort==='55421'))
+    throw Error('Isolated Auth/API identity mismatch');
   return c;
 }
 export function sql(text) {

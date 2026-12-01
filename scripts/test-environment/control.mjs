@@ -56,7 +56,8 @@ if(action==='start') {
     if(volume!==`supabase_db_${TEST_PROJECT_ID}`) throw Error('Unexpected existing volume identity');
     const found=resources('volume');
     if(!found.some(v=>v.Name===volume)) throw Error('Owned test volume is missing; refusing implicit recreation');
-  } else if(resources('containers').length || resources('volume').length || resources('network').length) {
+  } else if([['ps','-a'],['volume','ls'],['network','ls']].some(command=>
+    docker([...command,'--format','{{json .}}']).includes(TEST_PROJECT_ID))) {
     throw Error('Project already exists without an ownership manifest');
   }
   if(!resources('containers').some(c=>c.State==='running')) {
