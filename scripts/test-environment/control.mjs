@@ -77,14 +77,18 @@ if(action==='start') {
   config(); assertStack();
   if(process.env.WMS_TEST_RESET!=='smartwms-business-e2e-01') throw Error('Explicit test reset identity is required');
   const stamp=Date.now();
+  const hadRls=existsSync(privateFile('.env.rls-applied.json'));
   docker(['exec',dbName,'pg_dump','-U','postgres','-d','postgres','-Fc','-f','/tmp/wms-before-reset.dump']);
   mkdirSync(resolve(runtime,'backups'),{recursive:true});
   docker(['cp',`${dbName}:/tmp/wms-before-reset.dump`,resolve(runtime,`backups/before-reset-${stamp}.dump`)]);
+  docker(['exec',dbName,'pg_restore','--list','/tmp/wms-before-reset.dump']);
   runCli(['db','reset','--local','--no-seed']); capture();
   for(const name of ['.env.accounts.json','.env.seed-progress.json']) if(existsSync(privateFile(name)))
     renameSync(privateFile(name),privateFile(name+`.before-${stamp}`));
   execFileSync(process.execPath,[resolve(root,'scripts/test-environment/bootstrap.mjs')],{stdio:'inherit'});
   execFileSync(process.execPath,[resolve(root,'scripts/test-environment/seed.mjs')],{stdio:'inherit'});
+  if(hadRls) execFileSync(process.execPath,[resolve(root,'scripts/test-environment/apply-rls.mjs')],{
+    stdio:'inherit',env:{...process.env,WMS_TEST_RLS_APPROVED:'0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5'}});
   console.log('Reset only the owned local test DB; pre-reset backup retained');
 } else if(['seed','health','backend','test'].includes(action)) {
   config(); assertStack();

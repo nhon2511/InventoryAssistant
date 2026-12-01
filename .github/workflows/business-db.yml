@@ -1,0 +1,51 @@
+name: Business Database Integration
+on:
+  workflow_dispatch:
+    inputs:
+      strict_coverage:
+        description: Fail when a known unsupported business capability remains
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  local-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WMS_TEST_RLS_APPROVED: 0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix test-environment/tooling
+      - run: npm ci --prefix backend
+      - run: npm --prefix backend run prisma:generate
+        env:
+          DATABASE_URL: postgresql://synthetic:synthetic@127.0.0.1:55422/postgres
+          DIRECT_URL: postgresql://synthetic:synthetic@127.0.0.1:55422/postgres
+      - run: npm --prefix backend run build
+      - run: node scripts/test-environment/control.mjs start
+      - run: node scripts/test-environment/bootstrap.mjs
+      - run: node scripts/test-environment/seed.mjs
+      - run: node scripts/test-environment/apply-rls.mjs
+      - name: Start local backend
+        run: node scripts/test-environment/backend.mjs > test-environment/runtime/.env.backend.log 2>&1 &
+      - name: Wait for real readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            if node scripts/test-environment/health.mjs; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Business API and PostgreSQL assertions
+        run: node scripts/test-environment/business-e2e.mjs
+        env:
+          WMS_ALLOW_KNOWN_CAPABILITY_GAPS: ${{ inputs.strict_coverage && 'false' || 'true' }}
+      - name: Direct API RLS and JWT boundaries
+        if: success() || failure()
+        run: node scripts/test-environment/rls-e2e.mjs
+      - name: Stop only owned local stack
+        if: always()
+        run: node scripts/test-environment/control.mjs stop
