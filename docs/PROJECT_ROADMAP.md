@@ -32,9 +32,9 @@ Báo cáo BACKEND_PROGRESS_REPORT cũ chỉ phản ánh thời điểm lịch s�
 | ID | Đầu ra | Tiêu chí hoàn thành / kiểm tra | Trạng thái |
 |---|---|---|---|
 | P01 | Roadmap và hướng dẫn agent thống nhất | Không dùng adoption cũ chặn chức năng; giữ bảo mật | Hoàn tất tài liệu |
-| P02 | Chẩn đoán cấu hình/kết nối chỉ đọc | Chỉ in present/absent và metadata; không log credential | Công cụ đã tạo; xem kết quả thực thi |
-| P03 | Bảng chênh lệch schema theo Prisma và nghiệp vụ | Xác định bảng/cột/constraint thực sự thiếu; không suy diễn từ model | Chờ P02 |
-| P04 | SQL thay đổi tối thiểu nếu cần | Backup + review SQL/ảnh hưởng/khôi phục được Owner duyệt; kiểm tra local trước | Chưa thực hiện |
+| P02 | Chẩn đoán cấu hình/kết nối chỉ đọc | Chỉ in present/absent và metadata; không log credential | Kết nối 17.11 đạt sau cập nhật cấu hình |
+| P03 | Bảng chênh lệch schema theo Prisma và nghiệp vụ | Xác định bảng/cột/constraint thực sự thiếu; không suy diễn từ model | Đã đối chiếu catalog; xem DATABASE_DELIVERY_PLAN.md |
+| P04 | SQL thay đổi tối thiểu nếu cần | Backup + review SQL/ảnh hưởng/khôi phục được Owner duyệt; kiểm tra local trước | SQL/local checks đạt; chờ Owner duyệt và backup trước áp dụng |
 | P05 | Login/signup/logout/refresh và STAFF/MANAGER/ADMIN | Test token thiếu/hết hạn, quyền trái phép, role đáng tin cậy | Có code; cần kiểm thử tích hợp |
 | P06 | Products CRUD dùng DB thật | CRUD, unique SKU/barcode, quyền và bảo vệ xóa có tham chiếu | Có code; cần kiểm thử |
 | P07 | Locations CRUD dùng DB thật | CRUD, unique barcode, quyền và tham chiếu | Có code; cần kiểm thử |
@@ -63,7 +63,7 @@ Mỗi thay đổi độc lập được kiểm tra phù hợp rồi commit Conve
 push feature branch. Chỉ stage các file thuộc thay đổi đó; giữ nguyên công việc
 chưa commit có sẵn. Không merge hoặc force push.
 
-## Kết quả thực thi 2026-12-01
+## Kết quả thực thi ban đầu 2026-12-01 (lịch sử)
 
 - `node backend/scripts/check-database.mjs`: PostgreSQL trả `P1000`
   (xác thực thất bại); chưa đọc được catalog. Owner cập nhật cấu hình DB trong
@@ -75,3 +75,12 @@ chưa commit có sẵn. Không merge hoặc force push.
 - `npm --prefix backend run build`: đạt.
 - Vitest cấu hình + Products service + Locations service: 3 files, 43 tests đạt.
 - Chưa chạy nghiệp vụ live hoặc thay đổi database; P03/P04 chờ kết nối hợp lệ.
+
+## Cập nhật sau khi Owner sửa cấu hình
+
+Kết nối Supabase 17.11 thành công; P1000/P1001 trước đó đã được khắc phục.
+Catalog hiện có 6 bảng nghiệp vụ và your_table. Đã soạn
+`backend/sql/delivery/001_complete_backend_schema.sql`: 5 bảng cần cho runtime,
+4 cột phiếu, constraint/index liên quan. Chi tiết ở `DATABASE_DELIVERY_PLAN.md`.
+SQL và synthetic checks đạt trên PostgreSQL 17.12 cô lập; Nest build đạt.
+Chưa áp dụng live; cần Owner duyệt SQL và xác nhận backup trước chạy SQL Editor.
