@@ -35,17 +35,17 @@ Báo cáo BACKEND_PROGRESS_REPORT cũ chỉ phản ánh thời điểm lịch s�
 | P02 | Chẩn đoán cấu hình/kết nối chỉ đọc | Chỉ in present/absent và metadata; không log credential | Kết nối 17.11 đạt sau cập nhật cấu hình |
 | P03 | Bảng chênh lệch schema theo Prisma và nghiệp vụ | Xác định bảng/cột/constraint thực sự thiếu; không suy diễn từ model | Đã đối chiếu catalog; xem DATABASE_DELIVERY_PLAN.md |
 | P04 | SQL thay đổi tối thiểu nếu cần | Backup + review SQL/ảnh hưởng/khôi phục được Owner duyệt; kiểm tra local trước | Đã backup public và COMMIT theo phê duyệt Owner; xem báo cáo applied |
-| P05 | Login/signup/logout/refresh và STAFF/MANAGER/ADMIN | Test token thiếu/hết hạn, quyền trái phép, role đáng tin cậy | Có code; cần kiểm thử tích hợp |
-| P06 | Products CRUD dùng DB thật | CRUD, unique SKU/barcode, quyền và bảo vệ xóa có tham chiếu | Có code; cần kiểm thử |
-| P07 | Locations CRUD dùng DB thật | CRUD, unique barcode, quyền và tham chiếu | Có code; cần kiểm thử |
-| P08 | Tồn kho theo sản phẩm/vị trí/lô | Đọc đúng tồn thực/có thể dùng; chống tồn âm | Có code; cần kiểm thử |
-| P09 | Nhập/xuất trọn luồng | Draft/review/confirm/cancel; atomic, replay không nhân đôi biến động | Có code; cần kiểm thử |
-| P10 | Kiểm kê và lịch sử giao dịch | Chênh lệch kiểm kê có actor/lý do; truy vết ledger | Cần khảo sát/hoàn thiện |
-| P11 | Dashboard và báo cáo thật | Số tổng hợp khớp DB; lọc thời gian; empty/error states | Cần khảo sát/hoàn thiện |
+| P05 | Login/signup/logout/refresh và STAFF/MANAGER/ADMIN | Test token thiếu/hết hạn, quyền trái phép, role đáng tin cậy | Signup STAFF/login/refresh/logout/guard live đạt; revocation JWT cũ chưa xác minh |
+| P06 | Products CRUD dùng DB thật | CRUD, unique SKU/barcode, quyền và bảo vệ xóa có tham chiếu | REST CRUD đạt; UI MANAGER tạo đạt |
+| P07 | Locations CRUD dùng DB thật | CRUD, unique barcode, quyền và tham chiếu | REST CRUD đạt; chưa nghiệm thu toàn UI |
+| P08 | Tồn kho theo sản phẩm/vị trí/lô | Đọc đúng tồn thực/có thể dùng; chống tồn âm | Live receive/ship/replay/ledger đạt |
+| P09 | Nhập/xuất trọn luồng | Draft/review/confirm/cancel; atomic, replay không nhân đôi biến động | Live chuỗi chính, audit ADMIN và nhập lô mới đạt; chưa stress concurrency |
+| P10 | Kiểm kê và lịch sử giao dịch | Chênh lệch kiểm kê có actor/lý do; truy vết ledger | REST count/replay/stale/reserved và UI count đạt; lịch sử giới hạn100 |
+| P11 | Dashboard và báo cáo thật | Số tổng hợp khớp DB; lọc thời gian; empty/error states | API snapshot/dashboard đạt; chưa có số dư đầu/cuối kỳ |
 | P12 | Cấu hình API cho Mobile/Web | Đổi base URL không sửa code; JWT gửi Nest; lỗi mạng hiển thị đúng | Đã thêm build variable; chưa xác minh end-to-end |
 | P13 | Bỏ mock khỏi luồng thực | Preview chỉ dùng demo rõ ràng; màn hình thật dùng API | Cần kiểm tra từng màn hình |
 | P14 | Kiểm thử tích hợp | Auth → CRUD → nhập → xuất → kiểm kê → lịch sử trên dữ liệu demo được duyệt | Chưa thực hiện |
-| P15 | Deployment và bàn giao | HTTPS/CORS/env; smoke test, tài khoản demo, hướng dẫn chạy/khôi phục | Chưa thực hiện |
+| P15 | Deployment và bàn giao | HTTPS/CORS/env; smoke test, tài khoản demo, hướng dẫn chạy/khôi phục | Có hướng dẫn chạy và phương án deploy; chưa triển khai public |
 
 100% chỉ được ghi nhận khi P01–P15 có bằng chứng đạt, các luồng Mobile/Web thực
 chạy được, không dựa vào tỷ lệ hoàn thành của tài liệu cũ. Storage/Realtime chỉ
