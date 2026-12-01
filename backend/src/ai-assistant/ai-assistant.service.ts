@@ -4,7 +4,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { GoogleGenAI } from '@google/genai';
+import { randomUUID } from 'node:crypto';
+import { GoogleGenAI, type GenerateContentConfig, type GenerateContentParameters } from '@google/genai';
+import { AI_READ_POLICY, AiReadFailure, classifyAiFailure, reliableAiRead, safeModelName,
+  type AiFailureInfo } from './ai-read-reliability.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ParseIntentResponseDto } from './dto/parse-intent.dto.js';
 import type {
@@ -46,13 +49,19 @@ export class AiAssistantService {
   private client?: GoogleGenAI;
   private get genai(): GoogleGenAI {
     const apiKey = this.config.get<string>('GEMINI_API_KEY')?.trim();
-    if (!apiKey) throw new ServiceUnavailableException('AI is not configured.');
-    return (this.client ??= new GoogleGenAI({ apiKey }));
+    if (!apiKey) throw new AiReadFailure({ category: 'configuration' }, 0);
+    if (!this.client) {
+      this.client = new GoogleGenAI({ apiKey, httpOptions: {
+        timeout: AI_READ_POLICY.attemptTimeoutMs, retryOptions: { attempts: 1 },
+      } });
+      // Server-only metadata; never keys, prompts, user IDs or raw provider errors.
+      this.logger.log(JSON.stringify({ event: 'ai_runtime', model: this.model, configured: true,
+        ...AI_READ_POLICY, sdkAttempts: 1 }));
+    }
+    return this.client;
   }
   private get model(): string {
-    return (
-      this.config.get<string>('GEMINI_MODEL')?.trim() || 'gemini-3.5-flash-lite'
-    );
+    return safeModelName(this.config.get<string>('GEMINI_MODEL'));
   }
 
   constructor(
@@ -60,20 +69,52 @@ export class AiAssistantService {
     private readonly prisma: PrismaService,
   ) {}
 
+  private unavailable(info: AiFailureInfo): ServiceUnavailableException {
+    const message = info.category === 'rate_limit'
+      ? 'AI đang quá tải. Vui lòng thử lại sau ít giây.'
+      : info.category === 'timeout' ? 'AI phản hồi quá chậm. Vui lòng thử lại.'
+      : ['configuration', 'model'].includes(info.category)
+        ? 'AI chưa sẵn sàng. Vui lòng liên hệ quản trị viên.'
+        : info.category === 'database' ? 'Không thể đọc dữ liệu tồn kho lúc này. Vui lòng thử lại.'
+          : 'AI tạm thời không khả dụng. Vui lòng thử lại.';
+    return new ServiceUnavailableException(message);
+  }
+
+  private async generate(operation: 'parse_intent' | 'query_stock',
+    contents: GenerateContentParameters['contents'], config: GenerateContentConfig) {
+    const requestId = randomUUID();
+    try {
+      const genai = this.genai;
+      const model = this.model;
+      const result = await reliableAiRead(
+        (abortSignal, timeout) => genai.models.generateContent({ model, contents,
+          config: { ...config, abortSignal, httpOptions: { timeout, retryOptions: { attempts: 1 } } } }),
+        (info, attempt, durationMs) => this.logger.warn(JSON.stringify({ event: 'ai_read_failure',
+          requestId, operation, model, ...info, attempt, durationMs })),
+      );
+      const modelVersion = result.value.modelVersion;
+      this.logger.log(JSON.stringify({ event: 'ai_read_success', requestId, operation, model,
+        modelVersion: modelVersion && /^[A-Za-z0-9._/-]{1,100}$/.test(modelVersion) ? modelVersion : undefined,
+        attempts: result.attempts, durationMs: result.durationMs }));
+      return result.value;
+    } catch (error) {
+      const info = error instanceof AiReadFailure ? error.info : classifyAiFailure(error);
+      if (!(error instanceof AiReadFailure) || error.attempts === 0)
+        this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId, operation, ...info, attempt: 0 }));
+      throw this.unavailable(info);
+    }
+  }
+
   // ─── 1. Parse Intent ──────────────────────────────────────────────────────
 
   async parseIntent(text: string): Promise<ParseIntentResponseDto> {
-    const genai = this.genai;
     try {
-      const response = await genai.models.generateContent({
-        model: this.model,
-        contents: [{ role: 'user', parts: [{ text }] }],
-        config: {
+      const response = await this.generate('parse_intent',
+        [{ role: 'user', parts: [{ text }] }], {
           systemInstruction: PARSE_INTENT_SYSTEM_PROMPT,
           responseMimeType: 'application/json',
           temperature: 0.1,
-        },
-      });
+        });
 
       const raw = response.text ?? '{}';
       const parsed = JSON.parse(raw) as {
@@ -82,14 +123,24 @@ export class AiAssistantService {
         entities?: Record<string, string>;
       };
 
+      if (!parsed || !['query_stock', 'create_order', 'report', 'unknown'].includes(parsed.intent ?? '')
+          || typeof parsed.confidence !== 'number' || !Number.isFinite(parsed.confidence)
+          || parsed.confidence < 0 || parsed.confidence > 1 || !parsed.entities
+          || Array.isArray(parsed.entities) || typeof parsed.entities !== 'object'
+          || Object.values(parsed.entities).some(value => typeof value !== 'string')) {
+        throw new SyntaxError('Invalid AI intent response');
+      }
+
       return {
-        intent: parsed.intent ?? 'unknown',
-        confidence: parsed.confidence ?? 0.0,
-        entities: parsed.entities ?? {},
+        intent: parsed.intent!,
+        confidence: parsed.confidence,
+        entities: parsed.entities,
       };
-    } catch {
-      this.logger.error('parseIntent provider request failed');
-      throw new ServiceUnavailableException('AI temporarily unavailable.');
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      const info = classifyAiFailure(error);
+      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', operation: 'parse_intent', ...info }));
+      throw this.unavailable(info);
     }
   }
 
@@ -98,7 +149,7 @@ export class AiAssistantService {
   async queryStock(
     query: QueryStockRequestDto,
   ): Promise<QueryStockResponseDto> {
-    const genai = this.genai;
+    let stage: 'database' | 'provider' = 'database';
     try {
       // Truy vấn DB thực tế: fuzzy search theo tên sản phẩm / SKU / vị trí
       const items = await this.prisma.$queryRaw<
@@ -166,19 +217,19 @@ Câu hỏi ban đầu: tra cứu tồn kho${query.product_name ? ` "${query.prod
 
 Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown.`;
 
-      const answerResp = await genai.models.generateContent({
-        model: this.model,
-        contents: [{ role: 'user', parts: [{ text: answerPrompt }] }],
-        config: { temperature: 0.3 },
-      });
+      stage = 'provider';
+      const answerResp = await this.generate('query_stock',
+        [{ role: 'user', parts: [{ text: answerPrompt }] }], { temperature: 0.3 });
 
       return {
         answer: answerResp.text?.trim() ?? dataContext,
         items: mapped,
       };
-    } catch {
-      this.logger.error('queryStock request failed');
-      throw new ServiceUnavailableException('AI temporarily unavailable.');
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      const info: AiFailureInfo = stage === 'database' ? { category: 'database' } : classifyAiFailure(error);
+      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', operation: 'query_stock', ...info }));
+      throw this.unavailable(info);
     }
   }
 
@@ -290,8 +341,9 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
         draft: draft as unknown as Record<string, unknown>,
         requiresConfirmation: true,
       };
-    } catch (error) {
-      this.logger.error('createDraftOrder failed', error);
+    } catch {
+      // A mutation has no automatic retry; raw Prisma errors may contain SQL/credentials.
+      this.logger.error(JSON.stringify({ event: 'ai_draft_failure', operation: 'create_draft', category: 'database', attempts: 1 }));
       return {
         message: 'Có lỗi xảy ra khi tạo phiếu nháp. Vui lòng thử lại.',
         requiresConfirmation: false,
