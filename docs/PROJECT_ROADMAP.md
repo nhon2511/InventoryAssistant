@@ -34,7 +34,7 @@ Báo cáo BACKEND_PROGRESS_REPORT cũ chỉ phản ánh thời điểm lịch s�
 | P01 | Roadmap và hướng dẫn agent thống nhất | Không dùng adoption cũ chặn chức năng; giữ bảo mật | Hoàn tất tài liệu |
 | P02 | Chẩn đoán cấu hình/kết nối chỉ đọc | Chỉ in present/absent và metadata; không log credential | Kết nối 17.11 đạt sau cập nhật cấu hình |
 | P03 | Bảng chênh lệch schema theo Prisma và nghiệp vụ | Xác định bảng/cột/constraint thực sự thiếu; không suy diễn từ model | Đã đối chiếu catalog; xem DATABASE_DELIVERY_PLAN.md |
-| P04 | SQL thay đổi tối thiểu nếu cần | Backup + review SQL/ảnh hưởng/khôi phục được Owner duyệt; kiểm tra local trước | SQL/local checks đạt; chờ Owner duyệt và backup trước áp dụng |
+| P04 | SQL thay đổi tối thiểu nếu cần | Backup + review SQL/ảnh hưởng/khôi phục được Owner duyệt; kiểm tra local trước | Đã backup public và COMMIT theo phê duyệt Owner; xem báo cáo applied |
 | P05 | Login/signup/logout/refresh và STAFF/MANAGER/ADMIN | Test token thiếu/hết hạn, quyền trái phép, role đáng tin cậy | Có code; cần kiểm thử tích hợp |
 | P06 | Products CRUD dùng DB thật | CRUD, unique SKU/barcode, quyền và bảo vệ xóa có tham chiếu | Có code; cần kiểm thử |
 | P07 | Locations CRUD dùng DB thật | CRUD, unique barcode, quyền và tham chiếu | Có code; cần kiểm thử |
@@ -84,3 +84,7 @@ Catalog hiện có 6 bảng nghiệp vụ và your_table. Đã soạn
 4 cột phiếu, constraint/index liên quan. Chi tiết ở `DATABASE_DELIVERY_PLAN.md`.
 SQL và synthetic checks đạt trên PostgreSQL 17.12 cô lập; Nest build đạt.
 Chưa áp dụng live; cần Owner duyệt SQL và xác nhận backup trước chạy SQL Editor.
+
+Cập nhật tiếp: Owner đã phê duyệt; SQL đã áp dụng thành công sau preflight/backup.
+Chi tiết và giới hạn hiện hành: `DATABASE_DELIVERY_APPLIED_20261201.md`.
+API health/guard hoạt động; kiểm thử CRUD có token chờ tài khoản demo được chỉ định.
