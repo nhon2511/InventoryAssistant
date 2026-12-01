@@ -83,6 +83,17 @@ try {
         dashboard.totalStockQuantity === report.reduce((n, x) => n + x.totalOnHand, 0) &&
         dashboard.totalReserved === report.reduce((n, x) => n + x.totalReserved, 0));
     }
+    const stockRows = responses['/inventory/stock'].body.data;
+    if (Array.isArray(stockRows) && stockRows.length) {
+      const sku = stockRows[0].product.sku;
+      const expected = stockRows.filter(x => x.product.sku === sku)
+        .reduce((n, x) => n + x.quantityOnHand - x.quantityReserved, 0);
+      const response = await api('/ai/query-stock', token, { sku });
+      const items = response.body.data?.items;
+      record(`${role} AI available quantity versus REST stock`, response.status,
+        response.status === 200 && Array.isArray(items) && items.length > 0 &&
+        items.every(x => x.sku === sku) && items.reduce((n, x) => n + x.quantity, 0) === expected);
+    }
     for (const [text, expected] of [
       ['Trong kho còn bao nhiêu thùng mì?', 'query_stock'],
       ['Xem báo cáo tồn kho hôm nay', 'report'],
