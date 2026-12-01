@@ -1,5 +1,10 @@
 name: Business Database Integration
 on:
+  push:
+    branches: [main, 'codex/**']
+    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/business-db.yml']
+  pull_request:
+    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/business-db.yml']
   workflow_dispatch:
     inputs:
       strict_coverage:
