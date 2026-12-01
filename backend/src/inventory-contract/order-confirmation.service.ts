@@ -35,6 +35,8 @@ export interface MatchedInventory {
   quantityReserved: number;
 }
 export interface OrderConfirmationPort extends InventoryTransactionPort {
+  createInboundInventory(input: { productId: string; locationId: string;
+    lotNumber: string | null; expiryDate: Date | null }): Promise<MatchedInventory>;
   lockOrder(id: string): Promise<LockedOrder>;
   loadLines(orderId: string): Promise<ConfirmationLine[]>;
   updateActualQuantity(
@@ -206,12 +208,17 @@ export class OrderConfirmationService {
         const actualQuantity = quantities.get(line.id)!;
         if (actualQuantity > line.expectedQuantity)
           throw new Error('Actual quantity exceeds expected quantity');
-        const matches = await tx.lockInventoryByIdentity(
+        let matches = await tx.lockInventoryByIdentity(
           line.productId,
           line.locationId,
           line.lotNumber,
         );
-        // No implicit create: nullable lot uniqueness does not guarantee a single row.
+        // The adapter holds the same product/location advisory lock as direct movements.
+        if (matches.length === 0 && input.type === 'INBOUND') {
+          const created = await tx.createInboundInventory({ productId: line.productId,
+            locationId: line.locationId, lotNumber: line.lotNumber, expiryDate: line.expiryDate });
+          matches = [{ ...created, lotNumber: line.lotNumber, expiryDate: line.expiryDate }];
+        }
         if (matches.length !== 1)
           throw new Error('Missing or ambiguous inventory identity');
         const item = matches[0];

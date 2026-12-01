@@ -87,6 +87,11 @@ class FakeDb implements OrderConfirmationRunner {
         if (this.failAt === name) throw new Error(`${name} failed`);
       };
       const tx: OrderConfirmationPort = {
+        createInboundInventory: async (identity) => {
+          step('create');
+          balance = 0;
+          return { id: itemId, ...identity, quantityOnHand: 0, quantityReserved: 0 };
+        },
         claimOrLock: async (claim) => {
           step('claim');
           if (record && recordKey === claim.key) return record;
@@ -180,6 +185,17 @@ class FakeDb implements OrderConfirmationRunner {
     }
   }
 }
+
+it('creates first inventory balance for inbound and replays without a second movement', async () => {
+  const { db, service } = fixture();
+  db.type = 'INBOUND';
+  db.inventory = [];
+  await expect(service.confirm('token', input('INBOUND'))).resolves.toMatchObject({ kind: 'applied' });
+  expect(db.balance).toBe(3);
+  expect(db.ledger).toHaveLength(1);
+  await expect(service.confirm('token', input('INBOUND'))).resolves.toMatchObject({ kind: 'replay' });
+  expect(db.ledger).toHaveLength(1);
+});
 
 function fixture(role: VerifiedPrincipal['trustedRole'] = 'MANAGER') {
   const db = new FakeDb();

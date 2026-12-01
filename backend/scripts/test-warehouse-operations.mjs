@@ -20,6 +20,12 @@ async function call(role, method, path, body, expected = [200]) {
   return r.status === 204 ? null : (await r.json()).data;
 }
 try {
+  let ready = false;
+  for (let attempt = 0; attempt < 20 && !ready; attempt++) {
+    try { ready = (await fetch('http://localhost:3000/api/v1/health/readiness')).ok; } catch { /* starting */ }
+    if (!ready) await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  if (!ready) throw Error('Backend not ready');
   for (const [email, c] of Object.entries(credentials)) {
     const r = await fetch(process.env.SUPABASE_URL + '/auth/v1/token?grant_type=password', {
       method: 'POST', headers: { apikey: f.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
@@ -30,8 +36,12 @@ try {
   const product = await call('ADMIN', 'POST', '/products', { name: prefix, sku: prefix, barcode: prefix }, [201]);
   const location = await call('ADMIN', 'POST', '/locations', { zoneCode: 'DEMO', aisleCode: 'A',
     rackCode: 'R', binCode: 'B', locationBarcode: prefix }, [201]);
-  await call('MANAGER', 'POST', '/inventory/receive', { productId: product.id, locationId: location.id,
-    lotNumber: prefix, quantity: 10, idempotencyKey: randomUUID() }, [201]);
+  const firstInbound = await call('STAFF', 'POST', '/orders/draft', { type: 'INBOUND', requestId: randomUUID(),
+    note: prefix, items: [{ productId: product.id, locationId: location.id, lotNumber: prefix, expectedQuantity: 10 }] }, [201]);
+  const firstApproved = await call('MANAGER', 'POST', `/orders/${firstInbound.id}/review`,
+    { approve: true, idempotencyKey: randomUUID() }, [200,201]);
+  await call('STAFF', 'POST', `/orders/${firstInbound.id}/confirm`, { type: 'INBOUND', idempotencyKey: randomUUID(),
+    lines: firstApproved.items.map(line => ({ lineId: line.id, actualQuantity: 10 })) });
   const item = await db.inventoryItem.findFirst({ where: { productId: product.id, lotNumber: prefix } });
   const count = { inventoryItemId: item.id, expectedOnHand: 10, countedQuantity: 8,
     reason: 'Demo physical count', idempotencyKey: randomUUID() };
@@ -55,5 +65,11 @@ try {
     report.find(row => row.productId === product.id)?.totalOnHand === 10;
   console.log(JSON.stringify({ auditAndStocktakeReportConsistent: pass }));
   if (!pass) throw Error('Consistency failure');
+  const outbound = await call('STAFF', 'POST', '/orders/draft', { type: 'OUTBOUND', requestId: randomUUID(),
+    note: prefix, items: [{ productId: product.id, locationId: location.id, lotNumber: prefix, expectedQuantity: 3 }] }, [201]);
+  await call('MANAGER', 'POST', `/orders/${outbound.id}/review`, { approve: true, idempotencyKey: randomUUID() }, [200,201]);
+  await call('MANAGER', 'POST', '/warehouse/counts', { inventoryItemId: item.id, expectedOnHand: 10,
+    countedQuantity: 2, reason: 'Demo must protect reservations', idempotencyKey: randomUUID() }, [422]);
+  await call('MANAGER', 'POST', `/orders/${outbound.id}/cancel`, { idempotencyKey: randomUUID() });
 } catch { console.log('WAREHOUSE_TEST_FAILED; details suppressed'); process.exitCode = 1; }
 finally { await db.$disconnect(); }
