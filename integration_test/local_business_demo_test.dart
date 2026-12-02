@@ -76,6 +76,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
     }
 
+    Future<void> sendChat(String text) async {
+      await waitFor(find.byTooltip('Gửi tin nhắn'));
+      final send = find.widgetWithIcon(IconButton, Icons.send);
+      for (
+        var n = 0;
+        n < 600 && tester.widget<IconButton>(send).onPressed == null;
+        n++
+      ) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.widget<IconButton>(send).onPressed, isNotNull);
+      await tester.enterText(find.byType(TextField).last, text);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+        text,
+      );
+      await tap(find.byTooltip('Gửi tin nhắn'));
+      await waitFor(find.text(text));
+    }
+
     Future<void> choose(String label, [String? match]) async {
       await tap(
         find.widgetWithText(DropdownButtonFormField<String>, label).last,
@@ -177,7 +198,7 @@ void main() {
             .value
             .uri
             .path;
-        if (!path.endsWith('/new')) {
+        if (RegExp(r'^/(inbound|outbound)/[0-9a-f-]{36}$').hasMatch(path)) {
           expect(path.split('/').last.length, 36);
           return path;
         }
@@ -216,6 +237,16 @@ void main() {
             'QA05_ORDER_FLAGS:ownership=${error.failure.message.contains('quyền')}:parse=${error.failure.message.contains('hợp lệ')}:network=${error.failure.message.contains('kết nối')}',
           );
         }
+      }
+      if (state.hasError &&
+          state.error is FailureStateError &&
+          (state.error! as FailureStateError).failure.message.contains(
+            'kết nối',
+          )) {
+        await capture('android-read-error');
+        await click('Thử lại');
+        await tester.pump(const Duration(seconds: 1));
+        debugPrint('QA05_PASS:single-user-read-retry');
       }
       for (final q in quantities) {
         final f = find.byWidgetPredicate(
@@ -258,6 +289,96 @@ void main() {
       await container.read(authControllerProvider.notifier).signOut();
     }
     await login('ADMIN');
+    if (const bool.fromEnvironment('WMS_NATIVE_CATALOG_ONLY')) {
+      Future<void> closeEditor() async {
+        for (
+          var n = 0;
+          n < 600 && find.byType(AlertDialog).evaluate().isNotEmpty;
+          n++
+        ) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.byType(AlertDialog), findsNothing);
+      }
+
+      Future<void> removed(String path, String id) async {
+        for (var n = 0; n < 50; n++) {
+          if (!(await getRows(path)).any((r) => r['id'] == id)) return;
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        throw TestFailure('UI deletion not reflected by API');
+      }
+
+      await go('/products');
+      await click('Thêm');
+      for (final e in {
+        'Tên sản phẩm': prefix,
+        'SKU': prefix,
+        'Mã vạch': prefix,
+        'Đơn vị': 'Pcs',
+      }.entries) {
+        await field(e.key, e.value);
+      }
+      await click('Lưu');
+      await closeEditor();
+      final id =
+          (await getRows('products'))
+                  .firstWhere((r) => r['sku'] == prefix)['id']
+              as String;
+      await go('/products/$id');
+      await click('Sửa');
+      await field('Tên sản phẩm', '$prefix-EDIT');
+      await click('Lưu');
+      await closeEditor();
+      expect(
+        (await getRows('products')).firstWhere((r) => r['id'] == id)['name'],
+        '$prefix-EDIT',
+      );
+      await capture('android-product-edited');
+      await click('Xóa');
+      await click('Xác nhận');
+      await removed('products', id);
+      debugPrint('QA05_PASS:product-crud');
+      await go('/locations');
+      await click('Thêm');
+      for (final e in {
+        'Khu (Zone)': prefix,
+        'Dãy (Aisle)': 'A',
+        'Kệ (Rack)': 'R',
+        'Ô (Bin)': 'B',
+        'Mã vạch vị trí': prefix,
+      }.entries) {
+        await field(e.key, e.value);
+      }
+      await click('Lưu');
+      await closeEditor();
+      final locationId =
+          (await getRows('locations'))
+                  .firstWhere((r) => r['locationBarcode'] == prefix)['id']
+              as String;
+      await field('Tìm khu, dãy, kệ, ô hoặc mã vạch', prefix);
+      await tap(find.byTooltip('Thao tác vị trí'));
+      await click('Sửa');
+      await field('Ô (Bin)', 'EDIT');
+      await click('Lưu');
+      await closeEditor();
+      expect(
+        (await getRows('locations'))
+            .firstWhere((r) => r['id'] == locationId)['binCode'],
+        'EDIT',
+      );
+      await capture('android-location-edited');
+      await tap(find.byTooltip('Thao tác vị trí'));
+      await click('Xóa');
+      await click('Xác nhận');
+      await removed('locations', locationId);
+      debugPrint('QA05_PASS:location-crud');
+      debugPrint('QA05_CATALOG:$prefix');
+      await logout();
+      expect(tester.takeException(), isNull);
+      debugPrint('QA05_PASS:native-catalog-complete');
+      return;
+    }
     await go('/products');
     await click('Thêm');
     for (final entry in {
@@ -372,6 +493,8 @@ void main() {
     await click('Lưu kiểm kê');
     await waitFor(find.text('Đã lưu kiểm kê.'));
     await balance(18, 0, 6);
+    await choose('Dòng tồn kho', '$prefix-LATE');
+    await waitFor(find.text('ADJUSTMENT: +1 · Tồn 18'));
     await capture('android-stocktake');
     await go('/');
     await capture('android-dashboard');
@@ -380,15 +503,63 @@ void main() {
     await capture('android-reports');
     await go('/ai-chat');
     await waitFor(find.byType(TextField));
-    await tester.enterText(
-      find.byType(TextField).last,
-      'Kho còn bao nhiêu $prefix?',
-    );
-    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await sendChat('Kho còn bao nhiêu $prefix?');
     await waitFor(find.textContaining('MOCK Gemini:'));
     await capture('android-ai-mock');
+    await sendChat('Tạo phiếu nhập 2 $prefix');
+    await click('Mở form để kiểm tra');
+    final aiOrder = await saveDraft();
+    await balance(18, 0, 6);
+    await go(aiOrder);
+    await click('Duyệt');
+    await click('Xác nhận');
+    await waitFor(find.textContaining('Trạng thái: Đã duyệt'));
+    await balance(18, 0, 6);
+    await capture('android-ai-reviewed-draft');
+    await go('/reports');
+    await waitFor(find.text('Báo cáo kho'));
+    debugPrint('QA05_HOST:background');
+    await tester.pump(const Duration(seconds: 5));
+    expect(Supabase.instance.client.auth.currentSession, isNotNull);
+    await waitFor(find.text('Báo cáo kho'));
+    debugPrint('QA05_PASS:background-resume');
+    debugPrint('QA05_HOST:offline');
+    await tester.pump(const Duration(seconds: 2));
+    await tap(find.byTooltip('Làm mới báo cáo'));
+    await waitFor(find.text('Thử lại'));
+    await capture('android-network-error');
+    debugPrint('QA05_HOST:online');
+    await tester.pump(const Duration(seconds: 2));
+    await click('Thử lại');
+    await waitFor(find.text('Báo cáo kho'));
+    debugPrint('QA05_PASS:network-recovery');
+    await go('/profile');
+    await click('Đăng xuất');
+    await waitFor(find.text('Xác nhận'));
+    await click('Hủy');
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(Supabase.instance.client.auth.currentSession, isNotNull);
+    debugPrint('QA05_PASS:logout-cancel-keeps-session');
     expect(tester.takeException(), isNull);
     await logout();
+    const signupEmail = String.fromEnvironment('TEST_SIGNUP_EMAIL');
+    const signupPassword = String.fromEnvironment('TEST_SIGNUP_PASSWORD');
+    if (!signupEmail.endsWith('@wms-test.invalid') || signupPassword.isEmpty) {
+      throw TestFailure('Private synthetic signup configuration required');
+    }
+    await go('/register');
+    await click('Đăng ký');
+    await waitFor(find.text('Vui lòng nhập họ và tên'));
+    await field('Họ và tên', 'QA05 Native Synthetic');
+    await field('Email', signupEmail);
+    await field('Mật khẩu', signupPassword);
+    await click('Đăng ký');
+    await waitAuth(authenticated: true);
+    final state = container.read(authControllerProvider) as AuthAuthenticated;
+    expect(state.profile.role.name, 'staff');
+    debugPrint('QA05_SIGNUP:verify-staff');
+    await logout();
+    debugPrint('QA05_PASS:native-signup-validation');
     debugPrint('QA05_PASS:native-business-complete');
   }, timeout: const Timeout(Duration(minutes: 20)));
 }
