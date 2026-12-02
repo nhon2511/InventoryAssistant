@@ -58,7 +58,7 @@ cho một lỗi permission. Không --clean/reset/db push.
 - SQL004 grants/policies/function owner/search_path đúng; Auth/signup/ledger
   triggers không đổi. anon/authenticated không business DML/RPC EXECUTE;
   authenticated chỉ update full_name/phone_number của self profile.
-- ADMIN/MANAGER/ST AFF (STAFF) resolve DB role đúng; Auth login/refresh/logout.
+- ADMIN/MANAGER/STAFF resolve DB role đúng; Auth login/refresh/logout.
   STAFF Direct order GET ngoài owner200 với mảng rỗng; Nest order khác owner404.
   Kiểm catalog policy thực, không chỉ dựa vào một mảng rỗng.
 - Production probe backend/scripts/release-smoke-readonly.mjs với explicit

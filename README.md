@@ -40,6 +40,7 @@ service-role, Gemini key, password hoặc backup.
 | [Restore rehearsal](docs/RESTORE-REHEARSAL-04.md) | Restore thực, integrity, retention và giới hạn |
 | [Release notes](docs/releases/v1.0.0.md) | Candidate scope, known issues, rollout/tag approval |
 | [Hardening](docs/RELEASE-HARDENING-03.md) | Bằng chứng phase trước, giữ nguyên lịch sử |
+| [Final release report](docs/FINAL-RELEASE-04.md) | Readiness, CI/regression, PR và approval còn chờ |
 
 ## Trạng thái
 
