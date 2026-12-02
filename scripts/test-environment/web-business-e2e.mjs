@@ -27,7 +27,16 @@ async function go(path){await page.goto(c.WEB_BASE_URL+'/#/'+path);await semanti
 async function login(role){await go('login');await page.getByLabel('Email',{exact:true}).fill(accounts[role].email);await page.getByLabel('Mật khẩu',{exact:true}).fill(accounts[role].password);const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/auth/me/role'));await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();const r=await response;check(`${role} login`,r.status()===200&&(await r.json()).data?.role===role);await page.getByRole('button',{name:'Đăng nhập',exact:true}).waitFor({state:'hidden'});}
 async function logout(){await go('profile');await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await page.getByRole('button',{name:'Xác nhận',exact:true}).click();await page.getByRole('button',{name:'Đăng nhập',exact:true}).waitFor();}
 async function saveApi(method,path,button,confirm=false){const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/'+path)&&r.request().method()===method);await page.getByRole('button',{name:button,exact:true}).click();if(confirm)await page.getByRole('button',{name:'Xác nhận',exact:true}).click();const r=await response;check(`${method} ${path.replace(/[0-9a-f-]{36}/g,':id')}`,r.ok(),{status:r.status()});if(!r.ok())throw Error('Local API write failed');return(await r.json()).data;}
-async function choose(label){await page.getByRole('button',{name:label,exact:true}).click();await page.getByRole('menuitem',{name:new RegExp(prefix)}).first().click();}
+async function choose(label){
+  await page.getByRole('button',{name:label,exact:true}).click();
+  const target=page.getByRole('menuitem',{name:new RegExp(prefix)}).first();
+  // Flutter exposes only visible dropdown entries in semantics. Repeated local
+  // runs append fixtures, so scroll the menu instead of assuming the first page.
+  for(let n=0;n<30&&!await target.count();n++) {
+    await page.getByRole('menu').hover();await page.mouse.wheel(0,500);await page.waitForTimeout(150);
+  }
+  await target.click();
+}
 async function typeField(label,value){const field=page.getByLabel(label,{exact:true});await field.click();await field.press('ControlOrMeta+A');await field.pressSequentially(value,{delay:25});await field.press('Tab');await page.waitForTimeout(150);}
 try {
   await login('MANAGER');
@@ -51,7 +60,7 @@ try {
   }
   check('UI receive/ship stock and ledger',sql(`SELECT quantity_on_hand FROM public.inventory_items WHERE product_id=${literal(product.id)}::uuid`)==='7'&&
     sql(`SELECT count(*) FROM public.stock_ledger WHERE product_id=${literal(product.id)}::uuid`)==='2');
-  step='stocktake';await go('stocktake');await page.getByRole('button',{name:'Dòng tồn kho',exact:true}).click();await page.getByRole('menuitem',{name:new RegExp(prefix)}).first().click();
+  step='stocktake';await go('stocktake');await choose('Dòng tồn kho');
   await typeField('Lý do kiểm kê',prefix);await typeField('Số lượng đếm thực tế','8');
   await saveApi('POST','warehouse/counts','Lưu kiểm kê');
   check('UI stocktake versus DB',sql(`SELECT quantity_on_hand FROM public.inventory_items WHERE product_id=${literal(product.id)}::uuid`)==='8');
