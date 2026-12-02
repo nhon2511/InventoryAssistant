@@ -8,11 +8,12 @@ const accounts=JSON.parse(readFileSync(resolve(runtime,'.env.accounts.json')));
 const redactValues=Object.values(accounts).flatMap(a=>[a.email,a.password]);
 const sizes={desktop:[1920,1080],laptop:[1366,768],tablet:[768,1024],mobile:[390,844]};
 const selected=process.argv[2]??'desktop';if(!sizes[selected])throw Error('Known viewport required');
+if(process.argv[3]&&!['business','states','reports'].includes(process.argv[3]))throw Error('Known QA mode required');
 const [width,height]=sizes[selected],prefix=`QA05-${selected.toUpperCase()}-${Date.now()}`;
 const evidence=resolve(runtime,'.env.qa05-web',selected);mkdirSync(evidence,{recursive:true});
 const results=[],errors=[],failures=[],blocked=[];let step='start',fault=null;
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
-const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block'});const page=await context.newPage();page.setDefaultTimeout(30000);
+const context=await browser.newContext({viewport:{width,height},timezoneId:'Asia/Ho_Chi_Minh',serviceWorkers:'block'});const page=await context.newPage();page.setDefaultTimeout(30000);
 page.on('pageerror',()=>errors.push({step,type:'pageerror'}));
 page.on('console',m=>{if(/RenderFlex overflowed|EXCEPTION CAUGHT BY/.test(m.text()))errors.push({step,type:'Flutter layout/runtime exception'});else if(m.type()==='error'&&!fault&&step!=='AI mock errors')errors.push({step,type:'console error'});});
 page.on('requestfailed',r=>{if(!fault&&r.url().startsWith(c.NEST_API_BASE_URL))failures.push({step,path:new URL(r.url()).pathname.replace(/[\da-f-]{36}/g,':id')});});
@@ -63,6 +64,26 @@ async function expiry(value){const b=page.getByRole('button',{name:'Chọn hạn
 async function line(lot,quantity,date){await choose('Sản phẩm *');await choose('Vị trí *');await field('Số lượng *',String(quantity));await field('Số lô (tùy chọn)',lot);if(date)await expiry(date);}
 async function approve(order){await logout();await login('MANAGER');step='manager approve';await go(order.type.toLowerCase()+'/'+order.id);const o=await apiResponse('POST','orders/'+order.id+'/review','Duyệt',true);await logout();await login('STAFF');return o;}
 async function complete(order){step='owner complete';await go(order.type.toLowerCase()+'/'+order.id);for(const item of order.items){const x=page.getByRole('textbox',{name:new RegExp('dự kiến '+item.expectedQuantity+'$')});await visible(x);await x.click();await x.press('ControlOrMeta+A');await x.pressSequentially(String(item.expectedQuantity));await x.press('Tab');}await apiResponse('POST','orders/'+order.id+'/confirm','Xác nhận tồn kho',true);check('completed status versus DB',sql(`SELECT status FROM public.warehouse_orders WHERE id=${literal(order.id)}::uuid`)==='COMPLETED');}
+async function readonlyReports(){
+ step='quiescent dashboard/report totals';
+ const expected=JSON.parse(sql(`SELECT json_build_object('skus',(SELECT count(DISTINCT product_id) FROM public.inventory_items WHERE quantity_on_hand>0),'low',(SELECT count(*) FROM public.products p WHERE coalesce((SELECT sum(quantity_on_hand-quantity_reserved) FROM public.inventory_items WHERE product_id=p.id),0)<p.min_safety_stock),'units',(SELECT json_object_agg(unit,total) FROM (SELECT p.unit,sum(i.quantity_on_hand) total FROM public.inventory_items i JOIN public.products p ON p.id=i.product_id GROUP BY p.unit) x))`));
+ const session=await auth('token?grant_type=password',accounts.MANAGER);
+ async function read(path){const r=await fetch(c.NEST_API_BASE_URL+path,{headers:{Authorization:'Bearer '+session.access_token}});check('readonly '+path.replace(/[a-f0-9-]{36}/g,':id'),r.status===200);return(await r.json()).data;}
+ const products=await read('/products'),stock=await read('/inventory/stock'),units={};for(const r of stock){const unit=products.find(p=>p.id===r.productId).unit;units[unit]=(units[unit]??0)+r.quantityOnHand;}
+ const available=id=>stock.filter(r=>r.productId===id).reduce((n,r)=>n+r.quantityOnHand-r.quantityReserved,0);
+ check('API versus PostgreSQL aggregate',new Set(stock.filter(r=>r.quantityOnHand>0).map(r=>r.productId)).size===expected.skus&&products.filter(p=>available(p.id)<p.minSafetyStock).length===expected.low&&JSON.stringify(Object.entries(units).sort())===JSON.stringify(Object.entries(expected.units).sort()),expected);
+ await go('');await page.getByText(/Sản phẩm đang có tồn/).first().waitFor();let rendered=(await page.locator('body').ariaSnapshot()).replace(/\s+/g,' ');
+ check('dashboard SKU and low-stock versus DB',rendered.includes('Sản phẩm đang có tồn '+expected.skus+' SKU')&&rendered.includes('Dưới mức an toàn '+expected.low+' SKU'));await screenshot('12-reconciled-dashboard');
+ for(let n=0;n<3;n++){await page.mouse.move(width*.7,height*.6);await page.mouse.wheel(0,300);await page.waitForTimeout(150);rendered+=' '+(await page.locator('body').ariaSnapshot()).replace(/\s+/g,' ');}
+ for(const[unit,total]of Object.entries(expected.units))check('dashboard unit '+unit,rendered.includes(total+' '+unit));
+ await go('reports');await page.getByRole('group',{name:/^Báo cáo kho /}).waitFor();rendered=(await page.locator('body').ariaSnapshot()).replace(/\s+/g,' ');for(const[unit,total]of Object.entries(expected.units))check('reports unit '+unit+' versus API/DB',rendered.includes(unit+' '+total));
+ await screenshot('10-reconciled-report');
+ const record=JSON.parse(sql(`SELECT json_build_object('id',id,'createdAt',created_at) FROM public.warehouse_orders ORDER BY created_at DESC LIMIT 1`)),order=await read('/orders/'+record.id);
+ check('order creation instant versus DB',new Date(order.createdAt).getTime()===new Date(record.createdAt).getTime());
+ await go(order.type.toLowerCase()+'/'+order.id);await page.getByText(/Ngày tạo:/).first().waitFor();const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(record.createdAt)).replace(',','');
+ check('order timestamp displays device local time',(await page.locator('body').ariaSnapshot()).includes('Ngày tạo: '+date));await screenshot('11-local-order-time');
+ const fefoId=sql(`SELECT o.id FROM public.warehouse_orders o WHERE o.type='OUTBOUND' AND o.status='COMPLETED' AND o.id IN (SELECT i.order_id FROM public.warehouse_order_items i JOIN public.products p ON p.id=i.product_id WHERE p.sku LIKE 'QA05-%' GROUP BY i.order_id HAVING count(*)=2 AND sum(i.expected_quantity)=12) ORDER BY o.created_at DESC LIMIT 1`),fefo=await read('/orders/'+fefoId);check('readonly completed FEFO split',fefo.items.length===2&&fefo.items.some(i=>i.expectedQuantity===10&&i.actualQuantity===10)&&fefo.items.some(i=>i.expectedQuantity===2&&i.actualQuantity===2));await go('outbound/'+fefoId);await page.getByText(/Dự kiến: 10 · Thực tế: 10/).first().waitFor();await screenshot('13-reconciled-fefo');
+}
 async function catalogCrud(){
  const temporary=prefix+'-TEMP';step='catalog create for deletion';await go('products');await click('Thêm');for(const[k,v]of Object.entries({'Tên sản phẩm':temporary,SKU:temporary,'Mã vạch':temporary,'Đơn vị':'Pcs'}))await field(k,v);const p=await apiResponse('POST','products','Lưu');
  step='catalog edit';await go('products/'+p.id);await click('Sửa');await field('Tên sản phẩm',temporary+'-EDIT');await apiResponse('PUT','products/'+p.id,'Lưu');await page.getByRole('button',{name:'Lưu',exact:true}).waitFor({state:'hidden'});check('edited product versus DB',sql(`SELECT name FROM public.products WHERE id=${literal(p.id)}::uuid`)===temporary+'-EDIT');
@@ -72,6 +93,7 @@ async function catalogCrud(){
  step='location delete';await click('Thao tác vị trí');const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/locations/'+l.id&&r.request().method()==='DELETE');await page.getByRole('menuitem',{name:'Xóa',exact:true}).click();await click('Xác nhận');check('location delete HTTP',(await pending).status()===204);check('deleted location versus DB',sql(`SELECT count(*) FROM public.locations WHERE id=${literal(l.id)}::uuid`)==='0');
 }
 try{
+ if(process.argv[3]==='reports'){await login('MANAGER');await readonlyReports();}else{
  if(process.argv[3]==='states'){await login('MANAGER');}else{
  step='registration';await go('register');await click('Đăng ký');await page.getByText('Vui lòng nhập họ và tên',{exact:true}).last().waitFor();check('registration required-field validation',true);
  const signupEmail=`qa05-${Date.now()}@wms-test.invalid`,signupPassword=randomBytes(24).toString('base64url');
@@ -95,6 +117,7 @@ try{
  step='loading state';fault='loading';await go('products');await page.reload();await semantics();await page.getByRole('button',{name:/^Menu tài khoản(?: |$)/}).waitFor();await go('products');check('loading indicator',await page.getByText('Đang tải dữ liệu...',{exact:true}).count()>0);await page.getByText('Tra cứu SKU, mã vạch và đơn vị hàng hóa.',{exact:true}).waitFor();check('loading resolves',true);
  step='network error';fault='offline';await go('products');await page.reload();await semantics();await page.getByRole('button',{name:/^Menu tài khoản(?: |$)/}).waitFor();await go('products');await page.getByRole('button',{name:'Thử lại',exact:true}).waitFor();check('network failure has retry',true);await screenshot('09-error');fault=null;await click('Thử lại');await page.getByText('Tra cứu SKU, mã vạch và đơn vị hàng hóa.',{exact:true}).waitFor();check('network recovery',true);
  step='session expired';fault=401;await go('products');await page.reload();await semantics();await page.getByRole('button',{name:/^Menu tài khoản(?: |$)/}).waitFor();await go('products');await page.getByText('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',{exact:true}).waitFor();await click('Đăng nhập lại');await page.getByRole('button',{name:'Đăng nhập',exact:true}).waitFor();check('expired session action',await page.getByRole('button',{name:'Đăng nhập',exact:true}).count()>0);fault=null;
+}
 }catch(e){results.push({label:step,status:'FAIL',errorType:e.name,detail:redactValues.reduce((m,v)=>m.replaceAll(v,'[REDACTED]'),e.message).slice(0,300),frame:e.stack?.split('\n').find(x=>x.includes('web-demo-qa.mjs'))?.trim()});console.log(JSON.stringify(results.at(-1)));let snapshot=await page.locator('body').ariaSnapshot();for(const value of redactValues)snapshot=snapshot.replaceAll(value,'[REDACTED]');save(`.env.qa05-debug-${selected}.json`,{step,route:new URL(page.url()).hash,snapshot});}
-finally{results.push({label:'runtime diagnostics',status:errors.length||failures.length||blocked.length?'FAIL':'PASS',actual:{errors,failures,blocked}});await browser.close();save(`.env.qa05-web-${selected}${process.argv[3]==='states'?'-states':''}.json`,{observedAt:new Date().toISOString(),viewport:{width,height},prefix,aiMode:'MOCK_SDK_NOT_LIVE',results,evidenceDirectory:evidence});}
+finally{results.push({label:'runtime diagnostics',status:errors.length||failures.length||blocked.length?'FAIL':'PASS',actual:{errors,failures,blocked}});await browser.close();save(`.env.qa05-web-${selected}${process.argv[3]?'-'+process.argv[3]:''}.json`,{observedAt:new Date().toISOString(),viewport:{width,height},prefix,aiMode:'MOCK_SDK_NOT_LIVE',results,evidenceDirectory:evidence});}
 if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
