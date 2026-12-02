@@ -7,7 +7,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OrderTypeEnum, type OrderQueryDto } from './dto/order-query.dto.js';
 import type { CreateOrderDraftDto } from './dto/create-order-draft.dto.js';
-import { PrismaInventoryTransactionPort } from '../inventory-contract/prisma-inventory-transaction.adapter.js';
+import { PrismaInventoryTransactionPort, isRetryableTransactionError } from '../inventory-contract/prisma-inventory-transaction.adapter.js';
 import { decideClaim, requestFingerprint, type JsonValue } from '../inventory-contract/inventory-command.contract.js';
 import { expandFefoLines, expiredLot, warehouseDate, type FefoStock } from '../inventory-contract/fefo-allocation.js';
 
@@ -461,6 +461,10 @@ export class OrdersService {
         response: { orderId: order.id, action } as JsonValue,
       });
       return order.id;
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 2000, timeout: 10000 });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 2000, timeout: 10000 }).catch((error: unknown) => {
+      if (isRetryableTransactionError(error))
+        throw new ConflictException('Concurrent order state changed; retry with the same idempotency key');
+      throw error;
+    });
   }
 }

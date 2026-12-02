@@ -52,6 +52,8 @@ export function allocateFefo(stock: FefoStock[], quantity: number, today: string
 export function expandFefoLines(lines: AllocationLine[], stock: FefoStock[], today: string): AllocationLine[] {
   const pools = new Set(lines.filter(l=>l.allocationMode==='FEFO').map(l=>`${l.productId}:${l.locationId}`));
   const working = stock.map(s=>({...s}));
+  const identities=working.map(s=>JSON.stringify([s.productId,s.locationId,s.lotNumber]));
+  if(new Set(identities).size!==identities.length)throw Error('Ambiguous LOT identity requires warehouse correction');
   const result: AllocationLine[] = [];
   for (const line of lines.filter(l=>l.allocationMode!=='FEFO')) {
     result.push({...line,allocationMode:undefined});

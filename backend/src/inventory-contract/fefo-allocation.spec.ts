@@ -2,6 +2,10 @@ import { allocateFefo, expandFefoLines, warehouseDate, type FefoStock } from './
 const item=(id:string,expiry:string|null,onHand=10,reserved=0,lot=id):FefoStock=>({id,productId:'p',locationId:'l',lotNumber:lot,
   expiryDate:expiry?new Date(expiry):null,quantityOnHand:onHand,quantityReserved:reserved});
 describe('FEFO business policy',()=>{
+  it('fails closed on ambiguous legacy null-LOT identities',()=>{
+    expect(()=>expandFefoLines([{productId:'p',locationId:'l',expectedQuantity:1,allocationMode:'FEFO'}],
+      [{...item('one',null),lotNumber:null},{...item('two',null),lotNumber:null}],'2026-12-02')).toThrow('Ambiguous');
+  });
   it('uses warehouse day across UTC midnight and treats expiry today as valid',()=>{
     expect(warehouseDate(new Date('2026-12-01T18:00:00Z'))).toBe('2026-12-02');
     expect(allocateFefo([item('today','2026-12-02'),item('old','2026-12-01')],1,'2026-12-02')[0].stock.id).toBe('today');

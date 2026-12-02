@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { root, runtime, config, assertStack, auth, save } from './environment.mjs';
+import { runFefoCases } from './fefo-cases.mjs';
 
 const c=config(); assertStack();
 const {PrismaClient}=createRequire(resolve(root,'backend/package.json'))('@prisma/client');
@@ -135,9 +136,7 @@ try {
     body:JSON.stringify({name:prefix+'-RLS',sku:prefix+'-RLS',barcode:prefix+'-RLS'})});
   check('RLS denies STAFF direct product writes',[401,403].includes(rls.status),{status:rls.status});
   check('non-negative DB constraints',await db.inventoryItem.count({where:{OR:[{quantityOnHand:{lt:0}},{quantityReserved:{lt:0}}]}})===0);
-  // FEFO is not implemented by the current explicit-lot reservation contract.
-  const gap={label:'FEFO automatic allocation',pass:false,blocked:true,reason:'Explicit LOT required; automatic expiry allocation not implemented'};
-  results.push(gap);console.log(JSON.stringify(gap));
+  await runFefoCases({api,db,c,tokens,location:l,prefix,check});
   save('.env.business-fixtures.json',{prefix,product:p,location:l,early,late});
 } catch(error) { check('business run interrupted',false,{reason:error.message.startsWith('Unexpected HTTP')?error.message:'sanitized local test failure'}); }
 finally { await db.$disconnect(); save('.env.business-results.json',{observedAt:new Date().toISOString(),prefix,results}); }
