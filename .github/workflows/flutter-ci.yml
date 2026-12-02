@@ -2,8 +2,9 @@ name: Flutter CI
 
 on:
   push:
-    branches: [main, master, develop]
+    branches: [main, master, develop, 'codex/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,4 +40,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        run: flutter test --coverage
+        run: flutter test --coverage --dart-define=NEST_API_BASE_URL=https://api.example.test
+
+      - name: Build release web
+        run: flutter build web --release --dart-define=NEST_API_BASE_URL=https://api.example.test
