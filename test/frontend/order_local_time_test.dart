@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_wms/core/enums/order_status.dart';
@@ -42,7 +43,24 @@ void main() {
       final expected = DateFormat(
         screen == 'detail' ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy',
       ).format(instant.toLocal());
-      expect(find.textContaining(expected), findsWidgets);
+      if (screen == 'reports') {
+        await tester.scrollUntilVisible(
+          find.text('UTC-BOUNDARY'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        final row = find.ancestor(
+          of: find.text('UTC-BOUNDARY'),
+          matching: find.byType(ListTile),
+        );
+        expect(
+          find.descendant(of: row, matching: find.text(expected)),
+          findsOneWidget,
+        );
+      } else {
+        expect(find.textContaining(expected), findsWidgets);
+      }
       expect(tester.takeException(), isNull);
     });
   }
