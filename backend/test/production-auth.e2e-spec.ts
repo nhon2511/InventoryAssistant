@@ -23,7 +23,7 @@ describe('production auth HTTP classifications', () => {
   const jwt = { verifyAccessToken: vi.fn() };
   const roles = { findUnique: vi.fn() };
   const products = { create: vi.fn(), findAll: vi.fn() };
-  const ai = { parseIntent: vi.fn() };
+  const ai = { parseIntent: vi.fn(), createDraftOrder: vi.fn() };
   const bearer = 'Bearer synthetic.token.signature';
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -96,5 +96,35 @@ describe('production auth HTTP classifications', () => {
     const r = await request(app.getHttpServer()).get('/api/v1/products').set('Authorization', bearer).expect(500);
     expect(r.body.message).toBe('Internal server error');
     expect(JSON.stringify(r.body)).not.toContain('private');
+  });
+  it('does not create AI drafts without a verified JWT', async () => {
+    await request(app.getHttpServer()).post('/api/v1/ai/create-draft')
+      .send({ type:'INBOUND',product_name:'Synthetic',quantity:'2' }).expect(401);
+    expect(ai.createDraftOrder).not.toHaveBeenCalled();
+  });
+  it('does not accept a forged JWT for an AI draft', async () => {
+    jwt.verifyAccessToken.mockRejectedValue(new Error('private forged token detail'));
+    const r=await request(app.getHttpServer()).post('/api/v1/ai/create-draft').set('Authorization',bearer)
+      .send({ type:'INBOUND',product_name:'Synthetic',quantity:'2' }).expect(401);
+    expect(ai.createDraftOrder).not.toHaveBeenCalled();
+    expect(JSON.stringify(r.body)).not.toContain('private');
+  });
+  it('rejects client actor approval and completion fields before AI mutation', async () => {
+    await request(app.getHttpServer()).post('/api/v1/ai/create-draft').set('Authorization',bearer)
+      .send({ type:'INBOUND',product_name:'Synthetic',quantity:'2',createdBy:'forged',approvedBy:'forged',status:'COMPLETED' }).expect(400);
+    expect(ai.createDraftOrder).not.toHaveBeenCalled();
+  });
+  it('does not write an AI draft when role authority is unavailable', async () => {
+    roles.findUnique.mockRejectedValue(new Error('private database detail'));
+    await request(app.getHttpServer()).post('/api/v1/ai/create-draft').set('Authorization',bearer)
+      .send({ type:'INBOUND',product_name:'Synthetic',quantity:'2' }).expect(503);
+    expect(ai.createDraftOrder).not.toHaveBeenCalled();
+  });
+  it.each(['ADMIN','MANAGER','STAFF'])('binds %s AI draft to the verified actor', async role => {
+    roles.findUnique.mockResolvedValue({role});
+    ai.createDraftOrder.mockResolvedValue({message:'Synthetic draft',requiresConfirmation:true});
+    await request(app.getHttpServer()).post('/api/v1/ai/create-draft').set('Authorization',bearer)
+      .send({type:'INBOUND',product_name:'Synthetic',quantity:'2'}).expect(201);
+    expect(ai.createDraftOrder).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({type:'INBOUND',quantity:'2'}),identity.subjectId);
   });
 });
