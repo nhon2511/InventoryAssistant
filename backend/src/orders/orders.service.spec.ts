@@ -41,6 +41,7 @@ function makePrisma() {
   };
 
   return {
+    idempotencyKey: { findUnique: vi.fn().mockResolvedValue(null) },
     warehouseOrder,
     product,
     location,

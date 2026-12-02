@@ -8,6 +8,7 @@ import type {
   VerifiedPrincipal,
   VerifiedPrincipalProvider,
 } from './inventory-command.service.js';
+import { expiredLot, warehouseDate } from './fefo-allocation.js';
 
 export type ConfirmationType = 'INBOUND' | 'OUTBOUND';
 export interface LockedOrder {
@@ -269,6 +270,8 @@ export class OrderConfirmationService {
           input.type === 'INBOUND' ? actualQuantity : -actualQuantity;
         let reservation: { inventoryItemId: string; quantity: number; status: string } | null = null;
         if (input.type === 'OUTBOUND') {
+          if (expiredLot(item.expiryDate,warehouseDate(now)))
+            throw new Error('Invalid expired outbound LOT');
           reservation = await tx.lockReservation(line.id);
           if (!reservation || reservation.status !== 'ACTIVE' ||
               reservation.inventoryItemId !== item.id ||

@@ -17,6 +17,11 @@ import {
 import { OrderTypeEnum } from './order-query.dto.js';
 
 export class CreateOrderItemDraftDto {
+  @ApiPropertyOptional({ enum: ['MANUAL', 'FEFO'], description: 'OUTBOUND only: resolve available unexpired LOTs automatically when FEFO.' })
+  @IsOptional()
+  @IsEnum({ MANUAL: 'MANUAL', FEFO: 'FEFO' })
+  allocationMode?: 'MANUAL' | 'FEFO';
+
   @ApiProperty({
     description: 'UUID của sản phẩm',
     example: '550e8400-e29b-41d4-a716-446655440001',
