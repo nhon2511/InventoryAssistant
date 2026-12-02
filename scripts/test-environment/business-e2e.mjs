@@ -140,4 +140,4 @@ try {
   save('.env.business-fixtures.json',{prefix,product:p,location:l,early,late});
 } catch(error) { check('business run interrupted',false,{reason:error.message.startsWith('Unexpected HTTP')?error.message:'sanitized local test failure'}); }
 finally { await db.$disconnect(); save('.env.business-results.json',{observedAt:new Date().toISOString(),prefix,results}); }
-if(results.some(x=>!x.pass && (!x.blocked || process.env.WMS_ALLOW_KNOWN_CAPABILITY_GAPS!=='true'))) process.exitCode=1;
+if(results.some(x=>!x.pass)) process.exitCode=1;

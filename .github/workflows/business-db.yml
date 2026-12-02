@@ -6,11 +6,6 @@ on:
   pull_request:
     paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/business-db.yml']
   workflow_dispatch:
-    inputs:
-      strict_coverage:
-        description: Fail when a known unsupported business capability remains
-        type: boolean
-        default: true
 permissions:
   contents: read
 jobs:
@@ -46,8 +41,6 @@ jobs:
           exit 1
       - name: Business API and PostgreSQL assertions
         run: node scripts/test-environment/business-e2e.mjs
-        env:
-          WMS_ALLOW_KNOWN_CAPABILITY_GAPS: ${{ inputs.strict_coverage && 'false' || 'true' }}
       - name: Direct API RLS and JWT boundaries
         if: success() || failure()
         run: node scripts/test-environment/rls-e2e.mjs
