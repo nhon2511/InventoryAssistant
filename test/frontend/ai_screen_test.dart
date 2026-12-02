@@ -115,6 +115,8 @@ void main() {
     );
     expect(find.text('hỏi tồn kho'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.textContaining('tạm chưa khả dụng'), findsNothing);
+    expect(find.textContaining('AI chỉ đề xuất'), findsOneWidget);
   });
 
   testWidgets('unverified AI gives honest error without Supabase call', (

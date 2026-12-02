@@ -82,7 +82,7 @@ class AiChatScreen extends HookConsumerWidget {
           const Padding(
             padding: EdgeInsets.all(8),
             child: Text(
-              'Trợ lý AI tạm chưa khả dụng. Giọng nói chỉ điền văn bản; bạn có thể bấm Gửi khi dịch vụ sẵn sàng.',
+              'AI chỉ đề xuất; hãy kiểm tra kết quả trước khi sử dụng. Giọng nói điền văn bản, bấm Gửi để xử lý.',
             ),
           ),
           Expanded(
