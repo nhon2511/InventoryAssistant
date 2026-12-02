@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_wms/core/di/ai_assistant_providers.dart';
 import 'package:smart_wms/core/di/inventory_providers.dart';
+import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/services/speech_service.dart';
 import 'package:smart_wms/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft_preview.dart';
+import 'package:smart_wms/features/ai_assistant/domain/entities/parsed_intent.dart';
+import 'package:smart_wms/features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import 'package:smart_wms/features/ai_assistant/presentation/widgets/ai_chat_screen.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 
@@ -37,7 +43,57 @@ class _FakeSpeechService extends SpeechService {
   void dispose() {}
 }
 
+class _PendingAi implements AiAssistantRepository {
+  final parsed = Completer<Either<Failure, ParsedIntent>>();
+  int calls = 0;
+  @override
+  Future<Either<Failure, ParsedIntent>> parseIntent(String text) {
+    calls++;
+    return parsed.future;
+  }
+
+  @override
+  Future<Either<Failure, String>> queryStock(
+    Map<String, String> entities,
+  ) async => const Right('MOCK answer');
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
+  testWidgets('keyboard send while AI is processing retains unsent input', (
+    tester,
+  ) async {
+    final ai = _PendingAi();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [aiAssistantRepositoryProvider.overrideWithValue(ai)],
+        child: const MaterialApp(home: AiChatScreen()),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'First query');
+    await tester.tap(find.byTooltip('Gửi tin nhắn'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Second query');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Second query',
+    );
+    expect(ai.calls, 1);
+    ai.parsed.complete(
+      const Right(ParsedIntent(intent: 'query_stock', confidence: 1)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Gửi tin nhắn'));
+    await tester.pumpAndSettle();
+    expect(ai.calls, 2);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+  });
   testWidgets('voice fills text and waits for explicit send', (tester) async {
     final speech = _FakeSpeechService();
     await tester.pumpWidget(

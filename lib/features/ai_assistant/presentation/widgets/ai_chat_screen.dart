@@ -70,6 +70,7 @@ class AiChatScreen extends HookConsumerWidget {
         title: const Text('Trợ lý AI Kho Hàng'),
         actions: [
           IconButton(
+            tooltip: 'Xóa cuộc trò chuyện',
             icon: const Icon(Icons.delete_outline),
             onPressed: () =>
                 ref.read(aiChatControllerProvider.notifier).clearChat(),
@@ -121,6 +122,9 @@ class AiChatScreen extends HookConsumerWidget {
             child: Row(
               children: [
                 IconButton(
+                  tooltip: isListeningState.value
+                      ? 'Dừng nghe'
+                      : 'Nhập bằng giọng nói',
                   onPressed: toggleListening,
                   icon: Icon(
                     isListeningState.value ? Icons.mic : Icons.mic_none,
@@ -145,6 +149,7 @@ class AiChatScreen extends HookConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filled(
+                  tooltip: 'Gửi tin nhắn',
                   onPressed: chatState.isProcessing
                       ? null
                       : () => _sendMessage(ref, textController),
@@ -160,7 +165,7 @@ class AiChatScreen extends HookConsumerWidget {
 
   void _sendMessage(WidgetRef ref, TextEditingController controller) {
     final text = controller.text.trim();
-    if (text.isNotEmpty) {
+    if (text.isNotEmpty && !ref.read(aiChatControllerProvider).isProcessing) {
       ref.read(aiChatControllerProvider.notifier).sendMessage(text);
       controller.clear();
     }
