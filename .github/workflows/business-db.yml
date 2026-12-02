@@ -44,6 +44,12 @@ jobs:
       - name: Direct API RLS and JWT boundaries
         if: success() || failure()
         run: node scripts/test-environment/rls-e2e.mjs
+      - name: Auth login refresh and logout for three roles
+        run: node scripts/test-environment/auth-session-e2e.mjs
+      - name: Seed synthetic demo fixtures and verify repeat
+        run: |
+          node scripts/test-environment/demo-seed.mjs
+          node scripts/test-environment/demo-seed.mjs
       - name: Export sanitized results
         if: always()
         run: node scripts/test-environment/export-evidence.mjs

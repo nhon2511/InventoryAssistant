@@ -2,9 +2,9 @@ name: Backend CI
 on:
   push:
     branches: [main, 'codex/**']
-    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'scripts/test-environment/**', 'scripts/release/**', '.github/workflows/backend.yml']
   pull_request:
-    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'scripts/test-environment/**', 'scripts/release/**', '.github/workflows/backend.yml']
 permissions:
   contents: read
 jobs:
