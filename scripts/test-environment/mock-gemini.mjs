@@ -11,7 +11,7 @@ const source=`export class GoogleGenAI {
       const name=text.match(/QA05-[A-Z0-9-]+/)?.[0]??'NO-MATCH';
       const create=/Tạo phiếu|tạo phiếu/.test(text);
       return {text:JSON.stringify({intent:create?'create_order':'query_stock',confidence:0.99,
-        entities:{product_name:name,location:name,quantity:'2',type:'INBOUND'}}),modelVersion:'mock-demo-qa05'};
+        entities:{product_name:name,sku:name,location:name+'-A-R-B',quantity:'2',type:'INBOUND'}}),modelVersion:'mock-demo-qa05'};
     }
     return {text:'MOCK Gemini: truy vấn đã đọc dữ liệu PostgreSQL Local; đây là phản hồi giả lập xác định, không phải Gemini live.',modelVersion:'mock-demo-qa05'};
   }};}
