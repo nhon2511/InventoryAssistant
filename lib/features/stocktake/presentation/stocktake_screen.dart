@@ -7,6 +7,7 @@ import 'package:smart_wms/core/enums/user_role.dart';
 import 'package:smart_wms/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:smart_wms/features/auth/presentation/states/auth_state.dart';
 import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
+import 'package:smart_wms/features/inventory/presentation/controllers/inventory_workspace_controller.dart';
 import 'package:smart_wms/features/stocktake/domain/stocktake_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -63,6 +64,8 @@ class _StocktakeScreenState extends ConsumerState<StocktakeScreen> {
       });
       ref
         ..invalidate(stockOverviewItemsProvider)
+        ..invalidate(stockSnapshotProvider)
+        ..invalidate(productStockProvider)
         ..invalidate(ledgerHistoryProvider(item.id));
       key = const Uuid().v4();
     });

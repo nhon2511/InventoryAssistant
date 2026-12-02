@@ -256,7 +256,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                     setState(() => busy = false);
                                     ref
                                       ..invalidate(orderDetailProvider(key))
-                                      ..invalidate(ordersProvider(widget.type));
+                                      ..invalidate(ordersProvider(widget.type))
+                                      ..invalidate(stockSnapshotProvider)
+                                      ..invalidate(stockOverviewItemsProvider)
+                                      ..invalidate(productStockProvider);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
@@ -505,7 +508,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
-                                ..invalidate(stockOverviewItemsProvider);
+                                ..invalidate(stockOverviewItemsProvider)
+                                ..invalidate(productStockProvider);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
@@ -566,7 +570,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
-                                ..invalidate(stockOverviewItemsProvider);
+                                ..invalidate(stockOverviewItemsProvider)
+                                ..invalidate(productStockProvider);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
