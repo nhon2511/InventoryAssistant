@@ -8,12 +8,16 @@ const accounts=JSON.parse(readFileSync(resolve(runtime,'.env.accounts.json')));
 const results=[];const prefix=`UI-${Date.now()}`;
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();
-let step='login', fault=false;const errors=[], failed=[], denied=[];
+let step='login', fault=false;const errors=[], failed=[], denied=[], directBusinessWrites=[];
 page.on('pageerror',()=>errors.push('pageerror'));
 page.on('console',m=>{if(m.type()==='error'&&!fault&&step!=='AI unavailable')errors.push('console error');});
 page.on('requestfailed',r=>{if(r.url().startsWith(c.NEST_API_BASE_URL)&&!fault)failed.push(new URL(r.url()).pathname);});
 await page.route('**/*',async route=>{
   const r=route.request(),u=new URL(r.url());
+  if(u.origin===c.SUPABASE_URL&&(u.pathname.startsWith('/functions/v1/')||
+    (u.pathname.startsWith('/rest/v1/')&&!u.pathname.startsWith('/rest/v1/profiles')&&!['GET','HEAD'].includes(r.method())))) {
+    directBusinessWrites.push({method:r.method(),path:u.pathname});return route.abort();
+  }
   if(u.origin===c.WEB_BASE_URL || u.origin===c.SUPABASE_URL || u.origin===new URL(c.NEST_API_BASE_URL).origin) {
     if(fault&&u.pathname==='/api/v1/products')return route.fulfill({status:401,contentType:'application/json',body:'{"success":false,"statusCode":401}'});
     return route.continue();
@@ -94,6 +98,7 @@ try {
   check('web workflow stopped',false,{step,errorType:error.name,code:error.cause?.code,frame:error.stack?.split('\n').find(s=>s.includes('web-business-e2e.mjs'))?.trim()});
 }
 finally{
+  check('client cutover avoids protected Direct API DML and legacy Edge calls',directBusinessWrites.length===0,{violations:directBusinessWrites.length});
   check('browser runtime diagnostics',errors.length===0&&failed.length===0&&denied.length===0,{errors:errors.length,failedRequests:failed,blockedExternal:denied});
   await browser.close();save('.env.web-business-results.json',{observedAt:new Date().toISOString(),results});
 }
