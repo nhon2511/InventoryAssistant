@@ -6,6 +6,11 @@ import {createHash} from 'node:crypto';
 import {root,runtime,config,assertStack,save} from './environment.mjs';
 const c=config();assertStack();
 const mobile=resolve(root,'../InventoryAssistant-final-release-04-mobile');
+for(const path of ['lib','android','pubspec.yaml','pubspec.lock']){
+ const tree=cwd=>execFileSync('git',['rev-parse','HEAD:'+path],{cwd,encoding:'utf8'}).trim();
+ if(tree(mobile)!==tree(root))throw Error('Native application source differs from validation source');
+}
+try{execFileSync('git',['diff','--quiet','HEAD','--','lib','android','pubspec.yaml','pubspec.lock'],{cwd:mobile,stdio:'pipe'});}catch{throw Error('Native application source has uncommitted changes');}
 const env=parseEnv(readFileSync(resolve(mobile,'.env'),'utf8'));
 if(env.SUPABASE_URL!==c.SUPABASE_URL||env.SUPABASE_ANON_KEY!==c.SUPABASE_ANON_KEY||
  Object.keys(env).some(k=>!['SUPABASE_URL','SUPABASE_ANON_KEY'].includes(k)))throw Error('Only verified Local public client settings may be bundled');
