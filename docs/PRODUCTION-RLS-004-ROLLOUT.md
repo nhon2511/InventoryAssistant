@@ -68,8 +68,9 @@ không mount/exec/stop container hoặc volume cũ. Không dùng remote db push.
 ## Preflight bắt buộc ngay trước cửa sổ triển khai
 
 1. Owner phê duyệt chính xác SHA SQL, target production, thời gian và operator.
-   Ghi lại deployment SHA đang Live; SHA852a33f là xác nhận lịch sử, không tự
-   khẳng định đó vẫn là deployment hiện tại.
+   Ghi lại deployment SHA đang Live; Owner vừa xác nhận Live hiện tại là
+   f673d03b24e6393d51d0a4fca95714e81aa44be2. SHA852a33f là lịch sử; phải kiểm
+   lại deployment ngay trước cửa sổ migration, không dùng branch HEAD thay thế.
 2. Xác minh project ref/host/database/current_user qua credential store; không
    truyền URL/password trong command line hoặc chat. Đối chiếu Auth URL cùng
    project. Kiểm managed backup/PITR và retention, tạo backup mới trước cửa sổ.
