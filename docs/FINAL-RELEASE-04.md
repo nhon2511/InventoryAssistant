@@ -93,6 +93,13 @@ trước mutation; ba role dùng verified actor. RLS31 và exception leakage tes
 Credentials/backup/native defines không commit; final scan và preservation được
 ghi trong JSON evidence, không coi là secret audit toàn lịch sử Git.
 
+Final known-value scan kiểm116 tracked changed files,0 credential literal match.
+Chuỗi password mặc định của isolated Local DB cũng là tên role/identifier SQL;
+scan substring thô báo trùng ở21 file. Đã phân loại lại bằng nguồn Local được
+guard và ngữ cảnh URI/password assignment, không miễn trừ production credentials.
+Shell ban đầu vẫn tạo commit báo cáo sau lỗi scan; kiểm tra ngữ cảnh đã hoàn tất
+và evidence được bổ sung trước bàn giao. Không in giá trị credential để debug.
+
 ## TASK-05 — Gemini finalization
 
 32 deterministic AI tests PASS: timeout/AbortSignal, bounded2 attempts4s/9s
@@ -201,4 +208,6 @@ Danh sách Conventional Commits phase này trước commit tổng kết:
 | 5606427 | docs(security): finalize advisory AI authorization and read-only production gates |
 | fd43558 | docs(rollout): prepare staged approvals SQL004 recovery and post-migration smoke |
 
-Commit tổng kết báo cáo được bàn giao bằng HEAD trong phản hồi cuối.
+| c2ec747 | docs(release): finalize v1.0.0 evidence acceptance and production handoff |
+
+Commit audit cuối được bàn giao bằng HEAD trong phản hồi cuối.

@@ -149,7 +149,8 @@
     "apiOperations": 32,
     "prismaModels": 12,
     "physicalForeignKeys": 18,
-    "reviewedCommits": 20
+    "reviewedCommits": 20,
+    "finalLocalLinksChecked": 35
   },
   "safety": {
     "originalStatusEntries": 95,
@@ -159,7 +160,12 @@
     "productionSql004Applied": false,
     "renderEnvironmentChanged": false,
     "tagCreated": false,
-    "releasePublished": false
+    "releasePublished": false,
+    "trackedChangedFilesScanned": 116,
+    "credentialValueMatches": 0,
+    "isolatedDefaultPasswordIdentifierOnlyFiles": 21,
+    "localDefaultPasswordScan": "URI/password-assignment context; SQL usernames/identifiers are not credential literals",
+    "protectedContainerVolumeCustomNetworkIdsMissing": 0
   },
   "readiness": {
     "demo": "PASS scoped Local Web and Android core scenario",
