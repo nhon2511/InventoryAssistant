@@ -235,14 +235,25 @@ class AiChatScreen extends HookConsumerWidget {
                 ),
                 const SizedBox(width: 12),
                 FilledButton.icon(
-                  onPressed: () {
-                    ref.read(aiChatControllerProvider.notifier).clearDraft();
-                    Navigator.pop(context);
-                    if (parentContext.mounted) {
-                      parentContext.go(
-                        draft.isInbound ? '/inbound/new' : '/outbound/new',
-                      );
-                    }
+                  onPressed: () async {
+                    final result = await ref
+                        .read(resolveOrderDraftUseCaseProvider)
+                        .fromDraft(draft);
+                    if (!context.mounted || !parentContext.mounted) return;
+                    result.fold(
+                      (failure) {
+                        ScaffoldMessenger.of(parentContext).showSnackBar(
+                          SnackBar(content: Text(failure.message)),
+                        );
+                      },
+                      (preview) {
+                        ref
+                            .read(aiChatControllerProvider.notifier)
+                            .clearDraft();
+                        Navigator.pop(context);
+                        parentContext.go('/ai-draft', extra: preview);
+                      },
+                    );
                   },
                   icon: const Icon(Icons.edit_note),
                   label: const Text('Mở form để kiểm tra'),

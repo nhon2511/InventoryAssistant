@@ -8,6 +8,11 @@ import 'package:smart_wms/features/ai_assistant/domain/repositories/ai_assistant
 import 'package:smart_wms/features/ai_assistant/domain/usecases/create_draft_order_usecase.dart';
 import 'package:smart_wms/features/ai_assistant/domain/usecases/parse_intent_usecase.dart';
 import 'package:smart_wms/features/ai_assistant/domain/usecases/query_stock_usecase.dart';
+import 'package:smart_wms/features/ai_assistant/domain/usecases/resolve_order_draft_usecase.dart';
+
+final resolveOrderDraftUseCaseProvider = Provider(
+  (ref) => ResolveOrderDraftUseCase(ref.watch(inventoryRepositoryProvider)),
+);
 
 final aiRemoteDataSourceProvider = Provider<AiRemoteDataSource>((ref) {
   return NestAiRemoteDataSource(ref.watch(nestApiClientProvider));

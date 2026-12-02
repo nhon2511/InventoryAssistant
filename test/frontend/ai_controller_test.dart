@@ -9,6 +9,7 @@ import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
+import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/parsed_intent.dart';
 import 'package:smart_wms/features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import 'package:smart_wms/features/ai_assistant/domain/usecases/resolve_order_draft_usecase.dart';
@@ -32,6 +33,71 @@ class _DelayedAi implements AiAssistantRepository {
 }
 
 void main() {
+  test('draft handoff preserves all resolved lines LOT quantity and note without writes', () async {
+    final repository = PreviewRepository();
+    addTearDown(repository.dispose);
+    final result = await ResolveOrderDraftUseCase(repository).fromDraft(
+      const OrderDraft(
+        orderType: 'inbound',
+        note: 'Synthetic reviewed suggestion',
+        items: [
+          OrderDraftItem(
+            productName: 'Găng tay bảo hộ',
+            quantity: 2,
+            sku: 'BH-001',
+            locationLabel: 'A-01-01-01',
+            lotNumber: 'LOT-EARLY',
+          ),
+          OrderDraftItem(
+            productName: 'Găng tay bảo hộ',
+            quantity: 3,
+            sku: 'BH-001',
+            locationLabel: 'A-01-01-01',
+            lotNumber: 'LOT-LATE',
+          ),
+        ],
+      ),
+    );
+    final preview = result.getRight().toNullable()!;
+    expect(preview.items.map((i) => i.expectedQuantity), [2, 3]);
+    expect(preview.items.map((i) => i.lotNumber), ['LOT-EARLY', 'LOT-LATE']);
+    expect(
+      preview.items.every((i) => i.productId == 'p-1' && i.locationId == 'l-1'),
+      isTrue,
+    );
+    expect(preview.note, 'Synthetic reviewed suggestion');
+    expect(repository.orders.length, 3);
+  });
+  test(
+    'draft handoff rejects missing location and empty lines without writes',
+    () async {
+      final repository = PreviewRepository();
+      addTearDown(repository.dispose);
+      final resolver = ResolveOrderDraftUseCase(repository);
+      expect(
+        (await resolver.fromDraft(
+          const OrderDraft(orderType: 'inbound', items: []),
+        )).isLeft(),
+        isTrue,
+      );
+      expect(
+        (await resolver.fromDraft(
+          const OrderDraft(
+            orderType: 'inbound',
+            items: [
+              OrderDraftItem(
+                productName: 'Găng tay bảo hộ',
+                quantity: 2,
+                sku: 'BH-001',
+              ),
+            ],
+          ),
+        )).isLeft(),
+        isTrue,
+      );
+      expect(repository.orders.length, 3);
+    },
+  );
   test(
     'AI draft requires explicit type, quantity and unique product/location',
     () async {

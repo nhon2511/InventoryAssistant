@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_wms/core/di/ai_assistant_providers.dart';
+import 'package:smart_wms/core/di/inventory_providers.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/services/speech_service.dart';
 import 'package:smart_wms/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
+import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft_preview.dart';
 import 'package:smart_wms/features/ai_assistant/presentation/widgets/ai_chat_screen.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 
@@ -89,8 +91,14 @@ void main() {
       routes: [
         GoRoute(path: '/ai-chat', builder: (_, _) => const AiChatScreen()),
         GoRoute(
-          path: '/inbound/new',
-          builder: (_, _) => const Scaffold(body: Text('Form phiếu nhập')),
+          path: '/ai-draft',
+          builder: (_, state) {
+            final preview = state.extra! as OrderDraftPreview;
+            expect(preview.items.single.productId, 'p-1');
+            expect(preview.items.single.locationId, 'l-1');
+            expect(preview.items.single.expectedQuantity, 5);
+            return const Scaffold(body: Text('Form phiếu nhập'));
+          },
         ),
         GoRoute(
           path: '/outbound/new',
@@ -105,6 +113,7 @@ void main() {
           aiAssistantRepositoryProvider.overrideWithValue(
             PreviewAiRepository(repository),
           ),
+          inventoryRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),

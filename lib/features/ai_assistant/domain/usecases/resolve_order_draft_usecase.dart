@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
+import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft_preview.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/parsed_intent.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
@@ -11,6 +12,38 @@ import 'package:smart_wms/features/inventory/domain/repositories/inventory_repos
 class ResolveOrderDraftUseCase {
   const ResolveOrderDraftUseCase(this.repository);
   final InventoryRepository repository;
+  FutureEither<OrderDraftPreview> fromDraft(OrderDraft draft) async {
+    if (draft.items.isEmpty) {
+      return const Left(AiFailure(message: 'Bản nháp chưa có dòng hàng.'));
+    }
+    final lines = <WarehouseOrderItem>[];
+    OrderType? type;
+    for (final item in draft.items) {
+      final resolved = await call(
+        ParsedIntent(
+          intent: 'create_order',
+          confidence: 1,
+          entities: {
+            'type': draft.orderType.toUpperCase(),
+            'quantity': '${item.quantity}',
+            'product_name': item.productName,
+            if (item.sku != null) 'sku': item.sku!,
+            if (item.locationLabel != null) 'location': item.locationLabel!,
+            if (item.lotNumber != null) 'lot_number': item.lotNumber!,
+          },
+        ),
+      );
+      final failure = resolved.getLeft().toNullable();
+      if (failure != null) return Left(failure);
+      final preview = resolved.getRight().toNullable()!;
+      type = preview.type;
+      lines.addAll(preview.items);
+    }
+    return Right(
+      OrderDraftPreview(type: type!, items: lines, note: draft.note),
+    );
+  }
+
   FutureEither<OrderDraftPreview> call(ParsedIntent intent) async {
     final type = intent.intent == 'create_inbound_draft'
         ? OrderType.inbound
@@ -79,6 +112,7 @@ class ResolveOrderDraftUseCase {
                 locationId: bins.single.id,
                 expectedQuantity: quantity,
                 actualQuantity: 0,
+                lotNumber: intent.entities['lot_number'],
               ),
             ],
           ),
