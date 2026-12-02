@@ -154,7 +154,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Trạng thái: ${orderStatusLabel(order.status)}\nNgười tạo: ${order.createdBy ?? "Chưa cung cấp"}\nNgười duyệt: ${order.approvedBy ?? "Chưa có"}\nNgày tạo: ${order.createdAt == null ? "Chưa cung cấp" : DateFormat("dd/MM/yyyy HH:mm").format(order.createdAt!)}',
+                'Trạng thái: ${orderStatusLabel(order.status)}\nNgười tạo: ${order.createdBy ?? "Chưa cung cấp"}\nNgười duyệt: ${order.approvedBy ?? "Chưa có"}\nNgày tạo: ${order.createdAt == null ? "Chưa cung cấp" : DateFormat("dd/MM/yyyy HH:mm").format(order.createdAt!.toLocal())}',
               ),
               if (order.note?.isNotEmpty ?? false)
                 Padding(

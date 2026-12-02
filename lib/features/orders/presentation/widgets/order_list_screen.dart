@@ -263,7 +263,8 @@ class _OrderListScreenState extends ConsumerState<OrderListScreen> {
                                                                         'dd/MM/yyyy',
                                                                       ).format(
                                                                         order
-                                                                            .createdAt!,
+                                                                            .createdAt!
+                                                                            .toLocal(),
                                                                       ),
                                                               ),
                                                             ),
@@ -379,7 +380,8 @@ class _OrderListScreenState extends ConsumerState<OrderListScreen> {
                                                                       'dd/MM/yyyy',
                                                                     ).format(
                                                                       order
-                                                                          .createdAt!,
+                                                                          .createdAt!
+                                                                          .toLocal(),
                                                                     ),
                                                             ),
                                                           ],
