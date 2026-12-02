@@ -146,9 +146,9 @@ node scripts/test-environment/rls-e2e.mjs
 node scripts/test-environment/export-evidence.mjs
 ```
 
-Business strict mặc định exit1 vì auto FEFO chưa có. Để kiểm phần contract hiện
-có mà vẫn ghi gap riêng, đặt WMS_ALLOW_KNOWN_CAPABILITY_GAPS=true. Cờ này không
-cho phép bỏ qua HTTP/DB/RLS failure khác; không đổi FEFO thành PASS.
+RELEASE-HARDENING-03 đã bổ sung auto FEFO: Business runner luôn strict, bất kỳ
+failure nào đều exit1. WMS_ALLOW_KNOWN_CAPABILITY_GAPS không còn được sử dụng.
+Xem docs/AUTO-FEFO-03.md và kết quả126/126 thay gap lịch sử88/89.
 
 Dừng đúng backend/Web của mình bằng Ctrl+C trước khi reset/stop DB. Reset dành
 riêng stack mới đã được Owner cho phép; không xóa container/volume cũ:
@@ -173,7 +173,6 @@ Integration dựng Supabase local trên runner Ubuntu mới, bootstrap/seed/RLS,
 Nest readiness, API/DB và Direct API regression, upload JSON allowlist rồi stop
 đúng stack. Không dùng repository production secrets.
 
-Push/PR kiểm contract hiện có và ghi FEFO gap; workflow_dispatch strict_coverage
-true buộc gap làm job fail. Business CI không tự chạy Playwright; UI đã chạy
+Push/PR và workflow_dispatch đều buộc mọi business case đạt. Business CI không tự chạy Playwright; UI đã chạy
 local thật, cần runner Flutter/Chrome riêng nếu muốn đưa UI vào CI sau này.
 Không dùng CI green với known gap để kết luận Production Ready.
