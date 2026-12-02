@@ -52,3 +52,14 @@ Runtime model production phải xác minh sau deployment được Owner duyệt.
 Audit còn3 high production/4 high all; xem [security assessment](../docs/SECURITY-HARDENING-03.md).
 Không audit fix --force, không ép major ngoài compatibility. SQL004/recovery là
 runbook riêng, không auto apply trên startup/deploy, không tự mở lại broad grants.
+
+## Production read-only verification sau approval vận hành
+
+Operator dùng release-smoke-readonly.mjs với RELEASE_CONFIG_ROOT trỏ thư mục
+credentials nội bộ đã xác minh và RELEASE_PRODUCTION_SMOKE=read-only. Script
+chỉ Auth login và fixed business GETs; không ghi kho/RPC/draft. Không chạy trong
+CI hoặc dùng source config của người khác. Trước SQL004, gate STAFF cross-owner
+read vẫn fail và script exit1; không bỏ qua để gắn nhãn Production Ready.
+Sau approved rollout chạy lại cùng probe và đối chiếu Live SHA/catalog. Runtime
+Gemini cần safe logs từ chính deployment mới; xem GEMINI-RELIABILITY-03 và
+SECURITY-FINALIZATION-04 trong docs. Không copy raw output/config để nhờ debug.
