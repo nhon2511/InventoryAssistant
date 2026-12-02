@@ -137,6 +137,9 @@ export class OrdersService {
         // 3. Generate standard orderCode: INB-YYYYMM-XXXX or OUTB-YYYYMM-XXXX
         const now = new Date();
         const prefix = `${dto.type === OrderTypeEnum.INBOUND ? 'INB' : 'OUTB'}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+        // Different FEFO stock pools can draft concurrently. Serialize the shared
+        // monthly number before reading it so distinct requests cannot collide.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`warehouse-order-code:${prefix}`},0))::text`;
         const lastOrder = await tx.warehouseOrder.findFirst({
           where: { orderCode: { startsWith: prefix } },
           orderBy: { orderCode: 'desc' },

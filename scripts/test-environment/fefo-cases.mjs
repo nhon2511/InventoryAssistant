@@ -52,4 +52,13 @@ export async function runFefoCases({api,db,c,tokens,location,prefix,check}) {
   const repeated=await Promise.all([1,2].map(()=>fetch(c.NEST_API_BASE_URL+'/orders/draft',{method:'POST',headers:{Authorization:`Bearer ${tokens.STAFF}`,'Content-Type':'application/json'},body:JSON.stringify(same)})));
   check('concurrent FEFO request ID has one order',repeated.every(r=>r.status===201)&&await db.warehouseOrder.count({where:{id:same.requestId}})===1);
   check('FEFO actual inventory invariant',(await db.inventoryItem.findMany({where:{productId:product.id}})).every(s=>s.quantityOnHand>=s.quantityReserved&&s.quantityReserved>=0));
+  const pools=[];
+  for(let n=0;n<4;n++) {
+    const p=await api('concurrent FEFO pool product','MANAGER','POST','/products',{name:prefix+'-POOL-'+n,sku:prefix+'-POOL-'+n,barcode:prefix+'-POOL-'+n},[201]);
+    await api('concurrent FEFO pool stock','MANAGER','POST','/inventory/receive',{productId:p.id,locationId:location.id,lotNumber:'POOL',quantity:5,idempotencyKey:randomUUID()},[200,201]);
+    pools.push({...auto(1),items:[{productId:p.id,locationId:location.id,expectedQuantity:1,allocationMode:'FEFO'}]});
+  }
+  const drafts=await Promise.all(pools.map(body=>fetch(c.NEST_API_BASE_URL+'/orders/draft',{method:'POST',headers:{Authorization:`Bearer ${tokens.STAFF}`,'Content-Type':'application/json'},body:JSON.stringify(body)})));
+  const codes=await db.warehouseOrder.findMany({where:{id:{in:pools.map(p=>p.requestId)}},select:{orderCode:true}});
+  check('concurrent distinct FEFO pools receive unique order codes',drafts.every(r=>r.status===201)&&codes.length===4&&new Set(codes.map(o=>o.orderCode)).size===4,{statuses:drafts.map(r=>r.status)});
 }

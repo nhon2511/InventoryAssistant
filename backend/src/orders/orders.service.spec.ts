@@ -10,6 +10,7 @@ function makePrisma() {
   const queryRaw = vi.fn(async (parts: TemplateStringsArray) => {
     const statement = parts.join('?');
     if (statement.includes('set_config')) return [{}];
+    if (statement.includes('pg_advisory_xact_lock')) return [];
     if (statement.includes('INSERT INTO public.idempotency_keys')) return [{ scope_id: 'scope' }];
     if (statement.includes('FROM public.warehouse_orders')) return orderLookup();
     throw new Error('Unexpected SQL');
