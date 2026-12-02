@@ -54,6 +54,43 @@ void main() {
         ),
       );
 
+  test('FEFO is explicit while legacy manual payload is unchanged', () async {
+    final repo = repository(
+      MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        final items = body['items'] as List<dynamic>;
+        expect((items[0] as Map<String, dynamic>)['allocationMode'], 'FEFO');
+        expect((items[1] as Map).containsKey('allocationMode'), isFalse);
+        return http.Response(jsonEncode(envelope(order)), 201);
+      }),
+    );
+    final result = await repo.saveDraft(
+      type: OrderType.outbound,
+      createdBy: 'user',
+      requestId: requestId,
+      items: const [
+        WarehouseOrderItem(
+          id: '',
+          orderId: '',
+          productId: 'product-1',
+          locationId: 'location-1',
+          expectedQuantity: 3,
+          actualQuantity: 0,
+          autoAllocateLots: true,
+        ),
+        WarehouseOrderItem(
+          id: '',
+          orderId: '',
+          productId: 'product-2',
+          locationId: 'location-1',
+          expectedQuantity: 1,
+          actualQuantity: 0,
+        ),
+      ],
+    );
+    expect(result.isRight(), isTrue);
+  });
+
   test('creates multi-line draft and retries with stable request ID', () async {
     final bodies = <Map<String, dynamic>>[];
     final repo = repository(

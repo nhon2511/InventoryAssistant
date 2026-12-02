@@ -40,6 +40,7 @@ class WarehouseOrderItem {
     this.lotNumber,
     this.expiryDate,
     this.productName,
+    this.autoAllocateLots = false,
   });
 
   final String id;
@@ -53,4 +54,7 @@ class WarehouseOrderItem {
 
   /// Denormalized for display convenience.
   final String? productName;
+
+  /// Draft intent only; the server returns concrete LOT lines after allocation.
+  final bool autoAllocateLots;
 }

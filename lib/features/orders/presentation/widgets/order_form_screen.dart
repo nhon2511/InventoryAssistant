@@ -16,6 +16,7 @@ import 'package:smart_wms/features/inventory/domain/entities/product.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/inventory_workspace_controller.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/location_controller.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/product_controller.dart';
+import 'package:smart_wms/features/orders/domain/usecases/order_workspace_usecase.dart';
 import 'package:smart_wms/features/orders/presentation/controllers/order_workspace_controller.dart';
 import 'package:uuid/uuid.dart';
 
@@ -61,7 +62,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
   late final String initialFingerprint;
   bool leaveAllowed = false;
   String get fingerprint =>
-      '${note.text}|${lines.map((line) => '${line.productId}:${line.locationId}:${line.inventoryItemId}:${line.quantity.text}:${line.lotNumber.text}:${line.expiryDate.text}').join('|')}';
+      '${note.text}|${lines.map((line) => '${line.productId}:${line.locationId}:${line.inventoryItemId}:${line.autoAllocateLots}:${line.quantity.text}:${line.lotNumber.text}:${line.expiryDate.text}').join('|')}';
   Future<bool> confirmExit() async {
     if (leaveAllowed) return true;
     if (busy) return false;
@@ -503,6 +504,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             (item) =>
                 item.productId == line.productId &&
                 item.locationId == line.locationId &&
+                OrderWorkspaceUseCase.isLotEligible(item, DateTime.now()) &&
                 item.quantityAvailable > 0,
           )
           .toList();
@@ -515,27 +517,47 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   Widget outboundLotSelector(_Line line) {
     final items = stockChoices(line);
-    return DropdownButtonFormField<String>(
-      key: ValueKey('lot-${line.productId}-${line.locationId}'),
-      initialValue: selectedStock(line)?.id,
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Lô tồn kho *'),
-      items: items
-          .map(
-            (item) => DropdownMenuItem(
-              value: item.id,
-              child: Text(
-                '${item.lotNumber ?? "Không lô"} · HSD ${item.expiryDate == null ? "—" : DateFormat("dd/MM/yyyy").format(item.expiryDate!)} · Còn ${item.quantityAvailable}',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          )
-          .toList(),
-      validator: (_) =>
-          selectedStock(line) == null ? 'Chọn lô tồn kho còn khả dụng.' : null,
-      onChanged: busy
-          ? null
-          : (id) => setState(() => line.inventoryItemId = id),
+    return Column(
+      children: [
+        SwitchListTile(
+          title: const Text('Tự động phân bổ LOT (FEFO)'),
+          subtitle: const Text(
+            'Ưu tiên HSD gần nhất còn hợp lệ; LOT không HSD dùng sau. Server kiểm lại tồn khi duyệt.',
+          ),
+          value: line.autoAllocateLots,
+          onChanged: busy
+              ? null
+              : (value) => setState(() {
+                  line
+                    ..autoAllocateLots = value
+                    ..inventoryItemId = null;
+                }),
+        ),
+        if (!line.autoAllocateLots)
+          DropdownButtonFormField<String>(
+            key: ValueKey('lot-${line.productId}-${line.locationId}'),
+            initialValue: selectedStock(line)?.id,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Lô tồn kho *'),
+            items: items
+                .map(
+                  (item) => DropdownMenuItem(
+                    value: item.id,
+                    child: Text(
+                      '${item.lotNumber ?? "Không lô"} · HSD ${item.expiryDate == null ? "—" : DateFormat("dd/MM/yyyy").format(item.expiryDate!)} · Còn ${item.quantityAvailable}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            validator: (_) => selectedStock(line) == null
+                ? 'Chọn lô tồn kho còn khả dụng.'
+                : null,
+            onChanged: busy
+                ? null
+                : (id) => setState(() => line.inventoryItemId = id),
+          ),
+      ],
     );
   }
 
@@ -697,12 +719,16 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             productId: line.productId ?? '',
             locationId: line.locationId,
             lotNumber: widget.type == OrderType.outbound
-                ? selectedStock(line)?.lotNumber
+                ? line.autoAllocateLots
+                      ? null
+                      : selectedStock(line)?.lotNumber
                 : line.lotNumber.text.trim().isNotEmpty
                 ? line.lotNumber.text.trim()
                 : null,
             expiryDate: widget.type == OrderType.outbound
-                ? selectedStock(line)?.expiryDate
+                ? line.autoAllocateLots
+                      ? null
+                      : selectedStock(line)?.expiryDate
                 : _tryParseExpiryDate(line.expiryDate.text),
             productName: products
                 .where((p) => p.id == line.productId)
@@ -710,6 +736,8 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                 ?.name,
             expectedQuantity: int.parse(line.quantity.text),
             actualQuantity: 0,
+            autoAllocateLots:
+                widget.type == OrderType.outbound && line.autoAllocateLots,
           ),
         )
         .toList();
@@ -764,6 +792,7 @@ class _Line {
   String? productId;
   String? locationId;
   String? inventoryItemId;
+  bool autoAllocateLots = false;
   final TextEditingController quantity;
   final TextEditingController lotNumber;
   final TextEditingController expiryDate;
