@@ -148,7 +148,7 @@ node scripts/test-environment/export-evidence.mjs
 
 RELEASE-HARDENING-03 đã bổ sung auto FEFO: Business runner luôn strict, bất kỳ
 failure nào đều exit1. WMS_ALLOW_KNOWN_CAPABILITY_GAPS không còn được sử dụng.
-Xem docs/AUTO-FEFO-03.md và kết quả126/126 thay gap lịch sử88/89.
+Xem docs/AUTO-FEFO-03.md và kết quả135/135 thay gap lịch sử88/89.
 
 Dừng đúng backend/Web của mình bằng Ctrl+C trước khi reset/stop DB. Reset dành
 riêng stack mới đã được Owner cho phép; không xóa container/volume cũ:

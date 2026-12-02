@@ -108,7 +108,7 @@ sổ vận hành. Không restart/deploy Render như một phần chạy SQL.
 - So sánh grants/policies/function search_path/owner, Auth/ledger triggers và
   row counts theo snapshot. Kiểm Nest reports/dashboard, query-stock và logs
   permission denied; không log raw records hoặc credentials.
-- Kiểm workflow ghi/ledger/reservation trên Local126/126; chỉ production canary
+- Kiểm workflow ghi/ledger/reservation trên Local135/135; chỉ production canary
   ghi nếu có approval dữ liệu test/cách cleanup cụ thể.
 
 ## Recovery plan (không tự khôi phục quyền rộng)

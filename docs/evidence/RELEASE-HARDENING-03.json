@@ -1,0 +1,126 @@
+{
+  "observedAt": "2026-12-02T02:22:16.064Z",
+  "testedCode": "aedf7f4c5b7ae17ffc8120b82007c5b86a5aa25f",
+  "business": {
+    "observedAt": "2026-12-02T02:20:34.108Z",
+    "total": 135,
+    "passed": 135,
+    "failures": []
+  },
+  "playwright": {
+    "observedAt": "2026-12-02T02:21:31.549Z",
+    "total": 28,
+    "passed": 28,
+    "diagnostics": {
+      "label": "browser runtime diagnostics",
+      "pass": true,
+      "errors": 0,
+      "failedRequests": [],
+      "blockedExternal": []
+    }
+  },
+  "unit": {
+    "passed": 258
+  },
+  "http": {
+    "passed": 33
+  },
+  "rlsJwt": {
+    "passed": 31
+  },
+  "flutter": {
+    "passed": 173,
+    "skipped": 0
+  },
+  "aiDeterministic": {
+    "passed": 32
+  },
+  "targetGuard": {
+    "passed": 25
+  },
+  "audit": {
+    "all": {
+      "info": 0,
+      "low": 3,
+      "moderate": 26,
+      "high": 4,
+      "critical": 0,
+      "total": 33
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 3,
+      "critical": 0,
+      "total": 3
+    }
+  },
+  "productionAiReadProbe": {
+    "readOnly": true,
+    "automaticRetries": 0,
+    "results": [
+      {
+        "path": "/ai/parse-intent",
+        "startedAt": "2026-12-02T02:15:04.545Z",
+        "status": 200,
+        "durationMs": 1084,
+        "jsonEnvelope": true,
+        "hasNonemptyAnswer": false,
+        "understoodQueryIntent": true
+      },
+      {
+        "path": "/ai/query-stock",
+        "startedAt": "2026-12-02T02:15:10.636Z",
+        "status": 200,
+        "durationMs": 1739,
+        "jsonEnvelope": true,
+        "hasNonemptyAnswer": true,
+        "emptyQueryItems": true
+      }
+    ]
+  },
+  "productionRls": {
+    "readProbeStatus": 200,
+    "crossOwnerStaffRead": true,
+    "writeProbeExecuted": false
+  },
+  "safety": {
+    "originalFilesChecked": 138,
+    "originalFilesChanged": 0,
+    "originalStatusEntries": 95,
+    "merged": false,
+    "deployed": false,
+    "productionMigrationApplied": false
+  },
+  "flutterAnalyze": "PASS",
+  "webReleaseBuild": {
+    "status": "PASS",
+    "code": "aedf7f4c5b7ae17ffc8120b82007c5b86a5aa25f",
+    "nestUrl": "https://api.example.test",
+    "purpose": "compile-only; local connected Playwright uses debug HTTP"
+  },
+  "githubActions": [
+    {
+      "name": "Backend CI",
+      "sha": "aedf7f4c5b7ae17ffc8120b82007c5b86a5aa25f",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46794313549"
+    },
+    {
+      "name": "Business Database Integration",
+      "sha": "aedf7f4c5b7ae17ffc8120b82007c5b86a5aa25f",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46794313281"
+    },
+    {
+      "name": "Flutter CI",
+      "sha": "aedf7f4c5b7ae17ffc8120b82007c5b86a5aa25f",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46794313330"
+    }
+  ]
+}

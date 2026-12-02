@@ -33,12 +33,15 @@ ambiguous identity. Confirmation unit kiểm expired LOT rollback không thay
 status/balance/ledger. HTTP E2E mới5 ca:201 split/replay,409 changed/insufficient,
 400 enum và409 invalid selectors/type, backward manual contract.
 
-Business PostgreSQL thật126/126 (thay gap88/89 trước đây): fixtures giả có LOT
+Business PostgreSQL thật135/135 (thay gap88/89 trước đây): fixtures giả có LOT
 hết hạn100, hôm nay3, cùng HSD6/4, muộn5, không HSD7. Hold manual2, auto9 chọn
 TODAY3/A-EARLY4/B-EARLY2. Review/complete/replay chỉ ba ledger và ba reservation
 consumed; expired100 không đổi. Undated được dùng sau dated; thiếu hàng rollback
 không tạo order; concurrent approvals có đúng một success và một409; cancel
 giải phóng toàn reserved; concurrent request ID chỉ một order.
+Thêm bốn pool FEFO độc lập tạo draft song song đều201, mã phiếu khác nhau.
+Transaction advisory lock theo prefix tháng bảo vệ cấp mã trước khi đọc số cuối,
+tránh unique collision giữa các pool. Không đổi schema hoặc dùng retry mutation.
 
 Playwright28/28: giữ workflow manual nhập/xuất và kiểm kê; thêm UI auto9 qua
 ba LOT, duyệt/hoàn tất, PostgreSQL COMPLETED và đúng ba ledger. Không console
