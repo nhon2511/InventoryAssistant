@@ -1,121 +1,54 @@
-# 📦 Smart WMS — Backend Service (NestJS + Prisma + Supabase)
+# Smart WMS backend — NestJS REST / Prisma
 
-**CP8 (27/11/2026):** Unit, mock E2E, lint, build và Prisma validate/generate chạy offline. Chưa có PostgreSQL/Supabase integration PASS; bảy biến guard của [B7](../docs/audits/TASK-DB-04D_B7_INTEGRATION_READINESS.md) chưa hiện diện trong phiên nghiệm thu. Không dùng hướng dẫn chạy server bên dưới với project production hoặc suy ra schema đã sẵn sàng. `npm run test:db` có harness ghi fixture trong transaction nên không thuộc CP8.
+Backend xác minh Supabase JWT, đọc trusted_user_roles và xử lý business writes
+trong transactions. Không dùng legacy Direct API/RPC để xác nhận phiếu.
 
-Dịch vụ backend xử lý nghiệp vụ trung tâm cho hệ sinh thái quản lý kho hàng **Smart WMS**, được xây dựng trên nền tảng **NestJS (TypeScript)**, **Prisma ORM** và **Supabase PostgreSQL**.
+## Chạy cho nhóm
 
----
+Theo [SETUP](../docs/delivery/SETUP.md) và [TEST-ENVIRONMENT-01](../docs/TEST-ENVIRONMENT-01.md).
+Docker/Supabase Local dùng cho test riêng; Node24+ chạy backend trên host.
+Hướng dẫn NO DOCKER/cloud-only cũ đã được thay bằng quyết định Owner.
 
-## 🏛️ Kiến Trúc Hệ Thống
+Từ root sau bootstrap/seed/RLS được duyệt:
 
-```text
-Flutter Mobile / Web  ──(Bearer JWT)──►  NestJS API Gateway (/api/v1)
-                                              │
-                      ┌───────────────────────┴───────────────────────┐
-                      ▼                                               ▼
-             Supabase Auth (GoTrue)                        PostgreSQL Database
-             - JWT Signature Verify                        - Prisma Client (ACID Transactions)
-             - User Profiles & Roles                       - Supavisor Connection Pool (6543)
+```powershell
+node scripts/test-environment/control.mjs backend
+node scripts/test-environment/control.mjs health
+node scripts/test-environment/business-e2e.mjs
+node scripts/test-environment/rls-e2e.mjs
+node scripts/test-environment/auth-session-e2e.mjs
 ```
 
-- **REST API Prefix**: `/api/v1`
-- **Swagger Documentation**: `/docs`
-- **Health Check Endpoint**: `/api/v1/health`
+Launcher đọc guarded runtime/.env.test, không fallback cloud credentials. Không
+copy backend/.env production cho business tests. Không tự đổi Render Environment.
 
----
+## API và checks
 
-## 🚫 Chính Sách Không Dùng Docker (NO DOCKER POLICY)
+Prefix /api/v1; Swagger /docs, JSON /docs-json. Xem [API/RBAC](../docs/delivery/API-RBAC.md).
+Health public; business cần Bearer JWT.401 xác thực,403 quyền,409 stale/stock/
+idempotency conflict,503 dependency; không gộp mọi lỗi thành logout.
 
-Dự án tuân thủ nghiêm ngặt nguyên tắc phát triển trực tiếp trên môi trường máy chủ cục bộ (Node.js runtime):
-- Không yêu cầu hay sử dụng Docker / Docker Compose.
-- Kết nối trực tiếp tới cơ sở dữ liệu Supabase Cloud (development/staging project).
-- Khởi chạy nhanh chóng bằng lệnh tiêu chuẩn `npm run start:dev`.
-
----
-
-## ⚙️ Yêu Cầu Môi Trường & Cài Đặt
-
-### 1. Yêu cầu tiên quyết
-- **Node.js**: `>= 20.x` (khuyến nghị `22.x` hoặc `24.x`)
-- **npm**: `>= 10.x`
-
-### 2. Cài đặt Dependencies
-```bash
-cd backend
-npm install
+```powershell
+npm ci
 npm run prisma:generate
-```
-
-### 3. Cấu hình biến môi trường
-Tạo file `.env` tại thư mục `backend/` dựa trên mẫu `.env.example`:
-```bash
-cp .env.example .env
-```
-
-Cấu hình các tham số chính:
-```env
-PORT=3000
-API_PREFIX=/api/v1
-NODE_ENV=development
-
-# Chuỗi kết nối Supabase Cloud:
-# Direct connection (Session mode):
-DIRECT_URL="postgresql://postgres.[REF]:[PASS]@aws-0-[REGION].pooler.supabase.com:5432/postgres?sslmode=require"
-# Transaction Pooler (Supavisor port 6543):
-DATABASE_URL="postgresql://postgres.[REF]:[PASS]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require"
-
-# Supabase Auth
-SUPABASE_URL="https://your-project.supabase.co"
-SUPABASE_ANON_KEY="your-anon-key"
-SUPABASE_JWT_SECRET="your-jwt-secret"
-```
-
----
-
-## 🚀 Khởi Chạy Ứng Dụng
-
-Tại thư mục `backend/`:
-```bash
-# Development mode (Hot-reload)
-npm run start:dev
-
-# Production build
+npm run prisma:validate
 npm run build
-npm run start:prod
-```
-
-Hoặc chạy từ thư mục gốc của repository:
-```bash
-npm run backend:dev
-```
-
-Truy cập:
-- **API Base**: `http://localhost:3000/api/v1`
-- **Health Check**: `http://localhost:3000/api/v1/health`
-- **Swagger Docs**: `http://localhost:3000/docs`
-
----
-
-## 🧪 Kiểm Thử & Kiểm Soát Chất Lượng (Quality Gates)
-
-```bash
-# Kiểm tra linter
 npm run lint
-
-# Chạy Unit Tests
 npm test
-
-# Chạy E2E Tests
 npm run test:e2e
-
-# Biên dịch mã nguồn
-npm run build
 ```
 
----
+Generate/validate không chạy migration. HTTP suite dùng mocks; business runner
+kiểm PostgreSQL/Auth thật. Historical test:db/test:local-db có target/guard riêng;
+không trỏ sang stack cũ hoặc bỏ guard. Không migrate/db push/reset production.
 
-## 🛡️ Nguyên Tắc An Toàn Dữ Liệu (Database Safety)
+## AI và security
 
-1. **Không chạy `prisma db push` hay `prisma migrate deploy` trên Production Database** mà chưa có kế hoạch review được phê duyệt.
-2. Không commit file `.env` chứa mật khẩu thực vào Git repository.
-3. Khi phát triển cục bộ, sử dụng project Supabase Development riêng biệt.
+Gemini key chỉ server-side, test key explicit runtime/.env.test; trống thì503.
+Generation read tối đa2 attempts,4s mỗi attempt,9s tổng; không retry draft mutation.
+Logs chỉ model/correlation/category/status/duration, không key/token/prompt/rows.
+Runtime model production phải xác minh sau deployment được Owner duyệt.
+
+Audit còn3 high production/4 high all; xem [security assessment](../docs/SECURITY-HARDENING-03.md).
+Không audit fix --force, không ép major ngoài compatibility. SQL004/recovery là
+runbook riêng, không auto apply trên startup/deploy, không tự mở lại broad grants.
