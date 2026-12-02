@@ -10,6 +10,9 @@ test('only exact reviewed SQL/archive/schema approval is accepted',()=>{
   for(const key of ['sql','archive','schema'])assert.throws(()=>assertRestore04Approval(p.sqlHash,{...hashes,[key]:'changed'}));
 });
 test('new offline identity and readonly backup mount are required',()=>assertRestore04Container(valid(),'new-id',backup));
+for(const prefix of ['/run/desktop/mnt/host/d/','/host_mnt/d/'])test('accepts Docker Desktop host mount '+prefix,()=>{
+  const c=valid();c.Mounts[1].Source=prefix+'secure-review/final-release-04-20261202';assertRestore04Container(c,'new-id',backup);
+});
 for(const[reason,change]of[
   ['old container identity',c=>c.Id='old-id'],['old container name',c=>c.Name='/dev-postgres'],
   ['wrong image',c=>c.Config.Image='postgres:latest'],['missing task label',c=>c.Config.Labels={}],
