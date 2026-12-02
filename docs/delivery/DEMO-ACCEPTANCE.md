@@ -43,7 +43,9 @@ fixtures business mới; không restore dữ liệu production vào test.
 Business135 assertions trên PostgreSQL/Auth thật, RLS31, Playwright29, Auth
 sessions15, FEFO/concurrent pools, rollback, ledger append-only và idempotency.
 JSON sanitized/CI links trong báo cáo phase; không mở raw backup hoặc tokens.
-HTTP E2E33 là mock transport suite, không thay thế business integration.
+HTTP E2E40 là mock transport suite, không thay thế business integration.
+Android native scenario đã PASS ba role trên AVD read-only: login/role/refresh/
+catalog controls/logout; không coi đó là nghiệm thu camera/OCR/voice thiết bị thật.
 
 ## Demo Ready / Release Ready / Production Ready
 

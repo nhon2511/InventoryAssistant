@@ -95,6 +95,24 @@ Chỉ map thiết bị test của mình. Không mở DB55422 cho điện thoại
 Camera/OCR/voice/refresh/logout cần kiểm trên thiết bị thật trước nghiệm thu
 Mobile. Source Web/Mobile dùng chung providers; không dùng production để test ghi.
 
+Native regression hiện có integration_test/local_mobile_session_test.dart.
+Chạy trên test emulator với -read-only -no-snapshot-load -no-snapshot-save,
+đúng Local .env và adb reverse trên. Tạo private ignored JSON trong runtime
+chứa WMS_NATIVE_TEST_TARGET=smartwms-business-e2e-01,
+NEST_API_BASE_URL=http://127.0.0.1:3301 và TEST_ADMIN_EMAIL/PASSWORD,
+TEST_MANAGER_EMAIL/PASSWORD, TEST_STAFF_EMAIL/PASSWORD từ account file Local.
+Không copy giá trị vào chat hoặc Git. Từ Flutter worktree dùng:
+
+```powershell
+flutter test integration_test/local_mobile_session_test.dart -d <test-emulator-id> --dart-define-from-file=<private-ignored-defines.json>
+```
+
+Test từ chối cloud URL/tài khoản ngoài wms-test.invalid trước bootstrap. Chờ
+Auth state/route transition, không giả refresh/logout bằng mocks. Capture logs
+phải redact credentials/JWT trước khi lưu/chia sẻ. Test APK có compiled synthetic
+test credentials, chỉ giữ private; rebuild normal app không các test defines
+trước bàn giao binary. Stop đúng emulator mình launch, không save snapshot.
+
 ## Quality checks và dừng
 
 Từ root backend worktree, backend/Web phải đang chạy cho các suites kết nối:

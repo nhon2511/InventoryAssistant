@@ -31,9 +31,11 @@ debug có INTERNET/cleartext để gọi test loopback; release Nest URL phải 
 - Playwright29/29: workflows manual+FEFO, session hết hạn, logout, ba role;
   chặn/phát hiện protected business DML qua REST hoặc legacy Edge calls,0 vi phạm.
   Auth endpoints/self-profile không bị chặn. Không ghi query/token/body vào log.
-- Android debug APK build PASS. Không có Android/iOS device hoặc emulator trong
-  flutter devices; chưa chạy native login/refresh/camera/OCR E2E. Responsive
-  Flutter widget tests không thay thế chứng cứ thiết bị thật.
+- Android debug APK build PASS. Sau inventory tìm được AVD Medium Phone;
+  đã chạy hidden/read-only/no-snapshot-save,1 integration scenario PASS cho cả
+  ADMIN/MANAGER/STAFF: login, role UI, SDK refresh, catalog/controls, logout.
+  Đã stop đúng AVD khởi động. Camera/OCR/voice thiết bị thật và iOS chưa nghiệm
+  thu; responsive widget tests không thay native/hardware evidence.
 - Supabase Realtime/Storage không bật trên stack test; không tuyên bố đã nghiệm
   thu channel realtime hoặc Storage. Core dashboard có snapshot/reload qua Nest.
 
