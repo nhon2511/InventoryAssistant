@@ -55,3 +55,20 @@ Owner duyệt chính xác backup/schema/prerequisites checksums và target trên
 script kiểm không trùng tên container/volume, đúng image/network/no ports,
 mount readonly, identity mới; checksum trước mọi restore. Chưa có approval thì
 không tạo database, roles, container/volume chứa restore data.
+
+## Điều chỉnh restore cần duyệt sau lần thử đầu
+
+Owner đã duyệt ba checksum và target trên. Ba NOLOGIN roles đã tạo thành công.
+Restore dừng trước table/data: archive có CREATE SCHEMA public trong khi database
+mới đã có public mặc định. Read-only verification trên sandbox xác nhận0 tables
+trong auth/public,3 reviewed NOLOGIN roles; container đã stop. Không reset/drop.
+
+Đề nghị tiếp tục trên đúng container ID b8da20ee710d9d8d6707682c4956c33608d1016478b9b98332b32fe8be4175e1,
+giữ nguyên backup/schema/prerequisites hashes. Bổ sung --use-list trỏ private
+restore-existing-empty-schemas.list, SHA256
+`bf94683f3eac26d2bbd04085d667a36d4ac64228f88b5fbea54b40b719db9fc6`.
+Manifest chỉ bỏ hai CREATE SCHEMA auth/public đã tồn tại và còn rỗng; mọi table,
+data, function, constraint, trigger, policy trong archive vẫn restore đầy đủ.
+Không chạy lại prerequisites roles đã áp dụng. Không thêm SQL DROP/RESET,
+không đổi target, không SQL004 hoặc kết nối production. Cần Owner duyệt thay đổi
+restore options này theo điều kiện14 trước khi tiếp tục.
