@@ -122,6 +122,33 @@ describe('AI runtime configuration', () => {
       expect(JSON.stringify(warn.mock.calls)).not.toContain('private');
     } finally { warn.mockRestore(); }
   });
+  it('correlates the database failure with operation start and zero provider attempts', async () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    try {
+      const query = vi.fn().mockRejectedValue(new Error('private warehouse and connection detail'));
+      await expect(service({ GEMINI_API_KEY: 'private-key', GEMINI_MODEL: 'configured-model' },query)
+        .queryStock({ product_name: 'private warehouse data' })).rejects.toBeInstanceOf(ServiceUnavailableException);
+      const start=log.mock.calls.map(c=>JSON.parse(String(c[0]))).find(e=>e.event==='ai_read_start');
+      const failure=JSON.parse(String(warn.mock.calls[0][0]));
+      expect(failure).toMatchObject({ requestId:start.requestId, operation:'query_stock', stage:'database', category:'database',attempt:0,durationMs:expect.any(Number) });
+      expect(start.model).toBe('configured-model');
+      expect(mocks.generateContent).not.toHaveBeenCalled();
+      expect(JSON.stringify([...log.mock.calls,...warn.mock.calls])).not.toContain('private');
+    } finally { log.mockRestore();warn.mockRestore(); }
+  });
+  it('correlates response validation failure with the successful provider attempt', async () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    try {
+      mocks.generateContent.mockResolvedValueOnce({text:'private invalid response'});
+      await expect(service({GEMINI_API_KEY:'private-key'}).parseIntent('private prompt')).rejects.toBeInstanceOf(ServiceUnavailableException);
+      const success=log.mock.calls.map(c=>JSON.parse(String(c[0]))).find(e=>e.event==='ai_read_success');
+      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({requestId:success.requestId,stage:'response_validation',category:'invalid_response',durationMs:expect.any(Number)});
+      expect(mocks.generateContent).toHaveBeenCalledOnce();
+      expect(JSON.stringify([...log.mock.calls,...warn.mock.calls])).not.toContain('private');
+    } finally { log.mockRestore();warn.mockRestore(); }
+  });
   it('logs model version and operation correlation without prompts, credentials or error bodies', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);

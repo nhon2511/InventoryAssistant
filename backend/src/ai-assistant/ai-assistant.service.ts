@@ -90,9 +90,18 @@ export class AiAssistantService {
     return new ServiceUnavailableException(message);
   }
 
+  private readContext(operation: 'parse_intent' | 'query_stock') {
+    const context = { requestId: randomUUID(), startedAt: Date.now() };
+    let model = 'invalid';
+    try { model = this.model; } catch { /* safe metadata, validation occurs in generate */ }
+    this.logger.log(JSON.stringify({ event: 'ai_read_start', requestId: context.requestId, operation, model }));
+    return context;
+  }
+
   private async generate(operation: 'parse_intent' | 'query_stock',
-    contents: GenerateContentParameters['contents'], config: GenerateContentConfig) {
-    const requestId = randomUUID();
+    contents: GenerateContentParameters['contents'], config: GenerateContentConfig,
+    context: { requestId: string; startedAt: number }) {
+    const { requestId } = context;
     try {
       const genai = this.genai;
       const model = this.model;
@@ -100,7 +109,7 @@ export class AiAssistantService {
         (abortSignal, timeout) => genai.models.generateContent({ model, contents,
           config: { ...config, abortSignal, httpOptions: { timeout, retryOptions: { attempts: 1 } } } }),
         (info, attempt, durationMs) => this.logger.warn(JSON.stringify({ event: 'ai_read_failure',
-          requestId, operation, model, ...info, attempt, durationMs })),
+          requestId, operation, model, stage: 'provider', ...info, attempt, durationMs })),
       );
       const modelVersion = result.value.modelVersion;
       this.logger.log(JSON.stringify({ event: 'ai_read_success', requestId, operation, model,
@@ -110,7 +119,8 @@ export class AiAssistantService {
     } catch (error) {
       const info = error instanceof AiReadFailure ? error.info : classifyAiFailure(error);
       if (!(error instanceof AiReadFailure) || error.attempts === 0)
-        this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId, operation, ...info, attempt: 0 }));
+        this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId, operation, stage: 'configuration',
+          ...info, attempt: 0, durationMs: Date.now() - context.startedAt }));
       throw this.unavailable(info);
     }
   }
@@ -118,13 +128,14 @@ export class AiAssistantService {
   // ─── 1. Parse Intent ──────────────────────────────────────────────────────
 
   async parseIntent(text: string): Promise<ParseIntentResponseDto> {
+    const context = this.readContext('parse_intent');
     try {
       const response = await this.generate('parse_intent',
         [{ role: 'user', parts: [{ text }] }], {
           systemInstruction: PARSE_INTENT_SYSTEM_PROMPT,
           responseMimeType: 'application/json',
           temperature: 0.1,
-        });
+        }, context);
 
       const raw = response.text ?? '{}';
       const parsed = JSON.parse(raw) as {
@@ -149,7 +160,8 @@ export class AiAssistantService {
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       const info = classifyAiFailure(error);
-      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', operation: 'parse_intent', ...info }));
+      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId: context.requestId,
+        operation: 'parse_intent', stage: 'response_validation', ...info, durationMs: Date.now() - context.startedAt }));
       throw this.unavailable(info);
     }
   }
@@ -159,6 +171,7 @@ export class AiAssistantService {
   async queryStock(
     query: QueryStockRequestDto,
   ): Promise<QueryStockResponseDto> {
+    const context = this.readContext('query_stock');
     let stage: 'database' | 'provider' = 'database';
     try {
       // Truy vấn DB thực tế: fuzzy search theo tên sản phẩm / SKU / vị trí
@@ -229,7 +242,7 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
 
       stage = 'provider';
       const answerResp = await this.generate('query_stock',
-        [{ role: 'user', parts: [{ text: answerPrompt }] }], { temperature: 0.3 });
+        [{ role: 'user', parts: [{ text: answerPrompt }] }], { temperature: 0.3 }, context);
 
       return {
         answer: answerResp.text?.trim() ?? dataContext,
@@ -238,7 +251,9 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       const info: AiFailureInfo = stage === 'database' ? { category: 'database' } : classifyAiFailure(error);
-      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', operation: 'query_stock', ...info }));
+      this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId: context.requestId,
+        operation: 'query_stock', stage, ...info, ...(stage === 'database' ? { attempt: 0 } : {}),
+        durationMs: Date.now() - context.startedAt }));
       throw this.unavailable(info);
     }
   }
