@@ -2,6 +2,24 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
+describe('Nest CLI glob dependency security regression', () => {
+  it('compiles long wildcard-only paths without quadratic exhaustion', () => {
+    const code = `
+      const {createRequire}=require('node:module');
+      const cliRequire=createRequire(require.resolve('@nestjs/cli/package.json'));
+      const {Minimatch}=cliRequire('minimatch');
+      const pattern=Array(32000).fill('*').join('/');
+      const compiled=new Minimatch(pattern);
+      if(!new Minimatch('src/**/*.ts').match('src/orders/order.ts'))process.exit(2);
+      if(compiled.set.length!==1)process.exit(3);
+      console.log('safe');
+    `;
+    expect(execFileSync(process.execPath, ['-e',code], {
+      cwd:process.cwd(),timeout:5000,encoding:'utf8',
+    }).trim()).toBe('safe');
+  },7000);
+});
+
 describe('Effect dependency security regression', () => {
   it('rejects the TemplateLiteral ReDoS input within a bounded child process', () => {
     // GHSA-7589-6fvf-x4pw: isolate the probe so a vulnerable reinstall cannot
