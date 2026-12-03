@@ -2,6 +2,15 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B1 — Giữ cấu hình Gemini khi seed Local
+
+- **HEAD trước micro-task** `3c9d6e8`. Seed lần đầu chỉ nối provisioner ID,
+  giữ nguyên `GEMINI_API_KEY` và `GEMINI_MODEL` đã có trong file.
+- **Kiểm tra** `node --check` và mô phỏng first-seed đạt với file tạm cùng
+  Auth/DB giả lập. Giữ đúng key/model synthetic và thêm đúng provisioner ID.
+- **Blocker** File Local thực vẫn thiếu test key riêng.
+- **Bước tiếp theo trong TASK-06B1** Ghi hướng dẫn cấu hình và kết quả probe.
+
 ## TASK-06B1 — Cố định đích Gemini SDK
 
 - **HEAD trước task** `ca276e8`. File Local có model mặc định và key trống.

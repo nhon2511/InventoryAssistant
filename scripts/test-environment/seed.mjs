@@ -30,6 +30,6 @@ if (existsSync(accountFile)) {
   }
   save('.env.accounts.json', accounts);
   writeFileSync(resolve(runtime,'.env.test'), readFileSync(resolve(runtime,'.env.test'),'utf8') +
-    `\nROLE_PROVISIONER_ADMIN_IDS=${accounts.ADMIN.id}\nGEMINI_API_KEY=\n`);
+    `\nROLE_PROVISIONER_ADMIN_IDS=${accounts.ADMIN.id}\n`);
   console.log(JSON.stringify({ seed: 'PASS', accounts: 3, defaultStaffTriggerVerified: true }));
 }
