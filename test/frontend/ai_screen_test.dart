@@ -12,6 +12,7 @@ import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/services/speech_service.dart';
+import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/ai_assistant/data/datasources/ai_remote_datasource.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft_preview.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/parsed_intent.dart';
@@ -23,6 +24,34 @@ import 'package:smart_wms/features/orders/presentation/widgets/order_form_screen
 import 'package:speech_to_text/speech_recognition_result.dart';
 
 import 'frontend_widgets_test.dart' show harness;
+
+class _LostDraftResponse extends PreviewRepository {
+  final firstResponse = Completer<void>();
+  final sent = <(String, String?, List<WarehouseOrderItem>)>[];
+
+  @override
+  FutureEither<WarehouseOrder> saveDraft({
+    required OrderType type,
+    required String createdBy,
+    required List<WarehouseOrderItem> items,
+    required String requestId,
+    String? note,
+  }) async {
+    sent.add((requestId, note, items));
+    final saved = await super.saveDraft(
+      type: type,
+      createdBy: createdBy,
+      items: items,
+      requestId: requestId,
+      note: note,
+    );
+    if (sent.length == 1) {
+      await firstResponse.future;
+      return const Left(ServerFailure(message: 'Mất kết nối sau khi gửi.'));
+    }
+    return saved;
+  }
+}
 
 class _FakeSpeechService extends SpeechService {
   @override
@@ -67,6 +96,80 @@ class _PendingAi implements AiAssistantRepository {
 }
 
 void main() {
+  testWidgets(
+    'lost draft response keeps fields and replays the same save once',
+    (tester) async {
+      final repository = _LostDraftResponse();
+      addTearDown(repository.dispose);
+      await repository.signIn(email: 'staff@preview.local', password: 'test');
+      final router = GoRouter(
+        initialLocation: '/ai-draft',
+        routes: [
+          GoRoute(
+            path: '/ai-draft',
+            builder: (_, _) => OrderFormScreen(
+              type: OrderType.inbound,
+              initialNote: 'Nháp synthetic',
+              initialItems: [
+                WarehouseOrderItem(
+                  id: 'preview',
+                  orderId: '',
+                  productId: 'p-1',
+                  locationId: 'l-1',
+                  expectedQuantity: 2,
+                  actualQuantity: 0,
+                  lotNumber: 'LOT-AI',
+                  expiryDate: DateTime(2099, 6, 15),
+                ),
+              ],
+            ),
+          ),
+          GoRoute(
+            path: '/inbound/:id',
+            builder: (_, _) => const Scaffold(body: Text('Đã mở phiếu')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        harness(
+          repository,
+          MaterialApp.router(routerConfig: router),
+          router: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final save = find.text('Xác nhận lưu nháp');
+      await tester.tap(save);
+      await tester.tap(save);
+      await tester.pump();
+      expect(repository.sent, hasLength(1));
+      expect(repository.orders, hasLength(4));
+      repository.firstResponse.complete();
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Chưa xác nhận được kết quả lưu'),
+        findsOneWidget,
+      );
+      final note = tester.widget<TextFormField>(
+        find.byType(TextFormField).first,
+      );
+      expect(note.controller?.text, 'Nháp synthetic');
+      expect(note.enabled, isFalse);
+      expect(repository.sent.single.$3.single.lotNumber, 'LOT-AI');
+      expect(
+        repository.sent.single.$3.single.expiryDate,
+        DateTime(2099, 6, 15),
+      );
+      await tester.tap(find.text('Thử lưu lại cùng yêu cầu'));
+      await tester.pumpAndSettle();
+      expect(repository.sent, hasLength(2));
+      expect(repository.sent.last, repository.sent.first);
+      expect(repository.orders, hasLength(4));
+      expect(find.text('Đã mở phiếu'), findsOneWidget);
+    },
+  );
+
   testWidgets('keyboard send while AI is processing retains unsent input', (
     tester,
   ) async {

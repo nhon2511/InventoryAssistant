@@ -2,6 +2,18 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B3-B — Replay phiên lưu nháp
+
+- **HEAD trước task** `1f60c09`. Route lưu chính `/orders/draft` đã
+  replay theo requestId, owner và payload. Bổ sung kiểm lỗi unique khi
+  một request đồng thời đã tạo phiếu.
+- **Kết quả** Khi kết quả lưu chưa rõ, form giữ payload và requestId
+  gốc, ngăn sửa trong lúc chờ xác minh. Cảnh báo hiển thị cạnh nút thử
+  lại. Lỗi validation chắc chắn vẫn cho sửa.
+- **Kiểm tra** 18/18 backend Orders mock, 1/1 widget mô phỏng nhấn lặp,
+  lưu thành công nhưng mất phản hồi và retry ra đúng phiếu cũ.
+- **Bước tiếp theo trong 06B3-B** Kiểm khôi phục đầu vào khi AI thất bại.
+
 ## TASK-06B3-A — Gemini Timeout & Retry PASS
 
 - **HEAD trước micro-task** `0b4388a`, branch

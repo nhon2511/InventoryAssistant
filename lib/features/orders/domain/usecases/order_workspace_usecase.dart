@@ -96,7 +96,9 @@ class OrderWorkspaceUseCase {
     String? note,
   }) async {
     final error = validate(type, items, stock);
-    if (error != null) return Left(ServerFailure(message: error));
+    if (error != null) {
+      return Left(ServerFailure(message: error, statusCode: 422));
+    }
     return repository.saveDraft(
       type: type,
       createdBy: profile.id,

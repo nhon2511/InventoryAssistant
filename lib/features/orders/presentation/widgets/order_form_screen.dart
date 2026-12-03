@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
+import 'package:smart_wms/core/errors/failures.dart';
+import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/core/widgets/async_panel.dart';
 import 'package:smart_wms/core/widgets/confirm_dialog.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
@@ -56,6 +58,8 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
   late final List<_Line> lines;
   final requestId = const Uuid().v4();
   bool busy = false;
+  ({String actorId, FutureEither<WarehouseOrder> Function() send})? pendingSave;
+  bool get editingLocked => busy || pendingSave != null;
   bool submitted = false;
   String? error;
   late final OrderExitGuard exitGuard;
@@ -71,8 +75,10 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
     }
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Rời phiếu chưa lưu?',
-      content: 'Các thay đổi chưa lưu sẽ bị bỏ.',
+      title: pendingSave == null
+          ? 'Rời phiếu chưa lưu?'
+          : 'Rời phiếu đang chờ xác minh?',
+      content: pendingSave == null ? 'Các thay đổi chưa lưu sẽ bị bỏ.' : 'Phiếu có thể đã được lưu. Hãy kiểm tra danh sách phiếu trước khi tạo lại.',
       confirmText: 'Rời phiếu',
       cancelText: 'Tiếp tục nhập',
     );
@@ -127,37 +133,55 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
           color: Theme.of(context).colorScheme.surface,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 12,
-              runSpacing: 8,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                OutlinedButton(
-                  onPressed: busy ? null : cancel,
-                  child: const Text('Hủy'),
-                ),
-                FilledButton.icon(
-                  onPressed:
-                      busy ||
-                          auth is! AuthAuthenticated ||
-                          !products.hasValue ||
-                          !locations.hasValue
-                      ? null
-                      : save,
-                  icon: busy
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.save_outlined, size: 20),
-                  label: Text(
-                    busy
-                        ? 'Đang lưu...'
-                        : available
-                        ? 'Xác nhận lưu nháp'
-                        : 'Kiểm tra phiếu nháp',
+                if (error != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   ),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: busy ? null : cancel,
+                      child: const Text('Hủy'),
+                    ),
+                    FilledButton.icon(
+                      onPressed:
+                          busy ||
+                              auth is! AuthAuthenticated ||
+                              (pendingSave == null &&
+                                  (!products.hasValue || !locations.hasValue))
+                          ? null
+                          : save,
+                      icon: busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.save_outlined, size: 20),
+                      label: Text(
+                        busy
+                            ? 'Đang lưu...'
+                            : pendingSave != null
+                            ? 'Thử lưu lại cùng yêu cầu'
+                            : available
+                            ? 'Xác nhận lưu nháp'
+                            : 'Kiểm tra phiếu nháp',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -188,7 +212,9 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                       description: 'Lập phiếu nháp và kiểm tra các dòng hàng trước khi lưu.',
                       actions: [
                         OutlinedButton.icon(
-                          onPressed: busy ? null : () => scanIntoOrder(ps),
+                          onPressed: editingLocked
+                              ? null
+                              : () => scanIntoOrder(ps),
                           icon: const Icon(Icons.qr_code_scanner),
                           label: const Text('Quét mã'),
                         ),
@@ -201,7 +227,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: note,
-                      enabled: !busy,
+                      enabled: !editingLocked,
                       maxLines: 2,
                       decoration: const InputDecoration(
                         labelText: 'Ghi chú (tùy chọn)',
@@ -226,7 +252,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                     for (var index = 0; index < lines.length; index++)
                       lineCard(lines[index], index, ps, ls),
                     OutlinedButton.icon(
-                      onPressed: busy
+                      onPressed: editingLocked
                           ? null
                           : () => setState(() => lines.add(_Line())),
                       icon: const Icon(Icons.add),
@@ -254,16 +280,6 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                               child: const Text('Thử tải tồn kho lại'),
                             ),
                         ],
-                      ),
-                    if (error != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
                       ),
                   ],
                 ),
@@ -297,7 +313,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
               ),
               IconButton(
                 tooltip: 'Xóa dòng',
-                onPressed: busy
+                onPressed: editingLocked
                     ? null
                     : () => setState(() {
                         lines.remove(line);
@@ -327,7 +343,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: busy
+                  onChanged: editingLocked
                       ? null
                       : (v) => setState(() {
                           line
@@ -356,7 +372,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: busy
+                  onChanged: editingLocked
                       ? null
                       : (v) => setState(() {
                           line
@@ -373,7 +389,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
                 TextFormField(
                   controller: line.quantity,
-                  enabled: !busy,
+                  enabled: !editingLocked,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Số lượng *'),
@@ -386,21 +402,23 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                 builder: (context, metadataConstraints) {
                   final lotField = TextFormField(
                     controller: line.lotNumber,
-                    enabled: !busy,
+                    enabled: !editingLocked,
                     decoration: const InputDecoration(
                       labelText: 'Số lô (tùy chọn)',
                     ),
                   );
                   final expiryField = TextFormField(
                     controller: line.expiryDate,
-                    enabled: !busy,
+                    enabled: !editingLocked,
                     readOnly: true,
                     decoration: InputDecoration(
                       labelText: 'Hạn sử dụng (tùy chọn)',
                       hintText: 'dd/MM/yyyy',
                       suffixIcon: IconButton(
                         tooltip: 'Chọn hạn sử dụng',
-                        onPressed: busy ? null : () => selectExpiryDate(line),
+                        onPressed: editingLocked
+                            ? null
+                            : () => selectExpiryDate(line),
                         icon: const Icon(Icons.calendar_month_outlined),
                       ),
                     ),
@@ -417,7 +435,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
-                            onPressed: busy
+                            onPressed: editingLocked
                                 ? null
                                 : () => parseLabelForLine(line),
                             icon: const Icon(Icons.document_scanner_outlined),
@@ -434,7 +452,9 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       TextButton.icon(
-                        onPressed: busy ? null : () => parseLabelForLine(line),
+                        onPressed: editingLocked
+                            ? null
+                            : () => parseLabelForLine(line),
                         icon: const Icon(Icons.document_scanner_outlined),
                         label: const Text('Nhập số lô từ văn bản nhãn'),
                       ),
@@ -544,7 +564,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             'Ưu tiên HSD gần nhất còn hợp lệ; LOT không HSD dùng sau. Server kiểm lại tồn khi duyệt.',
           ),
           value: line.autoAllocateLots,
-          onChanged: busy
+          onChanged: editingLocked
               ? null
               : (value) => setState(() {
                   line
@@ -572,7 +592,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
             validator: (_) => selectedStock(line) == null
                 ? 'Chọn lô tồn kho còn khả dụng.'
                 : null,
-            onChanged: busy
+            onChanged: editingLocked
                 ? null
                 : (id) => setState(() => line.inventoryItemId = id),
           ),
@@ -707,6 +727,19 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   Future<void> save() async {
     if (busy) return;
+    final auth = ref.read(authControllerProvider);
+    if (auth is! AuthAuthenticated) return;
+    final pending = pendingSave;
+    if (pending != null) {
+      if (auth.profile.id != pending.actorId) {
+        setState(
+          () => error = 'Hãy đăng nhập lại bằng tài khoản đã gửi phiếu.',
+        );
+        return;
+      }
+      await submit(pending.send, pending.actorId);
+      return;
+    }
     setState(() => submitted = true);
     if (lines.isEmpty) {
       setState(() => error = 'Thêm ít nhất một dòng sản phẩm.');
@@ -727,8 +760,6 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       }
       return;
     }
-    final auth = ref.read(authControllerProvider);
-    if (auth is! AuthAuthenticated) return;
     final products = ref.read(productControllerProvider).value ?? [];
     final items = lines
         .map(
@@ -760,25 +791,47 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
           ),
         )
         .toList();
+    final workspace = ref.read(orderWorkspaceProvider);
+    final stock = ref.read(stockSnapshotProvider).value;
+    final savedNote = note.text.trim();
+    await submit(
+      () => workspace.save(
+        type: widget.type,
+        profile: auth.profile,
+        items: items,
+        requestId: requestId,
+        stock: stock,
+        note: savedNote,
+      ),
+      auth.profile.id,
+    );
+  }
+
+  Future<void> submit(
+    FutureEither<WarehouseOrder> Function() send,
+    String actorId,
+  ) async {
     setState(() {
       busy = true;
       error = null;
     });
-    final result = await ref
-        .read(orderWorkspaceProvider)
-        .save(
-          type: widget.type,
-          profile: auth.profile,
-          items: items,
-          requestId: requestId,
-          stock: ref.read(stockSnapshotProvider).value,
-          note: note.text.trim(),
-        );
+    final result = await send();
     if (!mounted) return;
     result.fold(
       (f) => setState(() {
         busy = false;
-        error = ref.read(orderWorkflowRepositoryProvider).available
+        final available = ref.read(orderWorkflowRepositoryProvider).available;
+        final status = f.statusCode;
+        if (available &&
+            (f is NetworkFailure ||
+                (f is ServerFailure &&
+                    (status == null || status == 408 || status >= 500)))) {
+          pendingSave ??= (actorId: actorId, send: send);
+        }
+        error = pendingSave != null
+            ? 'Chưa xác nhận được kết quả lưu. Thông tin phiếu vẫn được giữ. '
+                  'Hãy thử lưu lại cùng yêu cầu hoặc kiểm tra danh sách phiếu.'
+            : available
             ? f.message
             : 'Chức năng lưu phiếu hiện chưa sẵn sàng. Thông tin đã nhập vẫn được giữ lại.';
       }),
