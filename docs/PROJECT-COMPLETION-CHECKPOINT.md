@@ -2,6 +2,23 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06H2 — Sửa blocker build R8
+
+- **HEAD trước task** `252f989`. Tra SHA bản sửa bằng
+  `git log -1 --format=%H -- android/app/build.gradle.kts`.
+- **Kết quả** Tái hiện tám lớp ML Kit thiếu. Thêm bốn runtime dependencies
+  16.0.1, giữ R8 và phiên bản plugin.
+- **Kiểm tra** OCR/parser/navigation 23/23. Release runtime classpath đủ
+  năm module ML Kit. Build APK release arm64/x64 với Nest HTTPS đạt.
+  APK unsigned đã kiểm manifest, permissions và cấu hình API/Auth HTTPS.
+  Bản test-signed xác minh v2/v3, cài và mở màn đăng nhập offline trên
+  `medium_phone`, foreground và 0 lỗi nghiêm trọng trong log tiến trình.
+  AVD phiên read-only đã dừng.
+- **Blocker** R8 đã xử lý. OCR ảnh Android không có luồng UI trong candidate
+  để kiểm trên máy. Chưa có APK production-signed.
+- **Bước tiếp theo trong TASK-06H2** Ghi provenance artifact và kết quả
+  kiểm vào báo cáo.
+
 ## TASK-06H1 — Production Client & HTTPS Readiness
 
 - **Branch** `codex/production-validation-02`. Baseline `9d311ea` và HEAD

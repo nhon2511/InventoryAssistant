@@ -67,6 +67,15 @@ kotlin {
     }
 }
 
+dependencies {
+    // The Flutter OCR plugin declares these scripts as compileOnly, but its
+    // Android recognizer references them at runtime. Match the plugin's ML Kit version.
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+}
+
 flutter {
     source = "../.."
 }
