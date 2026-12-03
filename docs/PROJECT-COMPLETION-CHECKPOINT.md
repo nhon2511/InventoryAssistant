@@ -2,10 +2,27 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06H1 — Production Client & HTTPS Readiness
+
+- **Branch** `codex/production-validation-02`. Baseline `9d311ea` và HEAD
+  trước commit báo cáo `ab82f9a`. SHA checkpoint tra bằng
+  `git log -1 --format=%H -- docs/TASK-06H1-PRODUCTION-CLIENT-HTTPS-READINESS.md`.
+- **Kết quả** Rà cấu hình Web/Android, Auth và client Direct API. Ghi phương
+  án cutover/rollback tương thích SQL004 và thông tin Owner còn cần cung cấp.
+  [Báo cáo TASK-06H1](TASK-06H1-PRODUCTION-CLIENT-HTTPS-READINESS.md)
+- **Kiểm tra** Flutter 14/14, analyze đạt, Web JS release build và kiểm
+  artifact đạt. Gradle signingReport 2/2. Render HTTPS liveness 200 và
+  preflight 204 wildcard. Supabase Auth settings 200. Đối chiếu Auth/refresh/
+  logout bằng test và bằng chứng Local trước đó.
+- **Blocker** Android release dừng ở R8 ML Kit, không có APK để xác nhận
+  artifact. Chưa biết Web origin/bundle production, APK đang sử dụng, consumer
+  ngoài repo và Auth project khớp Render hay chưa. Cutover chưa được nghiệm thu.
+- **Bước tiếp theo** Khi được giao, đối chiếu inventory thực với Owner và
+  xác định bản rollback. Dừng tại TASK-06H1.
+
 ## TASK-06H1 — Signing Android release
 
-- **HEAD trước micro-task** `72d0c2c`. Tra SHA bằng
-  `git log -1 --format=%H -- android/app/build.gradle.kts`.
+- **HEAD trước micro-task** `72d0c2c`. Commit đã push `ab82f9a`.
 - **Kết quả** Release chọn key cấu hình riêng hoặc unsigned. Không còn ký
   tự động bằng debug key.
 - **Kiểm tra** Gradle signingReport 2/2, chọn `null` khi thiếu cấu hình và
@@ -19,7 +36,7 @@ Cập nhật: 03/12/2026 (Asia/Saigon)
 ## TASK-06H1 — Endpoint HTTPS Web/Android
 
 - **HEAD trước task** `9d311ea6bba20eb49dcfa224262ce7b7b98f1889`.
-  Tra SHA micro-task bằng `git log -1 --format=%H -- lib/bootstrap.dart`.
+  Commit đã push `72d0c2c`.
 - **Kết quả** Dùng chung chính sách endpoint Auth/Nest, kiểm tra cả hai trước
   khôi phục phiên ngoài debug. Local HTTP còn dùng được ở debug.
 - **Kiểm tra** Flutter 14/14 targeted, analyze 4 file đạt. Web JS release
