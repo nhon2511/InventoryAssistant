@@ -45,8 +45,9 @@ void main() {
             productName: 'Găng tay bảo hộ',
             quantity: 2,
             sku: 'BH-001',
-            locationLabel: 'A-01-01-01',
+            locationLabel: 'LOC-A010101',
             lotNumber: 'LOT-EARLY',
+            expiryDate: '2031-06-15',
           ),
           OrderDraftItem(
             productName: 'Găng tay bảo hộ',
@@ -61,6 +62,7 @@ void main() {
     final preview = result.getRight().toNullable()!;
     expect(preview.items.map((i) => i.expectedQuantity), [2, 3]);
     expect(preview.items.map((i) => i.lotNumber), ['LOT-EARLY', 'LOT-LATE']);
+    expect(preview.items.first.expiryDate, DateTime(2031, 6, 15));
     expect(
       preview.items.every((i) => i.productId == 'p-1' && i.locationId == 'l-1'),
       isTrue,
@@ -96,6 +98,21 @@ void main() {
         isTrue,
       );
       expect(repository.orders.length, 3);
+      final invalidExpiry = await resolver.fromDraft(
+        const OrderDraft(
+          orderType: 'outbound',
+          items: [
+            OrderDraftItem(
+              productName: 'Găng tay bảo hộ',
+              quantity: 2,
+              sku: 'BH-001',
+              locationLabel: 'A-01-01-01',
+              expiryDate: '2031-02-31',
+            ),
+          ],
+        ),
+      );
+      expect(invalidExpiry.isLeft(), isTrue);
     },
   );
   test(

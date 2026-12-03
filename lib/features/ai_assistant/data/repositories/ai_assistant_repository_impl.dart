@@ -19,8 +19,10 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
       final intent = ParsedIntent(
         intent: data['intent'] as String? ?? 'unknown',
         confidence: (data['confidence'] as num?)?.toDouble() ?? 0.0,
-        entities: (data['entities'] as Map<String, dynamic>?)
-                ?.map((k, v) => MapEntry(k, v.toString())) ??
+        entities:
+            (data['entities'] as Map<String, dynamic>?)?.map(
+              (k, v) => MapEntry(k, v.toString()),
+            ) ??
             {},
       );
       return Right(intent);
@@ -58,12 +60,11 @@ class AiAssistantRepositoryImpl implements AiAssistantRepository {
           sku: map['sku'] as String?,
           locationLabel: map['location'] as String?,
           lotNumber: map['lot_number'] as String?,
+          expiryDate: map['expiry_date'] as String?,
         );
       }).toList();
 
-      return Right(
-        OrderDraft(orderType: orderType, items: items, note: note),
-      );
+      return Right(OrderDraft(orderType: orderType, items: items, note: note));
     } on AiException catch (e) {
       return Left(AiFailure(message: e.message, statusCode: e.statusCode));
     }

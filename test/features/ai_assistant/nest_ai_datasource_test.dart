@@ -56,8 +56,22 @@ void main() {
       'product_name': 'Demo',
       'quantity': '3',
       'type': 'OUTBOUND',
+      'lot_number': 'LOT-DEMO',
+      'expiry_date': '2031-06-15',
     });
     expect(preview['order_type'], 'outbound');
+    expect(
+      (preview['items'] as List).single,
+      containsPair('lot_number', 'LOT-DEMO'),
+    );
+    expect(
+      (preview['items'] as List).single,
+      containsPair('expiry_date', '2031-06-15'),
+    );
+    expect(
+      (await source.createDraftOrder({'quantity': '3'}))['order_type'],
+      isEmpty,
+    );
     expect(calls, 0);
   });
 }

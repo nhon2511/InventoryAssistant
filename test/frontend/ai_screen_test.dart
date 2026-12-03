@@ -7,6 +7,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_wms/core/di/ai_assistant_providers.dart';
 import 'package:smart_wms/core/di/inventory_providers.dart';
+import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/errors/failures.dart';
 import 'package:smart_wms/core/preview/preview_ai_repository.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
@@ -16,7 +17,12 @@ import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft_prev
 import 'package:smart_wms/features/ai_assistant/domain/entities/parsed_intent.dart';
 import 'package:smart_wms/features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import 'package:smart_wms/features/ai_assistant/presentation/widgets/ai_chat_screen.dart';
+import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
+import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
+import 'package:smart_wms/features/orders/presentation/widgets/order_form_screen.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
+
+import 'frontend_widgets_test.dart' show harness;
 
 class _FakeSpeechService extends SpeechService {
   @override
@@ -186,4 +192,55 @@ void main() {
     expect(find.text('Form phiếu nhập'), findsOneWidget);
     expect(repository.orders.length, 3);
   });
+  testWidgets(
+    'outbound preview selects only stock with the suggested LOT and HSD',
+    (tester) async {
+      final repository = PreviewRepository();
+      addTearDown(repository.dispose);
+      final expiry = DateTime(2099, 6, 15);
+      repository.stock.add(
+        InventoryItem(
+          id: 'suggested-stock',
+          productId: 'p-1',
+          productName: 'Găng tay bảo hộ',
+          locationId: 'l-1',
+          locationLabel: 'A-01-01-01',
+          quantityOnHand: 10,
+          quantityReserved: 0,
+          lotNumber: 'LOT-AI',
+          expiryDate: expiry,
+        ),
+      );
+      await tester.pumpWidget(
+        harness(
+          repository,
+          OrderFormScreen(
+            type: OrderType.outbound,
+            initialItems: [
+              WarehouseOrderItem(
+                id: 'preview',
+                orderId: '',
+                productId: 'p-1',
+                locationId: 'l-1',
+                expectedQuantity: 2,
+                actualQuantity: 0,
+                lotNumber: 'LOT-AI',
+                expiryDate: expiry,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final lotField = find.widgetWithText(
+        DropdownButtonFormField<String>,
+        'Lô tồn kho *',
+      );
+      expect(
+        tester.state<FormFieldState<String>>(lotField).value,
+        'suggested-stock',
+      );
+      expect(repository.orders, hasLength(3));
+    },
+  );
 }

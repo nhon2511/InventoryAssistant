@@ -333,6 +333,10 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                           line
                             ..productId = v
                             ..inventoryItemId = null;
+                          if (widget.type == OrderType.outbound) {
+                            line.lotNumber.clear();
+                            line.expiryDate.clear();
+                          }
                         }),
                   menuMaxHeight: 320,
                   validator: (v) => v == null ? 'Chọn sản phẩm' : null,
@@ -358,6 +362,10 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                           line
                             ..locationId = v
                             ..inventoryItemId = null;
+                          if (widget.type == OrderType.outbound) {
+                            line.lotNumber.clear();
+                            line.expiryDate.clear();
+                          }
                         }),
                   menuMaxHeight: 320,
                   validator: (v) => v == null ? 'Chọn vị trí' : null,
@@ -511,8 +519,19 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
 
   InventoryItem? selectedStock(_Line line) {
     final items = stockChoices(line);
-    return items.where((item) => item.id == line.inventoryItemId).firstOrNull ??
-        (items.length == 1 ? items.first : null);
+    if (line.inventoryItemId != null) {
+      return items.where((item) => item.id == line.inventoryItemId).firstOrNull;
+    }
+    final lot = line.lotNumber.text.trim();
+    final expiry = _tryParseExpiryDate(line.expiryDate.text);
+    final matches = items.where(
+      (item) =>
+          (lot.isEmpty || item.lotNumber == lot) &&
+          (expiry == null ||
+              (item.expiryDate != null &&
+                  DateUtils.isSameDay(item.expiryDate, expiry))),
+    );
+    return matches.length == 1 ? matches.first : null;
   }
 
   Widget outboundLotSelector(_Line line) {
@@ -535,7 +554,7 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
         ),
         if (!line.autoAllocateLots)
           DropdownButtonFormField<String>(
-            key: ValueKey('lot-${line.productId}-${line.locationId}'),
+            key: ValueKey((line.productId, line.locationId, items.length)),
             initialValue: selectedStock(line)?.id,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Lô tồn kho *'),

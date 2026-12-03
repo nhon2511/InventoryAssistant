@@ -2,6 +2,16 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B2 — Giữ LOT/HSD từ Gemini tới form nháp
+
+- **HEAD trước micro-task** `85820ea`. Gemini yêu cầu LOT/HSD khi được nêu,
+  form giữ mã vị trí, sản phẩm, số lượng, LOT/HSD và chỉ lưu khi người dùng
+  xác nhận. Form xuất không tự chọn LOT khác nếu gợi ý không khớp tồn.
+- **Kiểm tra** 13/13 test Flutter mục tiêu, analyze, backend build và lint
+  đạt. Test form dùng fixture, kết quả provider live được ghi riêng.
+- **Bước tiếp theo trong TASK-06B2** Tổng hợp kết quả đối chiếu PostgreSQL
+  và phân quyền từ lượt live.
+
 ## TASK-06B2 — Chặn thiếu sản phẩm hoặc số lượng sai ở API nháp
 
 - **HEAD trước task** `84fc29f`. API nháp tương thích từng có thể tìm sản

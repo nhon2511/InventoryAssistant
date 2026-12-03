@@ -59,13 +59,15 @@ class NestAiRemoteDataSource implements AiRemoteDataSource {
   ) async {
     // This contract is a human-reviewed preview. Persist only through the order form.
     return {
-      'order_type': (entities['type'] ?? 'INBOUND').toLowerCase(),
+      'order_type': (entities['type'] ?? '').toLowerCase(),
       'items': [
         {
           'product_name': entities['product_name'] ?? '',
           'sku': entities['sku'],
           'quantity': int.tryParse(entities['quantity'] ?? '') ?? 0,
           'location': entities['location'],
+          'lot_number': entities['lot_number'],
+          'expiry_date': entities['expiry_date'],
         },
       ],
       'note': 'Đề xuất AI; cần kiểm tra trước khi tạo phiếu.',

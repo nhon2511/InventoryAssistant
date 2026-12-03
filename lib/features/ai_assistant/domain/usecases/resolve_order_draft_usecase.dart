@@ -30,6 +30,7 @@ class ResolveOrderDraftUseCase {
             if (item.sku != null) 'sku': item.sku!,
             if (item.locationLabel != null) 'location': item.locationLabel!,
             if (item.lotNumber != null) 'lot_number': item.lotNumber!,
+            if (item.expiryDate != null) 'expiry_date': item.expiryDate!,
           },
         ),
       );
@@ -87,6 +88,8 @@ class ResolveOrderDraftUseCase {
               (l) =>
                   l.id == intent.entities['location_id'] ||
                   l.locationBarcode == intent.entities['location_barcode'] ||
+                  l.locationBarcode.toLowerCase() ==
+                      intent.entities['location']?.toLowerCase() ||
                   l.displayLabel.toLowerCase() ==
                       intent.entities['location']?.toLowerCase(),
             )
@@ -99,6 +102,18 @@ class ResolveOrderDraftUseCase {
           );
         }
         final product = candidates.single;
+        final expiry = intent.entities['expiry_date'];
+        final parsedExpiry = expiry == null ? null : DateTime.tryParse(expiry);
+        if (expiry != null &&
+            (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(expiry) ||
+                parsedExpiry == null ||
+                parsedExpiry.toIso8601String().substring(0, 10) != expiry)) {
+          return const Left(
+            AiFailure(
+              message: 'HSD trong bản nháp không hợp lệ. Hãy nhập lại.',
+            ),
+          );
+        }
         return Right(
           OrderDraftPreview(
             type: type,
@@ -113,6 +128,7 @@ class ResolveOrderDraftUseCase {
                 expectedQuantity: quantity,
                 actualQuantity: 0,
                 lotNumber: intent.entities['lot_number'],
+                expiryDate: parsedExpiry,
               ),
             ],
           ),

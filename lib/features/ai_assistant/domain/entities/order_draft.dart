@@ -3,11 +3,7 @@
 /// This is shown in the Human-in-the-loop Preview Sheet for the user
 /// to review and confirm before persisting to the database.
 class OrderDraft {
-  const OrderDraft({
-    required this.orderType,
-    required this.items,
-    this.note,
-  });
+  const OrderDraft({required this.orderType, required this.items, this.note});
 
   /// The type of order: 'inbound' or 'outbound'.
   final String orderType;
@@ -48,6 +44,7 @@ class OrderDraftItem {
     this.sku,
     this.locationLabel,
     this.lotNumber,
+    this.expiryDate,
   });
 
   /// Product name as extracted by AI.
@@ -64,6 +61,7 @@ class OrderDraftItem {
 
   /// Optional lot number.
   final String? lotNumber;
+  final String? expiryDate;
 
   OrderDraftItem copyWith({
     String? productName,
@@ -71,6 +69,7 @@ class OrderDraftItem {
     String? sku,
     String? locationLabel,
     String? lotNumber,
+    String? expiryDate,
   }) {
     return OrderDraftItem(
       productName: productName ?? this.productName,
@@ -78,6 +77,7 @@ class OrderDraftItem {
       sku: sku ?? this.sku,
       locationLabel: locationLabel ?? this.locationLabel,
       lotNumber: lotNumber ?? this.lotNumber,
+      expiryDate: expiryDate ?? this.expiryDate,
     );
   }
 }

@@ -31,7 +31,9 @@ Nhiệm vụ: Phân tích câu tiếng Việt từ nhân viên kho và trả v�
     "location": "<mã vị trí kệ nếu có, hoặc bỏ qua>",
     "quantity": "<số lượng dạng chuỗi nếu có, hoặc bỏ qua>",
     "unit": "<đơn vị tính nếu có, hoặc bỏ qua>",
-    "type": "<INBOUND hoặc OUTBOUND nếu có, hoặc bỏ qua>"
+    "type": "<INBOUND hoặc OUTBOUND nếu có, hoặc bỏ qua>",
+    "lot_number": "<số LOT được nêu rõ, hoặc bỏ qua>",
+    "expiry_date": "<HSD được nêu rõ, ở dạng YYYY-MM-DD, hoặc bỏ qua>"
   }
 }
 
@@ -40,6 +42,7 @@ Quy tắc phân loại intent:
 - "create_order": tạo phiếu nhập kho (INBOUND) hoặc xuất kho (OUTBOUND), lấy hàng, nhập hàng
 - "report": xem báo cáo, thống kê, lịch sử
 - "unknown": không thuộc các loại trên
+Không suy đoán số lượng, loại phiếu, LOT hoặc HSD khi người dùng chưa cung cấp.
 
 Chỉ trả về JSON thuần túy, không có markdown, không có giải thích thêm.`;
 
