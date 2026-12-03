@@ -2,6 +2,20 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06H1 — Signing Android release
+
+- **HEAD trước micro-task** `72d0c2c`. Tra SHA bằng
+  `git log -1 --format=%H -- android/app/build.gradle.kts`.
+- **Kết quả** Release chọn key cấu hình riêng hoặc unsigned. Không còn ký
+  tự động bằng debug key.
+- **Kiểm tra** Gradle signingReport 2/2, chọn `null` khi thiếu cấu hình và
+  `release` với khóa thử dùng một lần. Lượt build đầu vướng plugin registrant
+  cũ khi dùng `--no-pub`. Build chuẩn tạo lại registrant rồi dừng ở R8 do
+  thiếu lớp ML Kit. Chưa có APK release để xác minh chữ ký hoặc nội dung.
+- **Blocker** Phụ thuộc OCR/R8 và khóa phân phối thực. Phần OCR nằm ngoài
+  phạm vi H1.
+- **Bước tiếp theo trong TASK-06H1** Ghi phương án cutover/rollback.
+
 ## TASK-06H1 — Endpoint HTTPS Web/Android
 
 - **HEAD trước task** `9d311ea6bba20eb49dcfa224262ce7b7b98f1889`.
