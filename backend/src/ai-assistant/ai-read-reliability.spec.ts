@@ -35,6 +35,30 @@ describe('bounded read-only AI generation', () => {
     expect(Date.now()-start).toBeLessThanOrEqual(9000);
     expect(signals).toHaveLength(2); expect(signals.every(s=>s.aborted)).toBe(true);
   });
+  it('reports timeout even if the transport resolves during abort', async () => {
+    vi.useFakeTimers();
+    const call = vi.fn((signal: AbortSignal) => new Promise(resolve => {
+      signal.addEventListener('abort', () => resolve('late response'), { once: true });
+    }));
+    const failure = expect(reliableAiRead(call, vi.fn())).rejects.toMatchObject({
+      info: { category: 'timeout' }, attempts: 2,
+    });
+    await vi.runAllTimersAsync();
+    await failure;
+  });
+  it('uses the remaining total budget after backoff despite a wall clock jump', async () => {
+    vi.useFakeTimers();
+    const call = vi.fn((_: AbortSignal, _timeoutMs: number) => new Promise(() => {}));
+    const failure = expect(reliableAiRead(call, vi.fn(), {
+      totalBudgetMs: 4500, attemptTimeoutMs: 4000, retryDelayMs: 250, maxAttempts: 2,
+    })).rejects.toMatchObject({ info: { category: 'timeout' }, attempts: 2 });
+    await vi.advanceTimersByTimeAsync(4000);
+    vi.setSystemTime(Date.now() - 60_000);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(call.mock.calls.map(([, timeout]) => timeout)).toEqual([4000, 250]);
+    await vi.advanceTimersByTimeAsync(250);
+    await failure;
+  });
   it('honors Retry-After without retrying before the specified delay', async () => {
     vi.useFakeTimers();
     const call=vi.fn().mockRejectedValueOnce({ status:429,headers:new Headers({'retry-after':'2'}) }).mockResolvedValue('answer');

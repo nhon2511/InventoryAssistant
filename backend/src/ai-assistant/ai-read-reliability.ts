@@ -50,9 +50,10 @@ export async function reliableAiRead<T>(
   onFailure: (info: AiFailureInfo, attempt: number, durationMs: number) => void,
   policy = AI_READ_POLICY,
 ): Promise<{ value: T; attempts: number; durationMs: number }> {
-  const started = Date.now();
+  const started = performance.now();
+  const elapsed = () => performance.now() - started;
   for (let attempt = 1; attempt <= policy.maxAttempts; attempt++) {
-    const remaining = policy.totalBudgetMs - (Date.now() - started);
+    const remaining = policy.totalBudgetMs - elapsed();
     if (remaining <= 0) throw new AiReadFailure({ category: 'timeout' }, attempt - 1);
     const timeoutMs = Math.min(policy.attemptTimeoutMs, remaining);
     const controller = new AbortController();
@@ -60,20 +61,20 @@ export async function reliableAiRead<T>(
     try {
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
-          controller.abort();
           reject(new DOMException('AI deadline exceeded', 'TimeoutError'));
+          controller.abort();
         }, timeoutMs);
       });
       const value = await Promise.race([invoke(controller.signal, timeoutMs), timeout]);
-      return { value, attempts: attempt, durationMs: Date.now() - started };
+      return { value, attempts: attempt, durationMs: Math.round(elapsed()) };
     } catch (error) {
       const info = classifyAiFailure(error);
-      onFailure(info, attempt, Date.now() - started);
+      onFailure(info, attempt, Math.round(elapsed()));
       const retryable = ['timeout','network','rate_limit'].includes(info.category)
         || (info.category === 'upstream' && [500,502,503,504].includes(info.status ?? 0));
       const delay = retryAfterMs(error) ?? policy.retryDelayMs;
       if (!retryable || attempt >= policy.maxAttempts ||
-          delay >= policy.totalBudgetMs - (Date.now() - started)) throw new AiReadFailure(info, attempt);
+          delay >= policy.totalBudgetMs - elapsed()) throw new AiReadFailure(info, attempt);
       if (timer) { clearTimeout(timer); timer = undefined; }
       await new Promise(resolve => setTimeout(resolve, delay));
     } finally { if (timer) clearTimeout(timer); }

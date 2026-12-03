@@ -2,6 +2,14 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B3-A — Timeout và ngân sách chờ
+
+- **HEAD trước task** `2b3a94b`. Đo ngân sách bằng đồng hồ đơn điệu.
+  Timeout thắng nếu transport trả kết quả đúng lúc nhận tín hiệu hủy.
+- **Kiểm tra** 18/18 test mock. Backoff tính vào ngân sách, mỗi lần thử
+  bị giới hạn theo thời gian còn lại cả khi đồng hồ hệ thống thay đổi.
+- **Bước tiếp theo trong 06B3-A** Kiểm `Retry-After` qua SDK bằng fetch giả lập.
+
 ## TASK-06B2 — Gemini Live Business Integration
 
 - **Branch** `codex/production-validation-02`. Baseline `84fc29f`;
