@@ -2,9 +2,23 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06G2 — Security Dependencies Hardening
+
+- **Branch** `codex/production-validation-02`. Baseline `4120a1a`, HEAD
+  trước báo cáo `f662231`. SHA checkpoint tra theo commit tạo báo cáo.
+- **Kết quả** Audit full 33 → 7 entries, moderate 26 → 0. Còn 4 high và 3 low.
+  Audit `--omit=dev` 3 → 3 high thuộc cùng advisory deepmerge-ts.
+  [Báo cáo TASK-06G2](TASK-06G2-SECURITY-DEPENDENCIES-HARDENING.md)
+- **Kiểm tra** Build, lint, Vitest coverage 34/34, HTTP E2E fixture 17/17,
+  Vitest env/CORS 17/17. OSV trả 0 kết quả cho sáu tọa độ ML Kit rà soát.
+- **Blocker** Prisma 6 chưa có bản vá tương thích. Cần kiểm artifact nếu chọn
+  tách CLI để giảm phơi nhiễm. Bản vá tmp nằm ngoài range consumer Mau.
+- **Bước tiếp theo** Dừng ở checkpoint G2. Đánh giá tương thích Prisma hoặc
+  thay tooling Mau chỉ khi được giao riêng.
+
 ## TASK-06G2 — Cập nhật graph lint
 
-- **HEAD trước micro-task** `0468956`. ESLint 10.16.0 và typescript-eslint
+- **HEAD trước micro-task** `0468956`, đã push `f662231`. ESLint 10.16.0 và typescript-eslint
   8.74.0 dùng minimatch 11.0.9, theo constraint upstream đã cập nhật.
 - **Kiểm tra** `npm run lint`, `npm run build` và 17/17 Vitest về env/CORS
   đạt. Cây minimatch đã đối chiếu bằng `npm ls`.
@@ -15,7 +29,7 @@ Cập nhật: 03/12/2026 (Asia/Saigon)
 
 ## TASK-06G2 — Loại graph Jest không dùng
 
-- **HEAD trước task** `4120a1a`. Jest, ts-jest và types Jest không được
+- **HEAD trước task** `4120a1a`, đã push `0468956`. Jest, ts-jest và types Jest không được
   script, cấu hình hoặc test hiện hành sử dụng. Test runner là Vitest.
 - **Kiểm tra** Build đạt, 34/34 targeted Vitest với coverage, 17/17 HTTP E2E
   fixture. Không thêm phiên bản package vào lockfile.
