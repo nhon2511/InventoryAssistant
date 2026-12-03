@@ -2,6 +2,20 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06H1 — Endpoint HTTPS Web/Android
+
+- **HEAD trước task** `9d311ea6bba20eb49dcfa224262ce7b7b98f1889`.
+  Tra SHA micro-task bằng `git log -1 --format=%H -- lib/bootstrap.dart`.
+- **Kết quả** Dùng chung chính sách endpoint Auth/Nest, kiểm tra cả hai trước
+  khôi phục phiên ngoài debug. Local HTTP còn dùng được ở debug.
+- **Kiểm tra** Flutter 14/14 targeted, analyze 4 file đạt. Web JS release
+  build đạt, có URL Render HTTPS và Auth managed HTTPS, không thấy các URL
+  Local/CI đã kiểm trong cấu hình artifact. Có cảnh báo Wasm từ package image.
+- **Blocker** CORS thực tế wildcard, origin Web và artifact đang phân phối cần
+  Owner đối chiếu. Bản build kiểm chứng cục bộ chưa được deploy.
+- **Bước tiếp theo trong TASK-06H1** Xác minh signing Android và ghi phương án
+  cutover/rollback.
+
 ## TASK-06G1 — Direct API Security Readiness
 
 - **Branch** `codex/production-validation-02`. Baseline `8d315fb`. HEAD trước
