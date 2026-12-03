@@ -26,8 +26,8 @@ giao, không tự chuyển mục.
 
 | ID | Đầu ra giới hạn | Điều kiện bắt đầu / xác minh | Trạng thái |
 |---|---|---|---|
-| PC06-01 | Ghi nhận Owner acceptance cho phạm vi Demo Local + AI MOCK và residual risks | Owner đưa ra quyết định rõ ràng; ghi đúng phạm vi, không biến thành release approval | Chờ Owner |
-| PC06-02 | Xác nhận release security findings và phạm vi chấp nhận/xử lý | Review residual findings theo `FINAL-RELEASE-04.md`; không chạy `audit fix --force`, không tuyên bố đã vá khi chưa có bằng chứng | Chờ PC06-01 / quyết định Owner |
+| PC06-01 / TASK-06A | Kiểm kê chức năng Flutter, NestJS và database, phân loại P0/P1/P2/Out of Scope | Đối chiếu source ở HEAD bắt đầu với bằng chứng QA05/release và ghi thứ tự xử lý | Hoàn tất audit. [Báo cáo TASK-06A](TASK-06A-FUNCTIONAL-COMPLETION-AUDIT.md) |
+| PC06-02 | Xác nhận release security findings và phạm vi chấp nhận/xử lý | Đối chiếu A01/A02 với `FINAL-RELEASE-04.md` và trình kết quả để Owner quyết định | Chưa bắt đầu |
 | PC06-03 | Chuẩn bị riêng gói xác minh HTTPS client cutover | Target, origin/CORS, hosting/cache và client versions được chỉ định; build/test không deploy | Chưa bắt đầu |
 | PC06-04 | Kiểm tra runtime Gemini an toàn sau khi có quyền và bằng chứng runtime | Exact deployed SHA và quyền đọc log/runtime được cung cấp; chỉ đọc metadata đã sanitize, không đổi environment | Chờ triển khai được duyệt |
 | PC06-05 | Hoàn tất kiểm thử ghi UI trên staging/test target được chỉ định | Owner chỉ định target cô lập, tài khoản và dữ liệu demo; chỉ ghi trong phạm vi được duyệt, đối chiếu UI → Nest → DB và ledger | Blocked: chưa có target được chỉ định |
@@ -55,7 +55,7 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Micro-task hiện tại chỉ tạo/cập nhật hai tài liệu completion. Sau khi commit và
-push tài liệu, dừng ở checkpoint đó. Bước backlog kế tiếp là PC06-01 và chỉ
-được thực hiện khi được giao; không tự liên hệ Owner hoặc thay đổi trạng thái
-approval.
+PC06-01 đã hoàn tất kiểm kê theo phạm vi TASK-06A được giao ngày 03/12/2026.
+Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng và được
+theo dõi ở PC06-08. Dừng tại checkpoint TASK-06A. Micro-task tiếp theo chỉ bắt
+đầu khi được giao.
