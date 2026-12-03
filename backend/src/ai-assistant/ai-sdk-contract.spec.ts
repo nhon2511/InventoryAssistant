@@ -1,10 +1,58 @@
 import { GoogleGenAI } from '@google/genai';
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
+import type { PrismaService } from '../prisma/prisma.service.js';
+import { AiAssistantService } from './ai-assistant.service.js';
 import { reliableAiRead } from './ai-read-reliability.js';
 
 // Exercise installed SDK transport, not only a mocked generateContent method.
 // Every network request uses this injected fetch; no real Google/API credentials.
 describe('installed Gemini SDK reliability contract', () => {
+  it('keeps the configured key and model on the Developer API despite ambient SDK settings', async () => {
+    const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
+      Response.json({
+        candidates: [{ content: { role: 'model', parts: [{
+          text: '{"intent":"unknown","confidence":0.9,"entities":{}}',
+        }] } }],
+        modelVersion: 'gemini-synthetic-version',
+      }));
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', fetch);
+    vi.stubEnv('GOOGLE_GENAI_USE_ENTERPRISE', 'true');
+    vi.stubEnv('GOOGLE_GEMINI_BASE_URL', 'https://incorrect-endpoint.invalid');
+    vi.stubEnv('GOOGLE_API_KEY', 'ambient-synthetic-key');
+    vi.stubEnv('GEMINI_API_KEY', undefined);
+    try {
+      const config = new ConfigService({
+        GEMINI_API_KEY: ' dedicated-synthetic-key ',
+        GEMINI_MODEL: 'gemini-synthetic-model',
+      });
+      const service = new AiAssistantService(config, {} as PrismaService);
+      await expect(service.parseIntent('synthetic-connectivity-prompt'))
+        .resolves.toEqual({ intent: 'unknown', confidence: 0.9, entities: {} });
+      expect(fetch).toHaveBeenCalledOnce();
+      const [input, init] = fetch.mock.calls[0];
+      const request = new Request(input, init);
+      const url = new URL(request.url);
+      expect(url.origin).toBe('https://generativelanguage.googleapis.com');
+      expect(url.pathname).toMatch(/\/models\/gemini-synthetic-model:generateContent$/);
+      expect(request.headers.get('x-goog-api-key')).toBe('dedicated-synthetic-key');
+      expect(await request.json()).toMatchObject({
+        generationConfig: { responseMimeType: 'application/json' },
+      });
+      const output = JSON.stringify(log.mock.calls);
+      expect(output).toContain('gemini-synthetic-version');
+      for (const excluded of ['dedicated-synthetic-key', 'ambient-synthetic-key', 'synthetic-connectivity-prompt']) {
+        expect(output).not.toContain(excluded);
+      }
+    } finally {
+      log.mockRestore();
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('attempts=1 does not introduce hidden retries below the application policy', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ error: { code: 429, message: 'synthetic' } }),
       { status: 429, headers: { 'Content-Type': 'application/json' } }));

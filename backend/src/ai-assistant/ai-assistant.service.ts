@@ -51,7 +51,10 @@ export class AiAssistantService {
     const apiKey = this.config.get<string>('GEMINI_API_KEY')?.trim();
     if (!apiKey) throw new AiReadFailure({ category: 'configuration' }, 0);
     if (!this.client) {
-      this.client = new GoogleGenAI({ apiKey, httpOptions: {
+      // This service uses AI Studio keys for the Gemini Developer API.
+      // Keep ambient Google SDK settings from redirecting these requests.
+      this.client = new GoogleGenAI({ apiKey, enterprise: false, httpOptions: {
+        baseUrl: 'https://generativelanguage.googleapis.com',
         timeout: AI_READ_POLICY.attemptTimeoutMs, retryOptions: { attempts: 1 },
       } });
       // Server-only metadata; never keys, prompts, user IDs or raw provider errors.

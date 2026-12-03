@@ -94,9 +94,9 @@ describe('AI runtime configuration', () => {
   it('sets one SDK attempt and a per-call abortable timeout', async () => {
     mocks.generateContent.mockResolvedValue({ text: '{"intent":"unknown","confidence":0.2,"entities":{}}' });
     await service({ GEMINI_API_KEY: 'synthetic-test-key' }).parseIntent('demo');
-    expect(mocks.options).toHaveBeenCalledWith(expect.objectContaining({ httpOptions: {
+    expect(mocks.options).toHaveBeenCalledWith(expect.objectContaining({ httpOptions: expect.objectContaining({
       timeout: 4000, retryOptions: { attempts: 1 },
-    } }));
+    }) }));
     expect(mocks.generateContent).toHaveBeenCalledWith(expect.objectContaining({ config: expect.objectContaining({
       abortSignal: expect.any(AbortSignal), httpOptions: { timeout: expect.any(Number), retryOptions: { attempts: 1 } },
     }) }));

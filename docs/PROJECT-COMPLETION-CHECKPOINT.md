@@ -2,6 +2,17 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B1 — Cố định đích Gemini SDK
+
+- **HEAD trước task** `ca276e8`. File Local có model mặc định và key trống.
+- **Kết quả** Service chọn Gemini Developer API và host HTTPS Google để các
+  biến SDK chung không đổi đích đang dùng với `GEMINI_API_KEY`.
+- **Kiểm tra** Backend build, lint và 47/47 tests mục tiêu đạt. Test SDK thật
+  với fetch giả lập kiểm host, model, key trong header, JSON, modelVersion và
+  log không có key/prompt.
+- **Blocker** Live validation thiếu test key riêng.
+- **Bước tiếp theo trong TASK-06B1** Giữ test key khi seed và ghi hướng dẫn.
+
 ## TASK-06G2 — Security Dependencies Hardening
 
 - **Branch** `codex/production-validation-02`. Baseline `4120a1a`, HEAD
