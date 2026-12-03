@@ -2,6 +2,20 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06G1 — Kiểm tra Local phạm vi phiếu và dòng phiếu
+
+- **HEAD trước task** `8d315fb2ca37cb6dfce688bc3a5a60fc450da487`.
+  SHA micro-task là commit sửa runner, tra bằng
+  `git log -1 --format=%H -- scripts/test-environment/rls-e2e.mjs`.
+- **Kết quả** Ca MANAGER dùng phiếu của STAFF. Bổ sung kiểm tra dòng phiếu
+  cho ba vai trò và kiểm phiếu/dòng của chính STAFF. Thiếu fixture thì dừng.
+- **Kiểm tra** `node --check` đạt, guard Local 25/25, `--orders-only` 8/8
+  với JWT thật và Supabase Local dữ liệu giả. Do cổng host 55421 từ chối kết
+  nối, lượt đạt dùng relay loopback tạm thời tới gateway đã qua guard. Relay
+  đóng sau test. Không chạy lại suite ghi và không ghi dữ liệu nghiệp vụ.
+- **Blocker** P0 production vẫn mở. Kết quả này xác nhận chính sách trên Local.
+- **Bước tiếp theo trong TASK-06G1** Ghi điều kiện rollout và các bước còn thiếu.
+
 ## PC06-01 / TASK-06A — Functional Completion Audit
 
 - **Task** Kiểm kê Flutter, NestJS và database, đối chiếu QA05 và release.
