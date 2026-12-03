@@ -2,6 +2,15 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06G2 — Loại graph Jest không dùng
+
+- **HEAD trước task** `4120a1a`. Jest, ts-jest và types Jest không được
+  script, cấu hình hoặc test hiện hành sử dụng. Test runner là Vitest.
+- **Kiểm tra** Build đạt, 34/34 targeted Vitest với coverage, 17/17 HTTP E2E
+  fixture. Không thêm phiên bản package vào lockfile.
+- **Kết quả audit** Full 33 → 16 entries. Còn 4 high, 9 moderate, 3 low.
+- **Bước tiếp theo trong TASK-06G2** Kiểm bản vá tương thích graph lint.
+
 ## TASK-06H2 — Android Release R8/ML Kit Fix
 
 - **Branch** `codex/production-validation-02`. Baseline `252f989` và HEAD
