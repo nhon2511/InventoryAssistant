@@ -2,6 +2,17 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06G2 — Cập nhật graph lint
+
+- **HEAD trước micro-task** `0468956`. ESLint 10.16.0 và typescript-eslint
+  8.74.0 dùng minimatch 11.0.9, theo constraint upstream đã cập nhật.
+- **Kiểm tra** `npm run lint`, `npm run build` và 17/17 Vitest về env/CORS
+  đạt. Cây minimatch đã đối chiếu bằng `npm ls`.
+- **Kết quả audit** Full 16 → 7 entries, gồm 4 high và 3 low.
+  Audit `--omit=dev` giữ 3 high.
+- **Bước tiếp theo trong TASK-06G2** Ghi advisory, rủi ro còn lại và kết quả
+  kiểm Android dependencies.
+
 ## TASK-06G2 — Loại graph Jest không dùng
 
 - **HEAD trước task** `4120a1a`. Jest, ts-jest và types Jest không được
