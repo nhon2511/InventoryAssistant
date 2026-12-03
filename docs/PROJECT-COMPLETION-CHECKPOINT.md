@@ -2,11 +2,27 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06G1 — Direct API Security Readiness
+
+- **Branch** `codex/production-validation-02`. Baseline `8d315fb`. HEAD trước
+  commit báo cáo `2d586f1`. SHA checkpoint tra bằng
+  `git log -1 --format=%H -- docs/TASK-06G1-DIRECT-API-SECURITY-READINESS.md`.
+- **Kết quả** Đã đối chiếu bằng chứng P0, hash SQL004, RLS/JWT và client
+  Direct API. Đã ghi điều kiện cho từng bước rollout, tác động của cô lập tạm
+  thời và sáu micro-task để đóng P0. [TASK-06G1](TASK-06G1-DIRECT-API-SECURITY-READINESS.md)
+- **Kiểm tra** Local ownership 8/8, guard 25/25 ở micro-task bên dưới.
+  Kiểm hash SQL004, link tài liệu và diff cho commit báo cáo. Dùng lại kết
+  quả backup/restore rehearsal đã có.
+- **Blocker** P0 production mở. Cần kiểm kê client đang chạy, xác nhận SHA
+  thực, cutover, backup mới và Owner approval trước SQL004. Đóng P0 khi có
+  catalog và bằng chứng đọc sau áp dụng cho cả phiếu và dòng phiếu.
+- **Bước tiếp theo** Khi được giao, xác nhận inventory client thực và artifact
+  rollback tương thích. Dừng ở checkpoint TASK-06G1.
+
 ## TASK-06G1 — Kiểm tra Local phạm vi phiếu và dòng phiếu
 
 - **HEAD trước task** `8d315fb2ca37cb6dfce688bc3a5a60fc450da487`.
-  SHA micro-task là commit sửa runner, tra bằng
-  `git log -1 --format=%H -- scripts/test-environment/rls-e2e.mjs`.
+  Commit đã push `2d586f1` — `test(security): verify local order and line ownership`.
 - **Kết quả** Ca MANAGER dùng phiếu của STAFF. Bổ sung kiểm tra dòng phiếu
   cho ba vai trò và kiểm phiếu/dòng của chính STAFF. Thiếu fixture thì dừng.
 - **Kiểm tra** `node --check` đạt, guard Local 25/25, `--orders-only` 8/8
