@@ -2,10 +2,24 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06H2 — Android Release R8/ML Kit Fix
+
+- **Branch** `codex/production-validation-02`. Baseline `252f989` và HEAD
+  trước báo cáo `2ae8910`. SHA checkpoint tra bằng
+  `git log -1 --format=%H -- docs/TASK-06H2-ANDROID-RELEASE-R8-ML-KIT.md`.
+- **Kết quả** Blocker R8 đã đóng. Báo cáo ghi nguyên nhân, phiên bản
+  dependencies, kết quả kiểm và SHA-256 hai APK cục bộ.
+  [Báo cáo TASK-06H2](TASK-06H2-ANDROID-RELEASE-R8-ML-KIT.md)
+- **Kiểm tra** Build release và APK manifest/HTTPS đạt, OCR regression 23/23,
+  test signature v2/v3 và smoke `medium_phone` offline đạt.
+- **Giới hạn** Chưa kiểm nhận diện ảnh native qua UI và chưa có signer
+  production được phê duyệt. APK đã có gồm unsigned và test-signed.
+- **Bước tiếp theo** Dừng tại checkpoint H2. Nghiệm thu bản production chỉ
+  tiếp tục trong task được giao riêng.
+
 ## TASK-06H2 — Sửa blocker build R8
 
-- **HEAD trước task** `252f989`. Tra SHA bản sửa bằng
-  `git log -1 --format=%H -- android/app/build.gradle.kts`.
+- **HEAD trước task** `252f989`. Commit đã push `2ae8910`.
 - **Kết quả** Tái hiện tám lớp ML Kit thiếu. Thêm bốn runtime dependencies
   16.0.1, giữ R8 và phiên bản plugin.
 - **Kiểm tra** OCR/parser/navigation 23/23. Release runtime classpath đủ
