@@ -2,9 +2,23 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B1 — Gemini Live Configuration & Connectivity
+
+- **Branch** `codex/production-validation-02`. Baseline `ca276e8`.
+  HEAD trước báo cáo `ced55d2`. SHA checkpoint tra theo commit tạo báo cáo.
+- **Kết quả** Kiểm cấu hình model/key, runtime metadata, structured JSON và
+  log. Đã cố định đích SDK và giữ test key khi seed Local.
+  [Báo cáo và cấu hình](TASK-06B1-GEMINI-LIVE-CONFIGURATION.md)
+- **Kiểm tra** Lint, build, 47/47 targeted tests và mô phỏng first-seed đạt.
+  Google HTTPS metadata không key trả 403. Không có generation live.
+- **Blocker** **BLOCKED** cho model metadata có xác thực, generation và
+  modelVersion live. `test-environment/runtime/.env.test` đang thiếu key test.
+- **Bước tiếp theo** Owner điền key test riêng trong file Local theo báo cáo.
+  Dừng ở checkpoint B1.
+
 ## TASK-06B1 — Giữ cấu hình Gemini khi seed Local
 
-- **HEAD trước micro-task** `3c9d6e8`. Seed lần đầu chỉ nối provisioner ID,
+- **HEAD trước micro-task** `3c9d6e8`, đã push `ced55d2`. Seed lần đầu chỉ nối provisioner ID,
   giữ nguyên `GEMINI_API_KEY` và `GEMINI_MODEL` đã có trong file.
 - **Kiểm tra** `node --check` và mô phỏng first-seed đạt với file tạm cùng
   Auth/DB giả lập. Giữ đúng key/model synthetic và thêm đúng provisioner ID.
@@ -13,7 +27,7 @@ Cập nhật: 03/12/2026 (Asia/Saigon)
 
 ## TASK-06B1 — Cố định đích Gemini SDK
 
-- **HEAD trước task** `ca276e8`. File Local có model mặc định và key trống.
+- **HEAD trước task** `ca276e8`, đã push `3c9d6e8`. File Local có model mặc định và key trống.
 - **Kết quả** Service chọn Gemini Developer API và host HTTPS Google để các
   biến SDK chung không đổi đích đang dùng với `GEMINI_API_KEY`.
 - **Kiểm tra** Backend build, lint và 47/47 tests mục tiêu đạt. Test SDK thật
