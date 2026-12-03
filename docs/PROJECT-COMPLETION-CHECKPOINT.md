@@ -2,9 +2,26 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B3-B — AI Idempotency & Draft Recovery
+
+- **Branch** `codex/production-validation-02`. Baseline `1f60c09`,
+  bản sửa replay `aee55ae`. Commit này chốt checkpoint.
+- **PASS luồng Flutter hiện tại** `/orders/draft` kiểm requestId, owner
+  và payload. Khi mất phản hồi, form giữ nguyên dữ liệu và gửi lại đúng
+  requestId. Test xác minh nhấn lặp chỉ gửi một lần và replay không thêm phiếu.
+- **Khôi phục AI** Có thể điền lại câu gặp lỗi vào ô trống. Đóng sheet vẫn
+  mở lại gợi ý được, còn nút Hủy là bỏ chủ động. Chặn thao tác mở form lặp
+  trong khi đang resolve catalog.
+- **Kiểm tra** 18/18 backend Orders, 22/22 Flutter mục tiêu và analyze
+  các file liên quan đạt. Dùng mock và fixture, không gọi Gemini live.
+- **Giới hạn** Form và requestId chờ xác minh được giữ trong phiên màn hình.
+  Chưa có phục hồi sau reload/đóng app. API legacy `/ai/create-draft` còn
+  thiếu replay và Flutter hiện tại không gọi route này để lưu phiếu.
+- **Điểm dừng** TASK-06B3-B. Chưa bắt đầu 06B3-C.
+
 ## TASK-06B3-B — Replay phiên lưu nháp
 
-- **HEAD trước task** `1f60c09`. Route lưu chính `/orders/draft` đã
+- **HEAD trước task** `1f60c09`, đã push `aee55ae`. Route lưu chính `/orders/draft` đã
   replay theo requestId, owner và payload. Bổ sung kiểm lỗi unique khi
   một request đồng thời đã tạo phiếu.
 - **Kết quả** Khi kết quả lưu chưa rõ, form giữ payload và requestId

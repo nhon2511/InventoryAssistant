@@ -16,6 +16,17 @@ class AiChatScreen extends HookConsumerWidget {
     final scrollController = useScrollController();
     final speechService = ref.watch(speechServiceProvider);
     final isListeningState = useState(false);
+    final previewOpen = useRef(false);
+
+    Future<void> showPreview(OrderDraft draft) async {
+      if (!context.mounted || previewOpen.value) return;
+      previewOpen.value = true;
+      try {
+        await _showDraftPreviewSheet(context, ref, draft);
+      } finally {
+        previewOpen.value = false;
+      }
+    }
 
     useEffect(() {
       if (scrollController.hasClients) {
@@ -31,7 +42,13 @@ class AiChatScreen extends HookConsumerWidget {
     useEffect(() {
       if (chatState.pendingDraft != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          _showDraftPreviewSheet(context, ref, chatState.pendingDraft!);
+          if (context.mounted &&
+              identical(
+                ref.read(aiChatControllerProvider).pendingDraft,
+                chatState.pendingDraft,
+              )) {
+            showPreview(chatState.pendingDraft!);
+          }
         });
       }
       return null;
@@ -72,8 +89,9 @@ class AiChatScreen extends HookConsumerWidget {
           IconButton(
             tooltip: 'Xóa cuộc trò chuyện',
             icon: const Icon(Icons.delete_outline),
-            onPressed: () =>
-                ref.read(aiChatControllerProvider.notifier).clearChat(),
+            onPressed: chatState.isProcessing
+                ? null
+                : () => ref.read(aiChatControllerProvider.notifier).clearChat(),
           ),
         ],
       ),
@@ -97,6 +115,28 @@ class AiChatScreen extends HookConsumerWidget {
                   ),
           ),
           if (chatState.isProcessing) const LinearProgressIndicator(),
+          if (chatState.pendingDraft case final draft?)
+            TextButton(
+              onPressed: () => showPreview(draft),
+              child: const Text('Mở lại gợi ý phiếu'),
+            ),
+          if (chatState.lastFailedText case final failedText?)
+            TextButton(
+              onPressed: () {
+                if (textController.text.isEmpty) {
+                  textController.text = failedText;
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Hãy gửi hoặc xóa nội dung đang nhập trước.',
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Điền lại câu hỏi vừa lỗi'),
+            ),
           if (isListeningState.value)
             Container(
               color: Colors.red.withValues(alpha: 0.1),
@@ -171,13 +211,14 @@ class AiChatScreen extends HookConsumerWidget {
     }
   }
 
-  void _showDraftPreviewSheet(
+  Future<void> _showDraftPreviewSheet(
     BuildContext context,
     WidgetRef ref,
     OrderDraft draft,
   ) {
     final parentContext = context;
-    showModalBottomSheet<void>(
+    var openingForm = false;
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
@@ -241,24 +282,34 @@ class AiChatScreen extends HookConsumerWidget {
                 const SizedBox(width: 12),
                 FilledButton.icon(
                   onPressed: () async {
-                    final result = await ref
-                        .read(resolveOrderDraftUseCaseProvider)
-                        .fromDraft(draft);
-                    if (!context.mounted || !parentContext.mounted) return;
-                    result.fold(
-                      (failure) {
-                        ScaffoldMessenger.of(parentContext).showSnackBar(
-                          SnackBar(content: Text(failure.message)),
-                        );
-                      },
-                      (preview) {
-                        ref
-                            .read(aiChatControllerProvider.notifier)
-                            .clearDraft();
-                        Navigator.pop(context);
-                        parentContext.go('/ai-draft', extra: preview);
-                      },
-                    );
+                    if (openingForm) return;
+                    openingForm = true;
+                    try {
+                      final result = await ref
+                          .read(resolveOrderDraftUseCaseProvider)
+                          .fromDraft(draft);
+                      if (!context.mounted ||
+                          !parentContext.mounted ||
+                          ModalRoute.of(context)?.isCurrent != true) {
+                        return;
+                      }
+                      result.fold(
+                        (failure) {
+                          ScaffoldMessenger.of(parentContext).showSnackBar(
+                            SnackBar(content: Text(failure.message)),
+                          );
+                        },
+                        (preview) {
+                          ref
+                              .read(aiChatControllerProvider.notifier)
+                              .clearDraft();
+                          Navigator.pop(context);
+                          parentContext.go('/ai-draft', extra: preview);
+                        },
+                      );
+                    } finally {
+                      openingForm = false;
+                    }
                   },
                   icon: const Icon(Icons.edit_note),
                   label: const Text('Mở form để kiểm tra'),

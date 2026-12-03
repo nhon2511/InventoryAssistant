@@ -246,6 +246,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Trợ lý AI hiện chưa khả dụng'), findsOneWidget);
     expect(find.textContaining('Đã lưu phiếu thành công'), findsNothing);
+    await tester.tap(find.text('Điền lại câu hỏi vừa lỗi'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isNotEmpty,
+    );
   });
 
   testWidgets('AI draft suggestion opens form only after user action', (
@@ -290,7 +296,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mở form để kiểm tra'), findsOneWidget);
     expect(repository.orders.length, 3);
-    await tester.tap(find.text('Mở form để kiểm tra'));
+    Navigator.of(tester.element(find.text('Mở form để kiểm tra'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Mở form để kiểm tra'), findsNothing);
+    await tester.tap(find.text('Mở lại gợi ý phiếu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mở form để kiểm tra'), findsOneWidget);
+    final open = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Mở form để kiểm tra'),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      ),
+    );
+    open.onPressed!();
+    open.onPressed!();
     await tester.pumpAndSettle();
     expect(find.text('Form phiếu nhập'), findsOneWidget);
     expect(repository.orders.length, 3);

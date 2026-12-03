@@ -44,7 +44,7 @@ final class AiChatControllerProvider
   }
 }
 
-String _$aiChatControllerHash() => r'60600771c4076b60a6e0656d9d6b4f7b6ce268a1';
+String _$aiChatControllerHash() => r'c9d368abc8d05bab714a01b754a2adbcf4140ec2';
 
 /// Controller managing the AI assistant chat conversation.
 
