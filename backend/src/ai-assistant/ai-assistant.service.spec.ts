@@ -181,4 +181,22 @@ describe('AI runtime configuration', () => {
       expect(JSON.stringify(errorLog.mock.calls)).not.toContain('private');
     } finally { errorLog.mockRestore(); }
   });
+  it('rejects draft requests with location only or malformed quantities before any DB read', async () => {
+    const findMany = vi.fn();
+    const instance = new AiAssistantService(
+      new ConfigService(),
+      { product: { findMany } } as unknown as PrismaService,
+    );
+    await expect(instance.createDraftOrder({
+      location: 'BIN-1', quantity: '2', type: 'INBOUND',
+    }, 'synthetic-actor')).resolves.toMatchObject({
+      requiresConfirmation: false, missingFields: ['product_name'],
+    });
+    await expect(instance.createDraftOrder({
+      product_name: 'Demo', quantity: '2.5', type: 'OUTBOUND',
+    }, 'synthetic-actor')).resolves.toMatchObject({
+      requiresConfirmation: false, missingFields: ['quantity'],
+    });
+    expect(findMany).not.toHaveBeenCalled();
+  });
 });

@@ -2,6 +2,15 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B2 — Chặn thiếu sản phẩm hoặc số lượng sai ở API nháp
+
+- **HEAD trước task** `84fc29f`. API nháp tương thích từng có thể tìm sản
+  phẩm đầu tiên khi chỉ nhận vị trí, hoặc cắt cụt số lượng thập phân.
+- **Kết quả** Trả yêu cầu bổ sung trước khi đọc DB trong hai trường hợp.
+- **Kiểm tra** Backend build, lint và 14/14 tests service đạt.
+- **Bước tiếp theo trong TASK-06B2** Xác nhận dữ liệu Gemini đi qua form
+  xem trước, lưu nháp và duyệt trên Local.
+
 ## TASK-06B1 — Gemini Live Validation PASS
 
 - **Branch** `codex/production-validation-02`. Tiếp tục từ `c0d59b5`.

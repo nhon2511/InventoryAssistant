@@ -271,9 +271,13 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
   ): Promise<AiCreateDraftResponseDto> {
     const missingFields: string[] = [];
 
-    if (!dto.product_name && !dto.location) missingFields.push('product_name');
-    const qty = dto.quantity ? parseInt(dto.quantity, 10) : NaN;
-    if (!dto.quantity || isNaN(qty) || qty <= 0) missingFields.push('quantity');
+    const productName = dto.product_name?.trim();
+    const quantity = dto.quantity?.trim() ?? '';
+    const qty = Number(quantity);
+    if (!productName) missingFields.push('product_name');
+    if (!/^\d+$/.test(quantity) || !Number.isInteger(qty) || qty <= 0 || qty > 2147483647) {
+      missingFields.push('quantity');
+    }
 
     if (missingFields.length > 0) {
       return {
@@ -286,7 +290,7 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
     try {
       // Tìm product theo tên (fuzzy)
       const products = await this.prisma.product.findMany({
-        where: { name: { contains: dto.product_name!, mode: 'insensitive' } },
+        where: { name: { contains: productName, mode: 'insensitive' } },
         take: 1,
         select: { id: true, name: true, sku: true, unit: true },
       });
