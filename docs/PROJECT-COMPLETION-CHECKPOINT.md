@@ -2,9 +2,23 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B3-A — Gemini Timeout & Retry PASS
+
+- **HEAD trước micro-task** `0b4388a`, branch
+  `codex/production-validation-02`. Commit này ghi checkpoint hoàn tất.
+- **Kết quả** SDK làm mất header `Retry-After` khi chuyển lỗi HTTP.
+  Transport giữ riêng status và header này cho lỗi tạm thời. Retry chờ
+  theo header nếu còn đủ ngân sách, dùng 250 ms với header thiếu hoặc sai.
+  Giữ tối đa 2 lần thử, 4 giây mỗi lần và 9 giây tổng.
+- **Kiểm tra** 39/39 test mục tiêu qua mock/fault injection và lint các
+  file sửa đạt. Bao phủ 429/500/503, mất kết nối, AbortSignal, backoff và
+  hết ngân sách. Không gọi Gemini live hoặc chạy full regression.
+- **Blocker** Không có trong phạm vi kiểm mock. Không có thay đổi production.
+- **Điểm dừng** TASK-06B3-A. Chưa bắt đầu 06B3-B.
+
 ## TASK-06B3-A — Timeout và ngân sách chờ
 
-- **HEAD trước task** `2b3a94b`. Đo ngân sách bằng đồng hồ đơn điệu.
+- **HEAD trước task** `2b3a94b`, đã push `0b4388a`. Đo ngân sách bằng đồng hồ đơn điệu.
   Timeout thắng nếu transport trả kết quả đúng lúc nhận tín hiệu hủy.
 - **Kiểm tra** 18/18 test mock. Backoff tính vào ngân sách, mỗi lần thử
   bị giới hạn theo thời gian còn lại cả khi đồng hồ hệ thống thay đổi.

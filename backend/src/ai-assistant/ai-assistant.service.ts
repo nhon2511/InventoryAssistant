@@ -6,7 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { GoogleGenAI, type GenerateContentConfig, type GenerateContentParameters } from '@google/genai';
-import { AI_READ_POLICY, AiReadFailure, classifyAiFailure, reliableAiRead, safeModelName,
+import { AI_READ_POLICY, AiReadFailure, classifyAiFailure, fetchGeminiWithRetryHint, reliableAiRead, safeModelName,
   type AiFailureInfo } from './ai-read-reliability.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ParseIntentResponseDto } from './dto/parse-intent.dto.js';
@@ -58,6 +58,7 @@ export class AiAssistantService {
       // Keep ambient Google SDK settings from redirecting these requests.
       this.client = new GoogleGenAI({ apiKey, enterprise: false, httpOptions: {
         baseUrl: 'https://generativelanguage.googleapis.com',
+        fetch: fetchGeminiWithRetryHint,
         retryOptions: { attempts: 1 },
       } });
       // Server-only metadata; never keys, prompts, user IDs or raw provider errors.

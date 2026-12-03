@@ -71,6 +71,17 @@ describe('bounded read-only AI generation', () => {
     await expect(reliableAiRead(call,vi.fn())).rejects.toMatchObject({ info:{category:'rate_limit'},attempts:1 });
     expect(call).toHaveBeenCalledOnce();
   });
+  it('uses default backoff for a malformed Retry-After value', async () => {
+    vi.useFakeTimers();
+    const call = vi.fn()
+      .mockRejectedValueOnce({ status: 429, headers: new Headers({ 'retry-after': '-5' }) })
+      .mockResolvedValueOnce('answer');
+    const result = reliableAiRead(call, vi.fn());
+    await vi.advanceTimersByTimeAsync(249);
+    expect(call).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await result).attempts).toBe(2);
+  });
   it('retries transport errors while unknown errors are not guessed as retryable', async () => {
     vi.useFakeTimers();
     const call=vi.fn().mockRejectedValueOnce(new TypeError('private fetch URL')).mockResolvedValue('answer');

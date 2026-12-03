@@ -9,6 +9,41 @@ import { reliableAiRead } from './ai-read-reliability.js';
 // Exercise installed SDK transport, not only a mocked generateContent method.
 // Every network request uses this injected fetch; no real Google/API credentials.
 describe('installed Gemini SDK reliability contract', () => {
+  it.each([429, 503])('honors HTTP %s Retry-After through the real service and SDK', async status => {
+    vi.useFakeTimers();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ error: { code: status } }, {
+        status, headers: { 'Retry-After': '2' },
+      }))
+      .mockResolvedValueOnce(Response.json({
+        candidates: [{ content: { parts: [{
+          text: '{"intent":"unknown","confidence":0.9,"entities":{}}',
+        }] } }],
+      }));
+    vi.stubGlobal('fetch', fetch);
+    vi.stubEnv('GEMINI_API_KEY', undefined);
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    try {
+      const service = new AiAssistantService(
+        new ConfigService({ GEMINI_API_KEY: 'synthetic-key' }),
+        {} as PrismaService,
+      );
+      const result = expect(service.parseIntent('synthetic')).resolves.toMatchObject({ intent: 'unknown' });
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(fetch).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(1);
+      await result;
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      log.mockRestore();
+      warn.mockRestore();
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps the configured key and model on the Developer API despite ambient SDK settings', async () => {
     const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
       Response.json({
