@@ -2,6 +2,20 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B1 — Gemini Live Validation PASS
+
+- **Branch** `codex/production-validation-02`. Tiếp tục từ `c0d59b5`.
+  HEAD bản sửa `3293b11`. SHA checkpoint tra theo commit cập nhật báo cáo.
+- **Kết quả** Key test và model đã xác minh. Metadata `v1` HTTP 200,
+  305 ms. Generation sau sửa HTTP 200, 1.553 ms, service 1.570 ms.
+  JSON hợp lệ và provider trả `modelVersion=gemini-3.5-flash-lite` khớp log.
+- **Kiểm tra** Log không chứa key, prompt hay SKU synthetic. Build, lint
+  và 33/33 test mục tiêu đạt sau bản sửa deadline. Không truy cập database.
+  [Báo cáo TASK-06B1](TASK-06B1-GEMINI-LIVE-CONFIGURATION.md)
+- **Blocker** Đã gỡ blocker live validation cho phạm vi provider test và
+  phân loại synthetic. Các luồng AI nghiệp vụ nằm ngoài phạm vi đã kiểm.
+- **Điểm dừng** TASK-06B1 PASS. Chưa bắt đầu TASK-06B2.
+
 ## TASK-06B1 — Sửa deadline gửi tới Gemini
 
 - **HEAD trước micro-task** `c0d59b5`. Live metadata HTTP 200, generation
