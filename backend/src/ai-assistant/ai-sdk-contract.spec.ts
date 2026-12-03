@@ -38,6 +38,7 @@ describe('installed Gemini SDK reliability contract', () => {
       expect(url.origin).toBe('https://generativelanguage.googleapis.com');
       expect(url.pathname).toMatch(/\/models\/gemini-synthetic-model:generateContent$/);
       expect(request.headers.get('x-goog-api-key')).toBe('dedicated-synthetic-key');
+      expect(request.headers.has('x-server-timeout')).toBe(false);
       expect(await request.json()).toMatchObject({
         generationConfig: { responseMimeType: 'application/json' },
       });
@@ -82,8 +83,8 @@ describe('installed Gemini SDK reliability contract', () => {
       signal.addEventListener('abort', () => reject(new DOMException('synthetic deadline', 'AbortError')), { once: true });
     }));
     const client = new GoogleGenAI({ apiKey: 'synthetic-test-key', httpOptions: { fetch, retryOptions: { attempts: 1 } } });
-    await expect(reliableAiRead((abortSignal, timeout) => client.models.generateContent({
-      model: 'synthetic-model', contents: 'synthetic text', config: { abortSignal, httpOptions: { timeout, retryOptions: { attempts: 1 } } },
+    await expect(reliableAiRead((abortSignal) => client.models.generateContent({
+      model: 'synthetic-model', contents: 'synthetic text', config: { abortSignal, httpOptions: { retryOptions: { attempts: 1 } } },
     }), vi.fn(), { attemptTimeoutMs: 20, totalBudgetMs: 100, maxAttempts: 2, retryDelayMs: 1 })).rejects.toMatchObject({ info: { category: 'timeout' } });
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(signals.every(signal => signal.aborted)).toBe(true);

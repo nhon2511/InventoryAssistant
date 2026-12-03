@@ -55,7 +55,7 @@ export class AiAssistantService {
       // Keep ambient Google SDK settings from redirecting these requests.
       this.client = new GoogleGenAI({ apiKey, enterprise: false, httpOptions: {
         baseUrl: 'https://generativelanguage.googleapis.com',
-        timeout: AI_READ_POLICY.attemptTimeoutMs, retryOptions: { attempts: 1 },
+        retryOptions: { attempts: 1 },
       } });
       // Server-only metadata; never keys, prompts, user IDs or raw provider errors.
       this.logger.log(JSON.stringify({ event: 'ai_runtime', model: this.model, configured: true,
@@ -109,8 +109,10 @@ export class AiAssistantService {
       const genai = this.genai;
       const model = this.model;
       const result = await reliableAiRead(
-        (abortSignal, timeout) => genai.models.generateContent({ model, contents,
-          config: { ...config, abortSignal, httpOptions: { timeout, retryOptions: { attempts: 1 } } } }),
+        // The SDK's timeout also sets X-Server-Timeout. Gemini rejects the
+        // short local budget as a server deadline, so cancel via the signal.
+        (abortSignal) => genai.models.generateContent({ model, contents,
+          config: { ...config, abortSignal, httpOptions: { retryOptions: { attempts: 1 } } } }),
         (info, attempt, durationMs) => this.logger.warn(JSON.stringify({ event: 'ai_read_failure',
           requestId, operation, model, stage: 'provider', ...info, attempt, durationMs })),
       );

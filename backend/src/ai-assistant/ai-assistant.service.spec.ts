@@ -91,14 +91,15 @@ describe('AI runtime configuration', () => {
     );
     expect(result.items[0].quantity).toBe(3);
   });
-  it('sets one SDK attempt and a per-call abortable timeout', async () => {
+  it('uses one SDK attempt and local cancellation without a provider timeout', async () => {
     mocks.generateContent.mockResolvedValue({ text: '{"intent":"unknown","confidence":0.2,"entities":{}}' });
     await service({ GEMINI_API_KEY: 'synthetic-test-key' }).parseIntent('demo');
     expect(mocks.options).toHaveBeenCalledWith(expect.objectContaining({ httpOptions: expect.objectContaining({
-      timeout: 4000, retryOptions: { attempts: 1 },
+      retryOptions: { attempts: 1 },
     }) }));
+    expect(mocks.options.mock.calls[0][0].httpOptions).not.toHaveProperty('timeout');
     expect(mocks.generateContent).toHaveBeenCalledWith(expect.objectContaining({ config: expect.objectContaining({
-      abortSignal: expect.any(AbortSignal), httpOptions: { timeout: expect.any(Number), retryOptions: { attempts: 1 } },
+      abortSignal: expect.any(AbortSignal), httpOptions: { retryOptions: { attempts: 1 } },
     }) }));
   });
   it('does not retry invalid provider JSON or turn it into a successful unknown', async () => {

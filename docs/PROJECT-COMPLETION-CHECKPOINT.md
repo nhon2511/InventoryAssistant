@@ -2,7 +2,18 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
-## TASK-06B1 — Gemini Live Configuration & Connectivity
+## TASK-06B1 — Sửa deadline gửi tới Gemini
+
+- **HEAD trước micro-task** `c0d59b5`. Live metadata HTTP 200, generation
+  HTTP 400 do SDK gửi deadline 4 giây, thấp hơn mức Google chấp nhận.
+- **Kết quả** Bỏ SDK timeout khỏi cấu hình gửi Google. Giữ `AbortSignal`
+  với giới hạn 4 giây mỗi lần thử và 9 giây tổng ở ứng dụng.
+- **Kiểm tra** Build, lint và 33/33 test Gemini mục tiêu đạt. Regression
+  xác nhận không gửi `X-Server-Timeout` và SDK nhận được tín hiệu hủy.
+  Generation live sau sửa HTTP 200, JSON hợp lệ, modelVersion khớp log.
+- **Bước tiếp theo trong TASK-06B1** Ghi bằng chứng live và đóng checkpoint.
+
+## TASK-06B1 — Gemini Live Configuration & Connectivity (trước khi có test key)
 
 - **Branch** `codex/production-validation-02`. Baseline `ca276e8`.
   HEAD trước báo cáo `ced55d2`. SHA checkpoint tra theo commit tạo báo cáo.
