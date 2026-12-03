@@ -2,9 +2,25 @@
 
 Cập nhật: 03/12/2026 (Asia/Saigon)
 
+## TASK-06B2 — Gemini Live Business Integration
+
+- **Branch** `codex/production-validation-02`. Baseline `84fc29f`;
+  HEAD bản sửa `71b1933`. SHA checkpoint tra theo commit tạo báo cáo.
+- **PASS nghiệp vụ** Gemini tiếng Việt và query-stock Local khớp PostgreSQL.
+  Hai nháp nhập/xuất đúng SKU, số lượng, LOT/HSD và vị trí. STAFF bị 403 khi
+  duyệt, MANAGER/ADMIN duyệt đúng quyền. Tồn thực và ledger không đổi sau
+  phân loại, lưu nháp hoặc duyệt. Hủy xuất giải phóng reservation.
+- **FAIL bổ sung** Các lần gọi Google gặp 503/timeout được ghi lại.
+  Chưa thu được success log có modelVersion trong B2. Không nâng mức gọi
+  thêm và giữ kết quả B1 ở phạm vi B1.
+- **Kiểm tra** Backend 14/14, build/lint đạt. Flutter 13/13 và analyze đạt.
+  Lượt live phiếu 42/42 assertion nghiệp vụ.
+  [Báo cáo TASK-06B2](TASK-06B2-GEMINI-LIVE-BUSINESS-INTEGRATION.md)
+- **Điểm dừng** TASK-06B2. Chưa bắt đầu reliability chuyên sâu.
+
 ## TASK-06B2 — Giữ LOT/HSD từ Gemini tới form nháp
 
-- **HEAD trước micro-task** `85820ea`. Gemini yêu cầu LOT/HSD khi được nêu,
+- **HEAD trước micro-task** `85820ea`, đã push `71b1933`. Gemini yêu cầu LOT/HSD khi được nêu,
   form giữ mã vị trí, sản phẩm, số lượng, LOT/HSD và chỉ lưu khi người dùng
   xác nhận. Form xuất không tự chọn LOT khác nếu gợi ý không khớp tồn.
 - **Kiểm tra** 13/13 test Flutter mục tiêu, analyze, backend build và lint
@@ -14,7 +30,7 @@ Cập nhật: 03/12/2026 (Asia/Saigon)
 
 ## TASK-06B2 — Chặn thiếu sản phẩm hoặc số lượng sai ở API nháp
 
-- **HEAD trước task** `84fc29f`. API nháp tương thích từng có thể tìm sản
+- **HEAD trước task** `84fc29f`, đã push `85820ea`. API nháp tương thích từng có thể tìm sản
   phẩm đầu tiên khi chỉ nhận vị trí, hoặc cắt cụt số lượng thập phân.
 - **Kết quả** Trả yêu cầu bổ sung trước khi đọc DB trong hai trường hợp.
 - **Kiểm tra** Backend build, lint và 14/14 tests service đạt.
