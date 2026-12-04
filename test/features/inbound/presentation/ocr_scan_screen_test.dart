@@ -146,4 +146,78 @@ void main() {
     expect(service.revoked, ['about:late']);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('manual edits update apply and invalid expiry blocks handoff', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Map<String, String>? applied;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OcrScanScreen(
+          ocrService: _FakeImageOcrService(),
+          onApply: (values) => applied = values,
+        ),
+      ),
+    );
+    final raw = find.byType(TextField).first;
+    await tester.enterText(raw, 'SKU: UNKNOWN\nSL: 10\nNSX: 02/03/2028');
+    await tester.tap(find.text('Phân tích văn bản đã nhập'));
+    await tester.pumpAndSettle();
+    final apply = find.widgetWithText(FilledButton, 'Dùng kết quả xem trước');
+    expect(tester.widget<FilledButton>(apply).onPressed, isNull);
+    final expiry = find.widgetWithText(TextField, 'Hạn sử dụng (dd/MM/yyyy)');
+    await tester.enterText(expiry, '31/02/2028');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nhập ngày hợp lệ'), findsOneWidget);
+    expect(tester.widget<FilledButton>(apply).onPressed, isNull);
+    await tester.enterText(expiry, '29/02/2028');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(apply);
+    await tester.tap(apply);
+    expect(applied, {'expiryDate': '29/02/2028'});
+  });
+
+  testWidgets('a new recognition needs consent to replace reviewer edits', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final service = _FakeImageOcrService(
+      result: const ImageOcrResult(previewUrl: 'about:old', text: 'LOT: OLD'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: OcrScanScreen(ocrService: service)),
+    );
+    final choose = find.text('Chọn ảnh');
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    final lot = find.widgetWithText(TextField, 'Số lô');
+    await tester.ensureVisible(lot);
+    await tester.enterText(lot, 'CORRECTED');
+    await tester.pumpAndSettle();
+    service.result = const ImageOcrResult(
+      previewUrl: 'about:new',
+      text: 'LOT: NEW',
+    );
+    await tester.ensureVisible(choose);
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Giữ kết quả cũ'));
+    await tester.pumpAndSettle();
+    expect(find.text('CORRECTED'), findsOneWidget);
+    expect(service.revoked, ['about:new']);
+
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dùng ảnh mới'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(lot).controller!.text, 'NEW');
+    expect(service.revoked, ['about:new', 'about:old']);
+  });
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
 import 'package:smart_wms/core/errors/failures.dart';
+import 'package:smart_wms/core/utils/ocr_text_extractor.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/core/widgets/async_panel.dart';
 import 'package:smart_wms/core/widgets/confirm_dialog.dart';
@@ -665,11 +666,11 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
       '/ocr-scan',
       extra: 'inbound-line',
     );
-    if (!mounted || values == null) return;
+    if (!mounted || values == null || !lines.contains(line)) return;
     final rawExpiry = values['expiryDate'];
     final parsedExpiry = rawExpiry == null
         ? null
-        : _tryParseExpiryDate(rawExpiry);
+        : OcrTextExtractor.parseExpiryDate(rawExpiry);
     setState(() {
       final lot = values['lotNumber'];
       if (lot != null) line.lotNumber.text = lot;

@@ -2,6 +2,15 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — Xem lại và điền đúng dòng phiếu
+
+- **HEAD trước micro-task** `6bb7167`. HSD sai chặn áp dụng tới khi sửa
+  hoặc bỏ trường. Nhận diện lại yêu cầu xác nhận nếu đã sửa kết quả.
+  Phiếu nhập chỉ nhận LOT/HSD đã duyệt của đúng dòng.
+- **PASS** 6 widget tests OCR và 1 widget test handoff tới payload Nest
+  mock, analyze bốn file đạt. Hủy/áp dụng chưa gửi request lưu.
+- **Bước tiếp theo trong 06D2** Kiểm payload nháp và số liệu PostgreSQL Local.
+
 ## TASK-06D2 — HSD ở biên NestJS
 
 - **HEAD trước micro-task** `0269de8`. DTO tạo nháp từ chối ngày ISO

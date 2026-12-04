@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_wms/core/services/image_ocr_service.dart';
 import 'package:smart_wms/core/utils/ocr_text_extractor.dart';
+import 'package:smart_wms/core/widgets/confirm_dialog.dart';
 import 'package:smart_wms/core/widgets/scanner_back_button.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
 
@@ -27,6 +28,22 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
   double progress = 0;
   bool isRecognizing = false;
   bool hasResult = false;
+  bool reviewEdited = false;
+
+  String? get expiryError =>
+      expiryDate.text.trim().isNotEmpty &&
+          OcrTextExtractor.parseExpiryDate(expiryDate.text) == null
+      ? 'Nhập ngày hợp lệ theo dd/MM/yyyy.'
+      : null;
+
+  String? get lotError =>
+      lotNumber.text.trim().length > 100 ? 'Số lô tối đa 100 ký tự.' : null;
+
+  bool get canApply =>
+      !isRecognizing &&
+      expiryError == null &&
+      lotError == null &&
+      (expiryDate.text.trim().isNotEmpty || lotNumber.text.trim().isNotEmpty);
 
   @override
   void initState() {
@@ -79,6 +96,20 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
         return;
       }
 
+      if (reviewEdited) {
+        final replace = await ConfirmDialog.show(
+          context,
+          title: 'Thay kết quả đã chỉnh?',
+          content: 'Ảnh mới sẽ thay văn bản, số lô và hạn sử dụng đang xem.',
+          confirmText: 'Dùng ảnh mới',
+          cancelText: 'Giữ kết quả cũ',
+        );
+        if (!mounted || !replace) {
+          ocrService.revokePreview(result.previewUrl);
+          return;
+        }
+      }
+
       if (previewUrl case final oldUrl?) {
         ocrService.revokePreview(oldUrl);
       }
@@ -89,6 +120,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
         lotNumber.text = extracted.lotNumber ?? '';
         expiryDate.text = extracted.expiryDate ?? '';
         hasResult = true;
+        reviewEdited = false;
       });
     } on Object {
       if (mounted) {
@@ -111,6 +143,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
   }
 
   void _applyResult() {
+    if (!canApply) return;
     final values = <String, String>{};
     final lot = lotNumber.text.trim();
     final expiry = expiryDate.text.trim();
@@ -195,6 +228,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
             TextField(
               controller: input,
               readOnly: isRecognizing,
+              onChanged: (_) => reviewEdited = true,
               maxLines: 5,
               decoration: const InputDecoration(
                 labelText: 'Văn bản nhận diện (có thể chỉnh sửa)',
@@ -218,18 +252,22 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
               TextField(
                 controller: lotNumber,
                 readOnly: isRecognizing,
-                decoration: const InputDecoration(
+                onChanged: (_) => setState(() => reviewEdited = true),
+                decoration: InputDecoration(
                   labelText: 'Số lô',
-                  border: OutlineInputBorder(),
+                  errorText: lotError,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: expiryDate,
                 readOnly: isRecognizing,
-                decoration: const InputDecoration(
-                  labelText: 'Hạn sử dụng (kiểm tra định dạng/ngày hợp lệ)',
-                  border: OutlineInputBorder(),
+                onChanged: (_) => setState(() => reviewEdited = true),
+                decoration: InputDecoration(
+                  labelText: 'Hạn sử dụng (dd/MM/yyyy)',
+                  errorText: expiryError,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -238,12 +276,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: FilledButton.icon(
-                    onPressed:
-                        isRecognizing ||
-                            (lotNumber.text.trim().isEmpty &&
-                                expiryDate.text.trim().isEmpty)
-                        ? null
-                        : _applyResult,
+                    onPressed: canApply ? _applyResult : null,
                     icon: const Icon(Icons.playlist_add_check),
                     label: const Text('Dùng kết quả xem trước'),
                   ),
