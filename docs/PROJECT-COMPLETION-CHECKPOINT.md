@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C2 — Flutter tra cứu, lỗi mạng và nút quay lại
+
+- **HEAD trước micro-task** `cbc26c8`. Tra cứu giữ mã để thử lại khi lỗi
+  kết nối, phân biệt mã không có và xóa kết quả cũ khi sửa mã. Mở chi tiết
+  sản phẩm bằng push để quay lại được kết quả tra cứu.
+- **PASS fixture/mock** 1 widget test về đầu vào trống, request đang chạy,
+  lỗi mạng, retry, mã không có, sản phẩm đúng và ngăn xếp điều hướng.
+  Analyze file liên quan đạt.
+- **Bước tiếp theo trong 06C2** Kiểm điền dòng phiếu và bằng chứng native.
+
 ## TASK-06C2 — Chặn frame lặp và trả kết quả một lần
 
 - **HEAD trước micro-task** `4362135`. Batch đếm lại cùng mã sau khi mã
