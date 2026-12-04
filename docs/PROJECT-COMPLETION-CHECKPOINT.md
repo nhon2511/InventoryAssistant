@@ -7,8 +7,9 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 - **Source kiểm tra** Live `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e` theo Owner, trùng `origin/main`. Chứng cứ smoke ghi ở branch preflight.
 - **PASS** Health/readiness, JWT thiếu/sai 401, ADMIN/MANAGER/STAFF đúng role, GET nghiệp vụ 15/15, OpenAPI không còn route legacy, hai request AI synthetic HTTP 200. PASS mẫu quan sát 28 lượt HTTP với 0 lỗi 5xx và 0 timeout ở client.
 - **PASS runtime Gemini theo log Owner** Hai request cùng modelVersion `gemini-3.5-flash-lite`, correlation đúng. Parse-intent retry sau một provider timeout và HTTP 200, query-stock thành công lần đầu. Cả hai log mẫu chỉ có metadata được chia sẻ.
-- **BLOCKED** JWT hết hạn và phiếu đối chứng STAFF 200/404. **NOT TESTED** POST trực tiếp route legacy.
-- **NO-GO client cutover** Chờ Owner duyệt tối đa hai phiếu nháp synthetic, cặp role, sản phẩm test, cửa sổ, kiểm tác động và phương án giữ đến 06M hoặc cleanup. SQL004 chưa áp dụng. [Báo cáo và đề xuất duyệt](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md)
+- **PASS đối chứng production theo duyệt Owner** Hai phiếu INBOUND synthetic đúng owner, mỗi phiếu một dòng số lượng 1 và `PENDING`. STAFF own 200, MANAGER own 200, STAFF đọc phiếu MANAGER 404. Snapshot stock/reserved và ledger khớp baseline. ID lưu private ngoài Git.
+- **BLOCKED** JWT hết hạn do chưa có token thật phù hợp. **NOT TESTED** POST trực tiếp route legacy và kiểm đếm trực tiếp bảng reservation; lượng reserved qua Nest khớp baseline.
+- **GO kỹ thuật cho cutover nội bộ qua Nest** Hai phiếu giữ đến 06M, tối đa đến 00:25:33 ngày 12/12/2026 (GMT+7) nếu chưa gia hạn. Cleanup `CANCELLED` đã chuẩn bị và chờ duyệt riêng. SQL004 chưa áp dụng. [Báo cáo và bằng chứng](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md)
 
 ## TASK-06J1 — Post-Merge Verification & Backend Deployment Preflight
 
