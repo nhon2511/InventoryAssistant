@@ -73,6 +73,13 @@ void main() {
     });
 
     group('extractAll', () {
+      test('recognizes a value on the line after its label', () {
+        final result = OcrTextExtractor.extractAll(
+          'NSX: 01/05/2026\nSố lô:\nAB-123\nHSD:\n29/02/2028',
+        );
+        expect(result, (expiryDate: '29/02/2028', lotNumber: 'AB-123'));
+      });
+
       test('extracts both date and lot', () {
         const text = 'EXP: 15/03/2028\nLOT: L2024-001';
         final result = OcrTextExtractor.extractAll(text);

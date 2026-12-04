@@ -7,14 +7,14 @@ class OcrTextExtractor {
   const OcrTextExtractor._();
 
   static final _expiryLabel = RegExp(
-    r'(?:^|[\s;|])(?:EXP|HSD|Hạn[ \t]+sử[ \t]+dụng)[ \t]*:?[ \t]*'
+    r'(?:^|[\s;|])(?:EXP|HSD|Hạn[ \t]+sử[ \t]+dụng)[ \t]*:?\s*'
     r'(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})(?!\d)',
     caseSensitive: false,
   );
 
   static final _lotLabel = RegExp(
     r'(?:^|[\s;|])(?:Số[ \t]+lô|Lô|(?:LOT|BATCH)(?:[ \t]+NO\.?)?)'
-    r'(?:[ \t]*:[ \t]*|[ \t]+)([A-Za-z0-9-]{3,20})(?=$|[\s,;|])',
+    r'(?:[ \t]*:\s*|\s+)([A-Za-z0-9-]{3,20})(?=$|[\s,;|])',
     caseSensitive: false,
   );
 

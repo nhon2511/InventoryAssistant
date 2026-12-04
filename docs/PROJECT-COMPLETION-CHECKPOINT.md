@@ -2,6 +2,14 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — Nhãn và giá trị ở hai dòng
+
+- **HEAD trước micro-task** `1531a15`. Giữ nhận diện khi OCR xuống
+  dòng giữa nhãn và giá trị LOT/HSD.
+- **PASS** 18 Flutter tests mục tiêu và analyze parser.
+  Đối chiếu riêng ở Local đạt 24 kiểm tra với payload Flutter đã capture.
+- **Bước tiếp theo trong 06D2** Chốt báo cáo và checklist bàn giao.
+
 ## TASK-06D2 — Xem lại và điền đúng dòng phiếu
 
 - **HEAD trước micro-task** `6bb7167`. HSD sai chặn áp dụng tới khi sửa
