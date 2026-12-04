@@ -2,6 +2,21 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D1 — Native OCR Recognition Validation
+
+- **HEAD** Baseline `d02fedc`. Ràng buộc mới `8776de7`, bản sửa OCR
+  `baaaea8`. Commit báo cáo chốt checkpoint.
+- **PASS** Native OCR từ thư viện trên `medium_phone`: tiếng Việt có dấu,
+  số và dấu phân cách, ảnh trắng/mờ/không chữ/hỏng, hủy picker, thử lại
+  và dọn preview khi thoát màn. 4 widget tests mock, analyze và build
+  debug Android/Web đạt.
+- **FAIL** Một lượt Android Photo Picker lỗi và một lượt hiển thị emulator
+  không cập nhật để xác nhận qua UI. Sau khi mở lại, các ca OCR từ thư viện
+  và thoát màn vẫn được xác minh.
+- **NOT TESTED** OCR từ camera Android, OCR runtime trên Web.
+  **DEFERRED — PHYSICAL DEVICE TEST** theo checklist bàn giao.
+- **Điểm dừng** TASK-06D1. [Báo cáo OCR](TASK-06D1-NATIVE-OCR-RECOGNITION-VALIDATION.md)
+
 ## TASK-06D1 — Kết nối OCR ảnh trên Android
 
 - **HEAD trước micro-task** `8776de7`. Màn OCR dùng Android Photo Picker

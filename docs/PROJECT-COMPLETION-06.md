@@ -57,7 +57,8 @@ giao, không tự chuyển mục.
 
 - Ưu tiên automated tests có mục tiêu, integration tests, Flutter Web và
   Android Emulator `medium_phone` đang chạy.
-- Dùng AVD hiện có và giới hạn thời gian xử lý lỗi hạ tầng emulator.
+- Dùng AVD hiện có. Không tạo thêm AVD chỉ để hoàn thành ca native.
+  Giới hạn thời gian xử lý lỗi hạ tầng emulator.
 - Hiện chưa có điện thoại Android vật lý. Ghi các ca cần điện thoại thật là
   **DEFERRED — PHYSICAL DEVICE TEST** trong
   [checklist bàn giao](PHYSICAL-DEVICE-TEST-CHECKLIST.md). Thiếu thiết bị
@@ -67,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Tiếp tục TASK-06D1 trong phạm vi nhận diện OCR. Trạng thái hiện hành nằm
-trong checkpoint. Owner acceptance cho Demo Local + AI MOCK vẫn chờ
-quyết định riêng và được theo dõi ở PC06-08.
+Dừng tại TASK-06D1 sau khi ghi kết quả nhận diện OCR trong checkpoint.
+Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
+và được theo dõi ở PC06-08.
