@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06I3 — đánh giá lại điều kiện merge và phát hành](TASK-06I3-RELEASE-GATE-RE-EVALUATION.md).
+Dừng tại [TASK-06J1 — xác minh sau merge và preflight backend](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.

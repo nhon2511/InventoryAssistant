@@ -2,6 +2,13 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06J1 — Post-Merge Verification & Backend Deployment Preflight
+
+- **HEAD kiểm tra** `main` ở `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`, merge đúng cây Git của `74750f1`. Báo cáo chốt trên `codex/task-06j1-post-merge-preflight`.
+- **PASS** Ba workflow trên main, health/readiness HTTP 200 sau merge, Prisma schema khớp `f673d03`. SQL kiểm catalog read-only chạy đạt trên stack synthetic. **SKIPPED** Supabase Preview vì chưa liên kết Supabase Branch.
+- **BLOCKED / NO-GO backend deploy** Owner xác nhận Live SHA trong Render, quyền Prisma production, phương án quay về `f673d03` với cấu hình sau đổi mật khẩu và quyết định advisory còn high.
+- **Điểm dừng** TASK-06J1. [Báo cáo, truy vấn chỉ đọc và hướng dẫn Manual Deploy](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md)
+
 ## TASK-06I3 — Release Gate Re-evaluation
 
 - **HEAD source review** `b82978b55f411d838c6bb51a26b6991546b38cff`, base `f673d03`. Commit này chốt báo cáo.
