@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06J1 — xác minh sau merge và preflight backend](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md).
+Dừng tại [TASK-06J2 — production backend smoke test](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
