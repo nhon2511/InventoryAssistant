@@ -121,17 +121,25 @@ try {
   check('dashboard versus actual DB',dashboard.totalStockQuantity===sum._sum.quantityOnHand && dashboard.totalReserved===sum._sum.quantityReserved);
   check('report totals versus actual DB',report.reduce((n,x)=>n+x.totalOnHand,0)===sum._sum.quantityOnHand);
   await api('referenced product delete blocked','ADMIN','DELETE',`/products/${p.id}`,undefined,[409]);
-  const draftCount=await db.warehouseOrder.count();const stockBefore=await db.inventoryItem.aggregate({_sum:{quantityOnHand:true}});
-  const ai=await api('AI creates isolated draft','STAFF','POST','/ai/create-draft',{type:'INBOUND',product_name:prefix,location:prefix,quantity:'2'},[201]);
-  check('AI draft DB row without inventory mutation',!!ai.draft?.id && await db.warehouseOrder.count()===draftCount+1 &&
-    (await db.inventoryItem.aggregate({_sum:{quantityOnHand:true}}))._sum.quantityOnHand===stockBefore._sum.quantityOnHand);
-  if (ai.draft?.id) {
-    const reviewable = await api('AI draft detail','STAFF','GET',`/orders/${ai.draft.id}`);
-    check('AI draft uses reviewable workflow state',reviewable.status==='PENDING');
-    await complete(await approve(reviewable));
-    check('AI draft completes through normal order workflow',
-      (await db.warehouseOrder.findUnique({where:{id:ai.draft.id}})).status==='COMPLETED');
-  }
+  // Synthetic, reviewed preview mapped to the same order contract as Flutter.
+  const reviewedDraft = {
+    type: 'INBOUND',
+    requestId: randomUUID(),
+    items: [{ productId: p.id, locationId: l.id, expectedQuantity: 2 }],
+  };
+  const draftCount = await db.warehouseOrder.count();
+  const stockBefore = await db.inventoryItem.aggregate({ _sum: { quantityOnHand: true } });
+  const saved = await api('save reviewed AI preview', 'STAFF', 'POST', '/orders/draft', reviewedDraft, [201]);
+  const replay = await api('replay reviewed AI preview', 'STAFF', 'POST', '/orders/draft', reviewedDraft, [201]);
+  check('reviewed AI draft persists once without inventory mutation',
+    saved.id === reviewedDraft.requestId && replay.id === saved.id &&
+    await db.warehouseOrder.count() === draftCount + 1 &&
+    (await db.inventoryItem.aggregate({ _sum: { quantityOnHand: true } }))._sum.quantityOnHand === stockBefore._sum.quantityOnHand);
+  const reviewable = await api('reviewed AI draft detail', 'STAFF', 'GET', `/orders/${saved.id}`);
+  check('reviewed AI draft uses reviewable workflow state', reviewable.status === 'PENDING');
+  await complete(await approve(reviewable));
+  check('reviewed AI draft completes through normal order workflow',
+    (await db.warehouseOrder.findUnique({ where: { id: saved.id } })).status === 'COMPLETED');
   const rls=await fetch(c.SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:{apikey:c.SUPABASE_ANON_KEY,Authorization:`Bearer ${tokens.STAFF}`,'Content-Type':'application/json'},
     body:JSON.stringify({name:prefix+'-RLS',sku:prefix+'-RLS',barcode:prefix+'-RLS'})});
   check('RLS denies STAFF direct product writes',[401,403].includes(rls.status),{status:rls.status});

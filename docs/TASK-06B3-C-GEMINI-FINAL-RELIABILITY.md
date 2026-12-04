@@ -48,7 +48,7 @@ và kết quả kiểm. Không lưu key, prompt hoặc response thô vào báo c
   NestJsAiDataSource cũ chứa lời gọi legacy nhưng không thấy wiring.
   Script Business E2E và HTTP tests là caller đã xác định.
   [DI](../lib/core/di/ai_assistant_providers.dart) ·
-  [Datasource legacy](../lib/features/ai_assistant/data/datasources/nestjs_ai_datasource.dart)
+  [Datasource legacy](https://github.com/nhon2511/InventoryAssistant/blob/d4fe912e49d62bff0c3cad4e8d15ce5bf56b4f08/lib/features/ai_assistant/data/datasources/nestjs_ai_datasource.dart)
 - **FAIL về idempotency theo review source**. Legacy ghi thẳng phiếu
   `PENDING`, tạo mã mới và không nhận khóa replay. Gửi lại sau khi mất
   phản hồi có thể tạo phiếu thứ hai. Không thực hiện probe ghi để tái hiện.

@@ -193,39 +193,4 @@ describe('AI runtime configuration', () => {
       expect(JSON.stringify([...log.mock.calls,...warn.mock.calls])).not.toContain('private');
     } finally { log.mockRestore(); warn.mockRestore(); }
   });
-  it('does not retry draft database mutations or log their raw exception', async () => {
-    const errorLog = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    const create = vi.fn().mockRejectedValue(new Error('private database detail'));
-    const prisma = { product: { findMany: vi.fn().mockResolvedValue([{ id: 'demo', name: 'Demo' }]) },
-      warehouseOrder: { findFirst: vi.fn().mockResolvedValue(null), create } };
-    try {
-      const instance = new AiAssistantService({ get: () => undefined } as unknown as ConfigService, prisma as unknown as PrismaService);
-      const result = await instance.createDraftOrder({ product_name: 'Demo', quantity: '2', type: 'INBOUND' }, 'synthetic-actor');
-      expect(result.requiresConfirmation).toBe(false);
-      expect(create).toHaveBeenCalledOnce();
-      expect(create).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({ status: 'PENDING' }),
-      }));
-      expect(mocks.generateContent).not.toHaveBeenCalled();
-      expect(JSON.stringify(errorLog.mock.calls)).not.toContain('private');
-    } finally { errorLog.mockRestore(); }
-  });
-  it('rejects draft requests with location only or malformed quantities before any DB read', async () => {
-    const findMany = vi.fn();
-    const instance = new AiAssistantService(
-      new ConfigService(),
-      { product: { findMany } } as unknown as PrismaService,
-    );
-    await expect(instance.createDraftOrder({
-      location: 'BIN-1', quantity: '2', type: 'INBOUND',
-    }, 'synthetic-actor')).resolves.toMatchObject({
-      requiresConfirmation: false, missingFields: ['product_name'],
-    });
-    await expect(instance.createDraftOrder({
-      product_name: 'Demo', quantity: '2.5', type: 'OUTBOUND',
-    }, 'synthetic-actor')).resolves.toMatchObject({
-      requiresConfirmation: false, missingFields: ['quantity'],
-    });
-    expect(findMany).not.toHaveBeenCalled();
-  });
 });

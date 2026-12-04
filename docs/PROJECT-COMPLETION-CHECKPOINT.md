@@ -2,6 +2,12 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06I3 — Gỡ route AI legacy
+
+- **HEAD bắt đầu** `d4fe912`. Owner xác nhận không có consumer ngoài repo của `/ai/create-draft`. Commit này gỡ route và datasource không còn dùng.
+- **PASS** 34 Nest unit, 19 HTTP, 3 Flutter mục tiêu, Nest build, ESLint file thay đổi và kiểm cú pháp Business E2E. HTTP xác nhận route cũ trả 404 cả với STAFF hợp lệ. Business E2E chuyển fixture sang Orders, kiểm replay, tồn kho và luồng duyệt.
+- **Blocker / bước tiếp theo** Chờ CI trên commit gỡ route và chốt đánh giá từng bước rollout. Route cũ vẫn thuộc bản Live `f673d03` theo source.
+
 ## TASK-06I2 — Security & Production Release Gate
 
 - **HEAD review** `c0e7873`, base `f673d03`. Tái sử dụng bốn lượt CI PASS và restore rehearsal.

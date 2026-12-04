@@ -39,7 +39,6 @@ M=MANAGER, S=STAFF. JWT lấy từ Supabase Auth, role đọc trusted_user_roles
 | GET | /warehouse/dashboard | A/M/S đọc snapshot |
 | POST | /ai/parse-intent | A/M/S; read generation, không tạo giao dịch |
 | POST | /ai/query-stock | A/M/S; DB read + generation |
-| POST | /ai/create-draft | A/M/S; chỉ nháp PENDING có actor, không auto approve/complete |
 
 Stock/ledger/report toàn kho là quyền đọc theo contract hiện tại; ownership scope
 áp dụng orders, không tự suy rằng mọi resource đều scope theo creator. Route
