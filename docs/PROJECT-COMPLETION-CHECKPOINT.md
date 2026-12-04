@@ -2,6 +2,17 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D3 — CI Regression Recovery
+
+- **HEAD** Baseline `e275f5f`. Bản sửa fixture `fd3c80b` và Barcode
+  `e558d12`. Commit báo cáo chốt checkpoint.
+- **PASS local** 3 ca từng lỗi và 17 test liên quan khác. Analyze đạt.
+- **PASS GitHub Actions tại `e558d12`** Flutter CI trên push và PR
+  đạt ba test và build Web release. Backend CI và Business Database
+  Integration đạt. Supabase Preview hiện **SKIPPED**.
+- **Blocker** Không còn blocker từ ba ca trong phạm vi.
+- **Điểm dừng** TASK-06D3. [Báo cáo CI](TASK-06D3-CI-REGRESSION-RECOVERY.md)
+
 ## TASK-06D3 — Kỳ vọng nhập số đếm Barcode
 
 - **HEAD trước micro-task** `fd3c80b`. Sửa test lỗi từ `49d43bb` để kiểm
