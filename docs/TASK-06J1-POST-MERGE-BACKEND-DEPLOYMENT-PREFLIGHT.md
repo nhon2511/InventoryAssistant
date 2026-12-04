@@ -1,6 +1,6 @@
 # TASK-06J1 — Post-Merge Verification & Backend Deployment Preflight
 
-04/12/2026 (Asia/Saigon). **NO-GO cho backend deployment tại checkpoint này.** Owner đã xác nhận SHA Live sau merge. Quyền của role Prisma thực tế, cấu hình rollback sau đổi mật khẩu và quyết định về advisory vẫn chờ xác nhận. Bản merge và các kiểm chứng trên repo đã sẵn sàng cho bước preflight vận hành. [TASK-06I3](TASK-06I3-RELEASE-GATE-RE-EVALUATION.md)
+04/12/2026 (Asia/Saigon). **NO-GO cho backend deployment tại checkpoint này.** Owner đã xác nhận SHA Live và role Prisma qua username pooler. Còn thiếu kết quả quyền theo bảng, xác nhận Environment dùng khi build lại bản rollback và quyết định về advisory. [TASK-06I3](TASK-06I3-RELEASE-GATE-RE-EVALUATION.md)
 
 ## Merge và CI trên main
 
@@ -23,7 +23,9 @@
 
 ## Quyền Prisma thực tế và kiểm tra chỉ đọc
 
-**BLOCKED trên production.** Phiên review không có kết nối production đã xác minh với cấu hình sau khi đổi mật khẩu. Owner/operator chạy truy vấn dưới đây qua một phiên PostgreSQL dùng **cùng kết nối và effective role** với `DATABASE_URL` đang cấp cho Render. Dùng secret store của môi trường vận hành và giữ output chi tiết nội bộ. SQL Editor dùng role quản trị chỉ có thể đối chiếu catalog, không xác nhận danh tính và quyền hiệu lực của kết nối ứng dụng. Đối chiếu `DIRECT_URL` cùng project/DB bằng metadata của operator. Không cần gửi DSN, key, mật khẩu hoặc dữ liệu nghiệp vụ.
+**PASS về role theo Owner, PARTIAL về quyền theo bảng.** Supabase Production SQL Editor trả `current_user=postgres`, `session_user=postgres`, `current_database=postgres`, `read_only=on`, `rolbypassrls=true`, `public_usage=true`, `inherits_anon=true`, `inherits_authenticated=true`. Owner đối chiếu username pooler của `DATABASE_URL` trên Render tương ứng role `postgres`. Đây là đối chiếu role và quyền catalog của SQL Editor. Health/readiness của Render xác nhận kết nối Live đang hoạt động.
+
+Truy vấn trả 12 dòng. Trên các dòng nhìn thấy, `present`, `owner_role`, `rls`, `can_select` và `can_insert` đều true; `force_rls` và `rls_applies_to_connection` đều false. Chưa đọc đủ ba dòng cuối và các cột `can_update`, `can_delete`. Theo `ORDER BY t.name` nguyên gốc, ba dòng cuối là `trusted_user_roles`, `warehouse_order_items` và `warehouse_orders`. Role postgres có BYPASSRLS, và các dòng đã thấy xác nhận RLS không áp vào kết nối này. Hai cờ membership không tự chứng minh grants Prisma phụ thuộc vào role client.
 
 ```sql
 BEGIN READ ONLY;
@@ -68,6 +70,54 @@ ROLLBACK;
 2. Đối chiếu `current_user` và `session_user` với role kết nối thực của Prisma trong Render. Supabase SQL Editor mặc định chạy như `postgres`. Nếu role chạy khác role Prisma, bảng kết quả chỉ xác nhận catalog dưới role Editor. Nếu trùng role, kết quả hỗ trợ đối chiếu quyền role; kiểm chứng chính kết nối Render vẫn dựa trên session dùng `DATABASE_URL` hiện hành. [Supabase Postgres Roles](https://supabase.com/docs/guides/database/postgres/roles)
 3. Gửi kết quả đã lọc gồm project khớp hay không, role Editor trùng role Prisma hay không hoặc chưa rõ, các cờ `read_only`, `public_usage`, `rolbypassrls`, hai cờ `inherits_*`; với 12 bảng gửi tên bảng và các cờ từ `present` đến `can_delete`. Có thể che tên database và role sau khi đối chiếu tại chỗ. Nếu Editor chỉ hiển thị một bảng kết quả, chạy từng câu `SELECT` trong một khối riêng với cùng `BEGIN READ ONLY`, timeout và `ROLLBACK`.
 
+### Kiểm tra bổ sung gọn trong Production SQL Editor
+
+Truy vấn dưới đây trả một dòng tổng hợp. `UPDATE` cần cho danh mục, tồn kho, phiếu và dòng phiếu, reservation, role registry, audit đổi role và idempotency theo code. `DELETE` chỉ cần kiểm cho `products` và `locations`. `stock_ledger` chỉ cần quyền ghi append; truy vấn không yêu cầu UPDATE/DELETE trên bảng đó. Kiểm lại sự hiện diện và SELECT cho 12 bảng cùng INSERT theo nghiệp vụ để bao phủ phần bảng bị khuất. [Orders](../backend/src/orders/orders.service.ts) · [Role provisioning](../backend/src/auth/role-provisioning.service.ts) · [Order confirmation](../backend/src/inventory-contract/prisma-order-confirmation.adapter.ts)
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '8s';
+
+WITH expected(name, writes) AS (
+  VALUES
+    ('profiles', ARRAY[]::text[]),
+    ('products', ARRAY['INSERT','UPDATE','DELETE']),
+    ('locations', ARRAY['INSERT','UPDATE','DELETE']),
+    ('inventory_items', ARRAY['INSERT','UPDATE']),
+    ('warehouse_orders', ARRAY['INSERT','UPDATE']),
+    ('warehouse_order_items', ARRAY['INSERT','UPDATE']),
+    ('order_inventory_reservations', ARRAY['INSERT','UPDATE']),
+    ('trusted_user_roles', ARRAY['INSERT','UPDATE']),
+    ('trusted_role_change_audit', ARRAY['INSERT','UPDATE']),
+    ('order_admin_override_audit', ARRAY['INSERT']),
+    ('stock_ledger', ARRAY['INSERT']),
+    ('idempotency_keys', ARRAY['INSERT','UPDATE'])
+), relations AS (
+  SELECT name, writes, to_regclass(format('public.%I', name)) AS oid
+  FROM expected
+)
+SELECT current_user AS checked_role,
+       current_setting('transaction_read_only') AS read_only,
+       (SELECT count(oid) FROM relations) AS tables_present,
+       ARRAY(SELECT name FROM relations WHERE oid IS NULL ORDER BY name) AS missing_tables,
+       ARRAY(
+         SELECT r.name || ':' || p.privilege
+         FROM relations r
+         CROSS JOIN LATERAL unnest(ARRAY['SELECT'] || r.writes) AS p(privilege)
+         WHERE r.oid IS NOT NULL AND NOT has_table_privilege(r.oid, p.privilege)
+         ORDER BY r.name, p.privilege
+       ) AS missing_grants,
+       ARRAY(
+         SELECT name FROM relations
+         WHERE oid IS NOT NULL AND row_security_active(oid)
+         ORDER BY name
+       ) AS rls_active_tables;
+
+ROLLBACK;
+```
+
+**PASS trên Supabase Local synthetic.** Kỳ vọng đối với role đã đối chiếu là `read_only=on`, `tables_present=12`, ba mảng cảnh báo rỗng. Chỉ cần gửi một dòng kết quả. Đây là kiểm quyền mức bảng và trạng thái RLS, không thực hiện DML.
+
 ## Dependency và điều kiện chấp thuận
 
 Lockfile của merge là đúng blob đã audit trong I2. Kết quả lưu tại I2 gồm ba mục high từ **một advisory**. `@prisma/client` kéo `prisma 6.19.3` qua optional peer, dẫn tới `@prisma/config` và `deepmerge-ts 7.1.5`. Bản vá từ 8.0.0. Lỗi gây cạn stack khi merge object graph đệ quy, trong khi JSON HTTP thông thường không mang tham chiếu vòng. Review hiện có không thấy đường đưa input HTTP vào merger của Prisma tooling. Đánh giá rủi ro qua HTTP thấp theo source, package vẫn hiện diện trong graph và runtime artifact Render chưa được kiểm. Build dùng `--include=dev`, vì vậy kiểm graph thực của bản build bằng metadata `npm ls deepmerge-ts @prisma/config prisma` và graph tooling nếu có. Giữ Prisma CLI ở bước build với cấu hình được review. Owner quyết định xử lý hoặc chấp thuận rủi ro có phạm vi trước deploy. [CVE-2026-40345](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) · [06G2](TASK-06G2-SECURITY-DEPENDENCIES-HARDENING.md) · [06I2](TASK-06I2-SECURITY-PRODUCTION-RELEASE-GATE.md)
@@ -81,6 +131,8 @@ Lockfile của merge là đúng blob đã audit trong I2. Kết quả lưu tại
 
 ## Điều kiện đổi sang GO
 
-Owner đã xác nhận dòng Live và deploy ID sau merge. Để chuyển GO, Owner duyệt bằng chứng catalog từ role Prisma thực, xác nhận có thể deploy lại `f673d03` với cấu hình sau đổi mật khẩu và quyết định về advisory. Khi đủ các mục, Owner phê duyệt Manual Deploy đúng merge SHA. P0 Direct API vẫn mở và được theo dõi riêng đến khi SQL004 và đối chứng sau apply hoàn tất.
+Owner đã xác nhận Live deploy và đối chiếu role Prisma. Để chuyển GO, đối chiếu một dòng quyền bổ sung, xác nhận có thể build lại `f673d03` bằng **Deploy a specific commit** với Environment hiện hành và ghi quyết định về advisory. Live khỏe sau rotation và build/start của hai SHA tương thích ở mức script. Trước cửa sổ, Owner xác nhận hai DB URL dùng cấu hình sau rotation, project và role đúng, cấu hình build có thể dùng lại cho SHA cũ. Snapshot của deploy cũ chưa có bằng chứng chứa mật khẩu mới. Ưu tiên build lại SHA cũ bằng Environment hiện hành nếu cần quay lui. [Render deploys](https://render.com/docs/deploys#deploying-a-specific-commit) · [Render Rollbacks](https://render.com/docs/rollbacks)
+
+Sau các xác nhận trên, Owner phê duyệt Manual Deploy đúng merge SHA. P0 Direct API vẫn mở và được theo dõi riêng đến khi SQL004 và đối chứng sau apply hoàn tất.
 
 Dừng tại TASK-06J1. [Checkpoint](PROJECT-COMPLETION-CHECKPOINT.md)
