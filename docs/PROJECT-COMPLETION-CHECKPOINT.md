@@ -2,6 +2,20 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06B3-C — Gemini Final Reliability Validation
+
+- **Branch** `codex/production-validation-02`. Baseline `4ff04b6`.
+  Bản sửa `eb5318e`. Commit ghi báo cáo là checkpoint cuối.
+- **PASS** 6/6 test mục tiêu, build và lint. Trong 3 request live,
+  request cuối HTTP 200 ở 964 ms, JSON hợp lệ, modelVersion
+  `gemini-3.5-flash-lite` và requestId khớp log.
+- **FAIL** Hai request đầu chạm deadline và không nhận HTTP status.
+  API legacy còn có thể tạo phiếu trùng khi gửi lại.
+- **BLOCKED** Quyết định bỏ route legacy chờ inventory consumer ngoài repo.
+  **NOT TESTED** production, replay thực trên legacy và phục hồi sau reload.
+- **Điểm dừng** Kết thúc 06B3-C. Chưa bắt đầu TASK-06C.
+  [Báo cáo và backlog](TASK-06B3-C-GEMINI-FINAL-RELIABILITY.md)
+
 ## TASK-06B3-C — Validation phản hồi và log Gemini
 
 - **HEAD trước task** `4ff04b6`. Chỉ ghi `ai_read_success` sau khi đã
