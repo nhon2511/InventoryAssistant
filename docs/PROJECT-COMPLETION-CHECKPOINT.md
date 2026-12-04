@@ -2,6 +2,20 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C2 — Barcode/QR Business Integration
+
+- **HEAD** Baseline `10b7abf`. Bản sửa `4362135`, `cbc26c8`,
+  `3dae881` và `49d43bb`. Commit báo cáo chốt checkpoint.
+- **PASS** 11 kiểm tra Nest/Auth/PostgreSQL trên Supabase Local, 23 test
+  Products và 23 test Flutter mục tiêu. Native `medium_phone` giải mã QR
+  và Code 128 từ ảnh synthetic, ảnh trắng không phát hiện mã. Đóng
+  scanner chưa có mã trả về màn gọi.
+- **FAIL/BLOCKED** APK camera video trên AVD sao chép bị System UI ANR.
+  Chưa có kết quả quét nhãn qua camera native. **NOT TESTED** camera
+  Web và Android vật lý.
+- **Điểm dừng** TASK-06C2. Xác minh quét nhãn qua camera là QA còn lại.
+  [Báo cáo kiểm thử](TASK-06C2-BARCODE-QR-BUSINESS-INTEGRATION.md)
+
 ## TASK-06C2 — Điền mã vào phiếu nhập/xuất
 
 - **HEAD trước micro-task** `3dae881`. Batch điền sản phẩm và số lượng vào
