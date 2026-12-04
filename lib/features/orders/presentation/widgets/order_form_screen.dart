@@ -694,33 +694,42 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
     );
     if (!mounted || scanned == null || scanned.isEmpty) return;
 
-    final unmatched = <String>[];
+    final unresolved = <String>[];
+    var applied = false;
     setState(() {
       for (final entry in scanned.entries) {
         final product = products
             .where((candidate) => candidate.barcode == entry.key)
             .firstOrNull;
         if (product == null) {
-          unmatched.add(entry.key);
+          unresolved.add('Mã ${entry.key} không có trong danh mục.');
           continue;
         }
-        final existing = lines
+        final matchingLines = lines
             .where((line) => line.productId == product.id)
-            .firstOrNull;
-        if (existing == null) {
-          lines.add(
-            _Line(productId: product.id, quantity: entry.value.toString()),
+            .toList();
+        if (matchingLines.length > 1) {
+          unresolved.add(
+            '${product.name} có nhiều dòng; hãy nhập số lượng theo dòng.',
           );
-        } else {
-          final current = int.tryParse(existing.quantity.text) ?? 0;
-          existing.quantity.text = (current + entry.value).toString();
+          continue;
         }
+        final line =
+            matchingLines.singleOrNull ??
+            lines.where((line) => line.isEmpty).firstOrNull ??
+            _Line();
+        if (!lines.contains(line)) lines.add(line);
+        line.productId = product.id;
+        final current = int.tryParse(line.quantity.text) ?? 0;
+        line.quantity.text = (current + entry.value).toString();
+        applied = true;
       }
     });
     if (!mounted) return;
-    final message = unmatched.isEmpty
-        ? 'Đã thêm mã sản phẩm vào phiếu. Hãy chọn vị trí cho từng dòng.'
-        : 'Đã thêm mã khớp; không tìm thấy ${unmatched.length} mã: ${unmatched.join(', ')}';
+    final message = [
+      if (applied) 'Đã thêm mã sản phẩm vào phiếu. Kiểm tra vị trí từng dòng.',
+      ...unresolved,
+    ].join(' ');
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
@@ -869,6 +878,14 @@ class _Line {
   final TextEditingController lotNumber;
   final TextEditingController expiryDate;
   final key = GlobalKey();
+  bool get isEmpty =>
+      productId == null &&
+      locationId == null &&
+      inventoryItemId == null &&
+      !autoAllocateLots &&
+      quantity.text.trim().isEmpty &&
+      lotNumber.text.trim().isEmpty &&
+      expiryDate.text.trim().isEmpty;
   void dispose() {
     quantity.dispose();
     lotNumber.dispose();

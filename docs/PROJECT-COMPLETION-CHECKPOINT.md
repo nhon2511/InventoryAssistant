@@ -2,6 +2,15 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C2 — Điền mã vào phiếu nhập/xuất
+
+- **HEAD trước micro-task** `3dae881`. Batch điền sản phẩm và số lượng vào
+  dòng trống hoặc dòng khớp duy nhất. Khi có nhiều dòng cùng sản phẩm,
+  yêu cầu nhập theo dòng để giữ đúng LOT.
+- **PASS fixture** 3 widget test cho phiếu nhập/xuất, mã lạ, quay lại không
+  áp dụng và hai dòng cùng sản phẩm. Analyze file liên quan đạt.
+- **Bước tiếp theo trong 06C2** Hoàn thành kiểm tra nhãn native và chốt báo cáo.
+
 ## TASK-06C2 — Flutter tra cứu, lỗi mạng và nút quay lại
 
 - **HEAD trước micro-task** `cbc26c8`. Tra cứu giữ mã để thử lại khi lỗi
