@@ -2,6 +2,18 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06F1 — Android Release Build & Artifact Validation
+
+- **HEAD kiểm thử** `4b00eae`. Commit tài liệu chốt checkpoint.
+- **PASS** Release HTTPS và R8, ba ABI có đủ Flutter engine/AOT, APK
+  `com.smartwms.smart_wms` phiên bản `1.0.0+1`, chữ ký thử v2/v3 và
+  7 targeted tests. Quét APK không phát hiện cấu hình mock, URL loopback
+  hoặc mẫu secret đã kiểm.
+- **NOT TESTED** Cài/chạy APK hiện tại và nghiệp vụ Android. Chưa ký
+  production. Không có blocker trong phạm vi kiểm artifact.
+- **Bàn giao** `test-environment/runtime/.env.release06f1/task-06f1-test-signed.apk`.
+  Dừng tại TASK-06F1. [Báo cáo và SHA-256](TASK-06F1-ANDROID-RELEASE-ARTIFACT-VALIDATION.md)
+
 ## TASK-06E3 — Manual Voice Recognition Validation
 
 - **HEAD kiểm thử** `79e6826`. Commit tài liệu chốt checkpoint.
