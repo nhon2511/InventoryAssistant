@@ -2,6 +2,18 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — OCR Business Integration
+
+- **HEAD** Baseline `27d253e`. Thay đổi `6dcae14`, `0269de8`,
+  `6bb7167`, `1531a15` và `60e402c`. Commit báo cáo chốt checkpoint.
+- **PASS** 18 Flutter tests mục tiêu, 2 Nest tests và 24 kiểm tra Local.
+  Handoff LOT/HSD vào đúng dòng. Chỉ xác nhận lưu mới tạo một phiếu
+  synthetic `PENDING`. Tồn thực, reservations và ledger giữ nguyên.
+- **FAIL** Flutter CI setup 3.47.1 đạt. Job tổng còn ba test lỗi tại
+  baseline ngoài phạm vi OCR. **NOT TESTED** Handoff ảnh qua runtime
+  Android/Web. **DEFERRED — PHYSICAL DEVICE TEST** theo checklist.
+- **Điểm dừng** TASK-06D2. [Báo cáo OCR](TASK-06D2-OCR-BUSINESS-INTEGRATION.md)
+
 ## TASK-06D2 — Nhãn và giá trị ở hai dòng
 
 - **HEAD trước micro-task** `1531a15`. Giữ nhận diện khi OCR xuống
