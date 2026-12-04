@@ -10,7 +10,7 @@ class _Camera extends MobileScannerController {
 
   int opens = 0;
   int closes = 0;
-  bool denied = false;
+  MobileScannerErrorCode? startError;
   bool released = false;
   Completer<void>? opening;
 
@@ -19,13 +19,12 @@ class _Camera extends MobileScannerController {
     if (value.isRunning) return;
     opens++;
     await opening?.future;
+    final errorCode = startError;
     value = value.copyWith(
       isInitialized: true,
-      isRunning: !denied,
-      error: denied
-          ? const MobileScannerException(
-              errorCode: MobileScannerErrorCode.permissionDenied,
-            )
+      isRunning: errorCode == null,
+      error: errorCode != null
+          ? MobileScannerException(errorCode: errorCode)
           : null,
     );
   }
@@ -67,7 +66,8 @@ void main() {
   testWidgets(
     'permission denial is not active and requires an explicit retry',
     (tester) async {
-      final camera = _Camera()..denied = true;
+      final camera = _Camera()
+        ..startError = MobileScannerErrorCode.permissionDenied;
       final session = ScannerCameraSession(camera);
       await session.start();
       expect(session.failed, isTrue);
@@ -77,7 +77,7 @@ void main() {
       resume(tester);
       await tester.pump();
       expect(camera.opens, 1);
-      camera.denied = false;
+      camera.startError = null;
       await session.start();
       expect(camera.value.isRunning, isTrue);
       expect(session.failed, isFalse);
@@ -86,6 +86,29 @@ void main() {
       expect(camera.released, isTrue);
     },
   );
+
+  testWidgets('unavailable camera shows a fallback and can be retried', (
+    tester,
+  ) async {
+    final camera = _Camera()..startError = MobileScannerErrorCode.unsupported;
+    final session = ScannerCameraSession(camera);
+    await session.start();
+    expect(session.failed, isTrue);
+    expect(session.requested, isFalse);
+    expect(camera.value.isRunning, isFalse);
+    expect(
+      scannerCameraErrorMessage(camera.value.error),
+      startsWith('Không mở'),
+    );
+    expect(canOpenCameraSettings(camera.value.error), isFalse);
+
+    camera.startError = null;
+    await session.start();
+    expect(camera.value.isRunning, isTrue);
+    expect(session.failed, isFalse);
+    session.dispose();
+    await tester.pump();
+  });
 
   testWidgets(
     'background releases active camera and resume reopens only a requested session',

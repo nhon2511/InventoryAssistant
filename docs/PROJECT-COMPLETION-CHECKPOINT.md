@@ -2,6 +2,20 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C1 — Camera & Permission Validation
+
+- **HEAD** Baseline `0a64ef5`, bản sửa `314085c` trên
+  `codex/production-validation-02`. Commit báo cáo chốt checkpoint.
+- **PASS** Flutter 4/4 test mục tiêu với controller giả và analyze.
+  Android emulator `medium_phone` API 36 đạt cấp quyền, từ chối thường
+  và `USER_FIXED`, phục hồi qua Settings, preview, đóng camera khi rời
+  màn hình hoặc về Home và tự mở lại khi resume.
+- **BLOCKED** Flutter test chạy trên Chrome dừng ở bước tải.
+  **NOT TESTED** Camera Web HTTPS, Android vật lý và mất thiết bị native.
+- **Điểm dừng** TASK-06C1. Phần camera chưa đo cần Web HTTPS và Android
+  vật lý theo A07. Chưa bắt đầu TASK-06C2.
+  [Báo cáo kiểm thử](TASK-06C1-CAMERA-PERMISSION-VALIDATION.md)
+
 ## TASK-06C1 — Trạng thái camera và vòng đời Flutter
 
 - **HEAD trước task** `0a64ef5`. Commit này sửa hai luồng camera đang dùng
