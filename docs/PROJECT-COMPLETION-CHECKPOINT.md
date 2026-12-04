@@ -2,6 +2,15 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D3 — Kỳ vọng nhập số đếm Barcode
+
+- **HEAD trước micro-task** `fd3c80b`. Sửa test lỗi từ `49d43bb` để kiểm
+  đúng dòng trống đầu tiên, sản phẩm khớp, số lượng 2 và vị trí chưa chọn.
+- **PASS local** 17 test điều hướng scanner/điền số đếm, gồm ca lỗi.
+  Analyze file test đạt.
+- **Bước tiếp theo trong 06D3** Xác minh các workflow trên GitHub SHA
+  chứa đủ hai bản sửa và ghi kết quả.
+
 ## TASK-06D3 — Fixture lưu nháp bị từ chối
 
 - **HEAD trước micro-task** `e275f5f`. Hai test lưu nháp bắt đầu lỗi từ
