@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C2 — Chặn frame lặp và trả kết quả một lần
+
+- **HEAD trước micro-task** `4362135`. Batch đếm lại cùng mã sau khi mã
+  vắng ít nhất 1,2 giây. Frame xen kẽ không làm mất trạng thái của mã trước.
+  Chặn nhấn áp dụng lặp và bỏ kết quả đến sau khi hộp thoại đã đóng.
+- **PASS tự động** 13 test mục tiêu cho debounce, parser và đối soát
+  phiếu. Analyze bốn file bộ quét đạt.
+- **Bước tiếp theo trong 06C2** Kiểm nhãn native và luồng Flutter
+  tra cứu/điền vào phiếu.
+
 ## TASK-06C2 — Tra cứu Barcode/QR chính xác
 
 - **HEAD trước task** `10b7abf`. Flutter dùng endpoint tra đúng trường

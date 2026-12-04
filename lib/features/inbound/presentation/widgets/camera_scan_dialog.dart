@@ -82,7 +82,9 @@ class _CameraScanDialogState extends State<CameraScanDialog> {
                 ),
               ),
               onDetect: (capture) {
-                if (received) return;
+                if (received || ModalRoute.of(context)?.isCurrent != true) {
+                  return;
+                }
                 final code = capture.barcodes
                     .map((b) => b.rawValue)
                     .whereType<String>()

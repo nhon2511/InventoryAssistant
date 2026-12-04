@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:smart_wms/core/widgets/scanner_back_button.dart';
 import 'package:smart_wms/core/widgets/scanner_camera_session.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
+import 'package:smart_wms/features/inbound/domain/usecases/batch_barcode_debounce.dart';
 import 'package:smart_wms/features/inbound/presentation/controllers/batch_scanner_controller.dart';
 import 'package:smart_wms/features/inbound/presentation/widgets/camera_scan_dialog.dart';
 
@@ -26,8 +27,9 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
   final _manualCode = TextEditingController();
   late final MobileScannerController _camera;
   late final ScannerCameraSession _cameraSession;
-  DateTime? _lastReadAt;
-  String? _lastReadValue;
+  final _debounce = BatchBarcodeDebounce();
+  final _scanClock = Stopwatch()..start();
+  bool _applying = false;
 
   @override
   void initState() {
@@ -57,15 +59,11 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
     final value = rawValue.trim();
     if (value.isEmpty) return;
 
-    if (fromCamera) {
-      final now = DateTime.now();
-      if (value == _lastReadValue &&
-          _lastReadAt != null &&
-          now.difference(_lastReadAt!) < const Duration(milliseconds: 1200)) {
-        return;
-      }
-      _lastReadValue = value;
-      _lastReadAt = now;
+    if (fromCamera &&
+        (_applying ||
+            !_cameraSession.requested ||
+            !_debounce.accept(value, _scanClock.elapsed))) {
+      return;
     }
     ref.read(batchScannerControllerProvider.notifier).addBarcode(value);
   }
@@ -97,8 +95,7 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
     );
     if ((confirmed ?? false) && mounted) {
       ref.read(batchScannerControllerProvider.notifier).reset();
-      _lastReadAt = null;
-      _lastReadValue = null;
+      _debounce.reset();
     }
   }
 
@@ -126,7 +123,9 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: FilledButton.icon(
-                  onPressed: () => _applyScans(session.scannedItems),
+                  onPressed: _applying
+                      ? null
+                      : () => _applyScans(session.scannedItems),
                   icon: const Icon(Icons.playlist_add_check),
                   label: const Text('Đưa mã vào phiếu'),
                 ),
@@ -208,8 +207,14 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
   }
 
   Future<void> _applyScans(Map<String, int> items) async {
+    if (_applying) return;
+    setState(() => _applying = true);
     await _cameraSession.stop();
     if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) {
+      setState(() => _applying = false);
+      return;
+    }
     widget.onApply!(Map<String, int>.unmodifiable(items));
   }
 
