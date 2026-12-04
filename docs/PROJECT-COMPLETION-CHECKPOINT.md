@@ -2,6 +2,14 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — Trích xuất LOT và HSD
+
+- **HEAD trước micro-task** `6dcae14`. Trích HSD theo nhãn rõ ràng,
+  nhận nhãn Số lô và kiểm ngày lịch chặt để tránh dùng nhầm NSX.
+- **PASS** 10 test parser và analyze hai file liên quan.
+- **Bước tiếp theo trong 06D2** Kiểm sửa tay, đọc lại, hủy và dữ liệu
+  chuyển sang đúng dòng phiếu nhập.
+
 ## TASK-06D2 — Flutter tối thiểu và CI
 
 - **HEAD trước micro-task** `27d253e`. Khai báo Flutter >=3.47.0 ở pubspec,
