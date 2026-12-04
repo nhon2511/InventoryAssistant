@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:smart_wms/core/widgets/scanner_back_button.dart';
+import 'package:smart_wms/core/widgets/scanner_camera_session.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
 import 'package:smart_wms/features/inbound/presentation/controllers/batch_scanner_controller.dart';
 import 'package:smart_wms/features/inbound/presentation/widgets/camera_scan_dialog.dart';
@@ -24,9 +25,7 @@ class BatchScanScreen extends ConsumerStatefulWidget {
 class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
   final _manualCode = TextEditingController();
   late final MobileScannerController _camera;
-  bool _cameraActive = false;
-  bool _cameraFailed = false;
-  String? _cameraMessage;
+  late final ScannerCameraSession _cameraSession;
   DateTime? _lastReadAt;
   String? _lastReadValue;
 
@@ -34,40 +33,24 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
   void initState() {
     super.initState();
     _camera = MobileScannerController(autoStart: false);
+    _cameraSession = ScannerCameraSession(_camera)
+      ..addListener(_onCameraChange);
   }
 
   @override
   void dispose() {
     _manualCode.dispose();
-    _camera.dispose();
+    _cameraSession.dispose();
     super.dispose();
   }
 
-  Future<void> _startCamera() async {
-    setState(() {
-      _cameraFailed = false;
-      _cameraMessage = null;
-    });
-    try {
-      await _camera.start();
-      if (mounted) setState(() => _cameraActive = true);
-    } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _cameraActive = false;
-        _cameraFailed = true;
-        _cameraMessage = 'Không mở được camera. Hãy kiểm tra quyền camera và dùng HTTPS hoặc localhost.';
-      });
-    }
+  void _onCameraChange() {
+    if (mounted) setState(() {});
   }
 
-  Future<void> _stopCamera() async {
-    try {
-      await _camera.stop();
-    } on Exception {
-      // Keep the screen usable if the browser has already stopped the camera.
-    }
-    if (mounted) setState(() => _cameraActive = false);
+  Future<void> _openRoute(String path) async {
+    await _cameraSession.stop();
+    if (mounted) await context.push(path);
   }
 
   void _record(String rawValue, {bool fromCamera = false}) {
@@ -130,7 +113,7 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
         title: const Text('Quét mã nhập hàng'),
         actions: [
           TextButton.icon(
-            onPressed: () => context.push('/barcode-lookup'),
+            onPressed: () => _openRoute('/barcode-lookup'),
             icon: const Icon(Icons.search),
             label: const Text('Tra một mã'),
           ),
@@ -163,7 +146,7 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: () => context.push('/ocr-scan'),
+                  onPressed: () => _openRoute('/ocr-scan'),
                   icon: const Icon(Icons.document_scanner_outlined),
                   label: const Text('OCR / số lô'),
                 ),
@@ -225,7 +208,7 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
   }
 
   Future<void> _applyScans(Map<String, int> items) async {
-    if (_cameraActive) await _stopCamera();
+    await _cameraSession.stop();
     if (!mounted) return;
     widget.onApply!(Map<String, int>.unmodifiable(items));
   }
@@ -262,27 +245,32 @@ class _BatchScanScreenState extends ConsumerState<BatchScanScreen> {
                           }
                         }
                       },
-                      errorBuilder: (context, error, child) => _CameraError(
-                        message: 'Camera không sẵn sàng. Kiểm tra quyền camera, HTTPS hoặc localhost.',
-                        onRetry: _startCamera,
-                      ),
+                      errorBuilder: (context, error, child) =>
+                          const SizedBox.shrink(),
                     ),
-                    if (!_cameraActive)
+                    if (!_cameraSession.requested)
                       _CameraPlaceholder(
-                        failed: _cameraFailed,
-                        message: _cameraMessage,
+                        failed: _cameraSession.failed,
+                        message: _cameraSession.failed
+                            ? scannerCameraErrorMessage(_camera.value.error)
+                            : null,
                         supported: CameraScanDialog.supported,
-                        onStart: _startCamera,
+                        onStart: _cameraSession.start,
+                        onSettings:
+                            _cameraSession.failed &&
+                                canOpenCameraSettings(_camera.value.error)
+                            ? openCameraSettings
+                            : null,
                       ),
                   ],
                 ),
               ),
             ),
           ),
-          if (_cameraActive) ...[
+          if (_cameraSession.requested) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: _stopCamera,
+              onPressed: _cameraSession.stop,
               icon: const Icon(Icons.stop_circle_outlined),
               label: const Text('Tắt camera'),
             ),
@@ -484,12 +472,14 @@ class _CameraPlaceholder extends StatelessWidget {
     required this.message,
     required this.supported,
     required this.onStart,
+    this.onSettings,
   });
 
   final bool failed;
   final String? message;
   final bool supported;
   final VoidCallback? onStart;
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -514,32 +504,13 @@ class _CameraPlaceholder extends StatelessWidget {
           FilledButton.icon(
             onPressed: supported ? onStart : null,
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Bật camera'),
+            label: Text(failed ? 'Thử mở lại' : 'Bật camera'),
           ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _CameraError extends StatelessWidget {
-  const _CameraError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.no_photography_outlined, size: 40),
-          const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: const Text('Thử mở lại')),
+          if (onSettings != null)
+            TextButton(
+              onPressed: onSettings,
+              child: const Text('Mở cài đặt ứng dụng'),
+            ),
         ],
       ),
     ),

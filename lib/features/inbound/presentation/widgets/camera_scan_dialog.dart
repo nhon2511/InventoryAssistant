@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:smart_wms/core/widgets/scanner_camera_session.dart';
 
 class CameraScanDialog extends StatefulWidget {
   const CameraScanDialog({super.key});
@@ -13,11 +14,21 @@ class CameraScanDialog extends StatefulWidget {
 }
 
 class _CameraScanDialogState extends State<CameraScanDialog> {
-  final controller = MobileScannerController();
+  final controller = MobileScannerController(autoStart: false);
+  late final ScannerCameraSession session;
   bool received = false;
   @override
+  void initState() {
+    super.initState();
+    session = ScannerCameraSession(controller);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) session.start();
+    });
+  }
+
+  @override
   void dispose() {
-    controller.dispose();
+    session.dispose();
     super.dispose();
   }
 
@@ -52,9 +63,16 @@ class _CameraScanDialogState extends State<CameraScanDialog> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Không mở được camera. Kiểm tra quyền camera, thiết bị và HTTPS (hoặc localhost).',
+                      Text(scannerCameraErrorMessage(error)),
+                      TextButton(
+                        onPressed: session.start,
+                        child: const Text('Thử mở lại'),
                       ),
+                      if (canOpenCameraSettings(error))
+                        const TextButton(
+                          onPressed: openCameraSettings,
+                          child: Text('Mở cài đặt ứng dụng'),
+                        ),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: const Text('Quay lại nhập mã thủ công'),

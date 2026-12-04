@@ -2,6 +2,17 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C1 — Trạng thái camera và vòng đời Flutter
+
+- **HEAD trước task** `0a64ef5`. Commit này sửa hai luồng camera đang dùng
+  ở hộp thoại và màn hình batch. Batch đọc trạng thái thực từ plugin.
+  Hai luồng dừng camera khi app chạy nền hoặc màn hình đóng. Batch cũng
+  dừng trước khi mở một màn camera khác.
+- **PASS tự động** 3/3 test dùng controller giả cho lỗi quyền, background,
+  resume và đóng trong lúc đang khởi tạo. Analyze bốn file liên quan đạt.
+- **Bước tiếp theo trong 06C1** Ghi kết quả Web và kiểm thử native trên
+  bản sao `medium_phone`. Thiết bị thật chưa kiểm thử.
+
 ## TASK-06B3-C — Gemini Final Reliability Validation
 
 - **Branch** `codex/production-validation-02`. Baseline `4ff04b6`.
