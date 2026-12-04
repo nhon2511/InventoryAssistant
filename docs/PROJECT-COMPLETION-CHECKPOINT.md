@@ -2,6 +2,18 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E1 — Voice Input & Speech Recognition Validation
+
+- **HEAD** Baseline `d29dcdb`, bản sửa `a078566` và `46a5634`.
+  Commit báo cáo chốt checkpoint.
+- **PASS** 12 test mục tiêu với mock, analyze và build smoke Android/Web.
+  `medium_phone` đạt quyền micro, im lặng, dừng, hủy và
+  background/resume. Chrome localhost đạt từ chối micro và nhập tay.
+- **BLOCKED** Transcript tiếng Việt thật trên emulator chưa có nguồn âm
+  định tuyến vào mic. **NOT TESTED** Route exit native, transcript dương
+  tính trên Web và lỗi mạng thật. **DEFERRED — PHYSICAL DEVICE TEST**.
+- **Điểm dừng** TASK-06E1. [Báo cáo Voice](TASK-06E1-VOICE-SPEECH-VALIDATION.md)
+
 ## TASK-06E1 — Trạng thái phiên Speech-to-Text
 
 - **HEAD trước micro-task** `a078566`. Luồng đang dùng lắng nghe trạng
