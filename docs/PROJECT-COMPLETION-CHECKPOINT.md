@@ -1,6 +1,16 @@
 # PROJECT-COMPLETION-06 — Checkpoint
 
-Cập nhật: 03/12/2026 (Asia/Saigon)
+Cập nhật: 04/12/2026 (Asia/Saigon)
+
+## TASK-06B3-C — Validation phản hồi và log Gemini
+
+- **HEAD trước task** `4ff04b6`. Chỉ ghi `ai_read_success` sau khi đã
+  xác thực nội dung. Query-stock dùng dữ liệu PostgreSQL đã đọc làm fallback
+  nếu câu trả lời Gemini trống, ghi lỗi tương quan thay vì log thành công.
+- **Kiểm tra** 6/6 assertions mục tiêu với mock, 12 ca cũ được bỏ qua.
+  Build, lint file sửa đạt. Kiểm JSON lỗi/rỗng/thiếu trường, câu trả lời
+  trắng, request correlation và log không có dữ liệu nhạy cảm.
+- **Bước tiếp theo trong 06B3-C** Ghi kết quả probe live và backlog legacy.
 
 ## TASK-06B3-B — AI Idempotency & Draft Recovery
 

@@ -138,17 +138,46 @@ describe('AI runtime configuration', () => {
       expect(JSON.stringify([...log.mock.calls,...warn.mock.calls])).not.toContain('private');
     } finally { log.mockRestore();warn.mockRestore(); }
   });
-  it('correlates response validation failure with the successful provider attempt', async () => {
+  it.each([
+    ['malformed JSON', 'private invalid response'],
+    ['empty text', ''],
+    ['missing text', undefined],
+    ['missing entities', '{"intent":"query_stock","confidence":0.9}'],
+  ])('correlates %s with the request start without logging success', async (_, text) => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     try {
-      mocks.generateContent.mockResolvedValueOnce({text:'private invalid response'});
+      mocks.generateContent.mockResolvedValueOnce({text});
       await expect(service({GEMINI_API_KEY:'private-key'}).parseIntent('private prompt')).rejects.toBeInstanceOf(ServiceUnavailableException);
-      const success=log.mock.calls.map(c=>JSON.parse(String(c[0]))).find(e=>e.event==='ai_read_success');
-      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({requestId:success.requestId,stage:'response_validation',category:'invalid_response',durationMs:expect.any(Number)});
+      const events = log.mock.calls.map(c => JSON.parse(String(c[0])));
+      const start = events.find(e => e.event === 'ai_read_start');
+      expect(start.requestId).toEqual(expect.any(String));
+      expect(events.some(e => e.event === 'ai_read_success')).toBe(false);
+      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({requestId:start.requestId,stage:'response_validation',category:'invalid_response',durationMs:expect.any(Number)});
       expect(mocks.generateContent).toHaveBeenCalledOnce();
       expect(JSON.stringify([...log.mock.calls,...warn.mock.calls])).not.toContain('private');
     } finally { log.mockRestore();warn.mockRestore(); }
+  });
+  it('returns the stock fallback for blank Gemini output and logs a correlated validation failure', async () => {
+    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    try {
+      mocks.generateContent.mockResolvedValueOnce({ text: '   ' });
+      const query = vi.fn().mockResolvedValue([
+        { productName: 'private fixture', sku: 'fixture-sku', location: 'fixture-bin', quantity: 7n, unit: 'cái' },
+      ]);
+      const response = await service({ GEMINI_API_KEY: 'private-key' }, query).queryStock({});
+      expect(response.answer).toContain('7 cái');
+      expect(response.items[0].quantity).toBe(7);
+      const events = log.mock.calls.map(c => JSON.parse(String(c[0])));
+      const start = events.find(e => e.event === 'ai_read_start');
+      expect(events.some(e => e.event === 'ai_read_success')).toBe(false);
+      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({
+        requestId: start.requestId, category: 'invalid_response', fallback: 'stock_rows',
+      });
+      expect(mocks.generateContent).toHaveBeenCalledOnce();
+      expect(JSON.stringify([...log.mock.calls, ...warn.mock.calls])).not.toContain('private');
+    } finally { log.mockRestore(); warn.mockRestore(); }
   });
   it('logs model version and operation correlation without prompts, credentials or error bodies', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);

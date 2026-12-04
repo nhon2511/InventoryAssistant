@@ -120,11 +120,7 @@ export class AiAssistantService {
         (info, attempt, durationMs) => this.logger.warn(JSON.stringify({ event: 'ai_read_failure',
           requestId, operation, model, stage: 'provider', ...info, attempt, durationMs })),
       );
-      const modelVersion = result.value.modelVersion;
-      this.logger.log(JSON.stringify({ event: 'ai_read_success', requestId, operation, model,
-        modelVersion: modelVersion && /^[A-Za-z0-9._/-]{1,100}$/.test(modelVersion) ? modelVersion : undefined,
-        attempts: result.attempts, durationMs: result.durationMs }));
-      return result.value;
+      return { ...result, model };
     } catch (error) {
       const info = error instanceof AiReadFailure ? error.info : classifyAiFailure(error);
       if (!(error instanceof AiReadFailure) || error.attempts === 0)
@@ -132,6 +128,17 @@ export class AiAssistantService {
           ...info, attempt: 0, durationMs: Date.now() - context.startedAt }));
       throw this.unavailable(info);
     }
+  }
+
+  private logReadSuccess(
+    operation: 'parse_intent' | 'query_stock',
+    requestId: string,
+    result: { model: string; value: { modelVersion?: string }; attempts: number; durationMs: number },
+  ) {
+    const { model, attempts, durationMs, value: { modelVersion } } = result;
+    this.logger.log(JSON.stringify({ event: 'ai_read_success', requestId, operation, model,
+      modelVersion: modelVersion && /^[A-Za-z0-9._/-]{1,100}$/.test(modelVersion) ? modelVersion : undefined,
+      attempts, durationMs }));
   }
 
   // ─── 1. Parse Intent ──────────────────────────────────────────────────────
@@ -146,7 +153,7 @@ export class AiAssistantService {
           temperature: 0.1,
         }, context);
 
-      const raw = response.text ?? '{}';
+      const raw = response.value.text ?? '';
       const parsed = JSON.parse(raw) as {
         intent?: string;
         confidence?: number;
@@ -161,6 +168,7 @@ export class AiAssistantService {
         throw new SyntaxError('Invalid AI intent response');
       }
 
+      this.logReadSuccess('parse_intent', context.requestId, response);
       return {
         intent: parsed.intent!,
         confidence: parsed.confidence,
@@ -252,9 +260,17 @@ Chỉ trả về câu trả lời dạng văn bản thuần, không có markdown
       stage = 'provider';
       const answerResp = await this.generate('query_stock',
         [{ role: 'user', parts: [{ text: answerPrompt }] }], { temperature: 0.3 }, context);
+      const answer = answerResp.value.text?.trim();
+      if (answer) {
+        this.logReadSuccess('query_stock', context.requestId, answerResp);
+      } else {
+        this.logger.warn(JSON.stringify({ event: 'ai_read_failure', requestId: context.requestId,
+          operation: 'query_stock', stage: 'response_validation', category: 'invalid_response',
+          durationMs: answerResp.durationMs, fallback: 'stock_rows' }));
+      }
 
       return {
-        answer: answerResp.text?.trim() ?? dataContext,
+        answer: answer || dataContext,
         items: mapped,
       };
     } catch (error) {
