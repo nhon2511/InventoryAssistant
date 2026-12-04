@@ -2,6 +2,14 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06I3 — Release Gate Re-evaluation
+
+- **HEAD source review** `b82978b55f411d838c6bb51a26b6991546b38cff`, base `f673d03`. Commit này chốt báo cáo.
+- **PASS** Owner xác nhận Render Auto-Deploy Off, lệnh build/start không migrate và inventory client hiện chỉ Local/emulator. Các workflow repo chỉ build/test. Test mục tiêu gỡ route AI legacy đạt. Báo cáo liên kết CI theo SHA.
+- **Quyết định** GO kỹ thuật cho merge riêng khi checks của HEAD cuối đạt và không xung đột. NO-GO hiện tại cho deploy, pilot trỏ Live, SQL004 và production release.
+- **Blocker / bước tiếp theo** Owner chốt quyền Prisma và rollback sau đổi mật khẩu, xử lý hoặc quyết định về advisory còn high, và phê duyệt SQL004 riêng sau pilot tối thiểu. P0 Direct API vẫn mở.
+- **Điểm dừng** TASK-06I3. [Báo cáo re-evaluation và bước Owner thực hiện](TASK-06I3-RELEASE-GATE-RE-EVALUATION.md)
+
 ## TASK-06I3 — Gỡ route AI legacy
 
 - **HEAD bắt đầu** `d4fe912`. Owner xác nhận không có consumer ngoài repo của `/ai/create-draft`. Commit này gỡ route và datasource không còn dùng.

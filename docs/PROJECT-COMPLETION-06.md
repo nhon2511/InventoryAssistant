@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06I2 — điều kiện merge và phát hành production](TASK-06I2-SECURITY-PRODUCTION-RELEASE-GATE.md).
+Dừng tại [TASK-06I3 — đánh giá lại điều kiện merge và phát hành](TASK-06I3-RELEASE-GATE-RE-EVALUATION.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
