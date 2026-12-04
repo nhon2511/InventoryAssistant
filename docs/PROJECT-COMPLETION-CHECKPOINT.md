@@ -2,6 +2,13 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06I1 — Pull Request #25 Technical Review
+
+- **HEAD review** `8e1c310` trên local/remote. Base `f673d03`, 137 ahead/1 behind, tree base bằng merge-base. PR Draft, MERGEABLE, CLEAN.
+- **PASS** Backend CI, Business Database Integration và Flutter CI (PR/push) trên HEAD review. Đã đối chiếu SHA APK 06F2, bốn constructor R8, diff 215 file và lịch sử blob của nhánh. **SKIPPED** Supabase Preview vì chưa có Supabase Branch liên kết.
+- **Blocker release** P0 STAFF đọc phiếu người khác qua Direct API production theo 06G1. P1 route AI legacy có thể tạo trùng và APK 06F1 thiếu bản sửa R8. Báo cáo nêu điều kiện áp dụng, P2 và regression cần chạy khi source thay đổi.
+- **Điểm dừng** Giữ Draft tại TASK-06I1. Owner xác nhận merge có kích hoạt deploy hay không trước quyết định merge. [Báo cáo review và bằng chứng CI](TASK-06I1-PR-25-TECHNICAL-REVIEW.md)
+
 ## TASK-06F2 — Android Release Runtime Validation
 
 - **HEAD kiểm thử** `d881710` cộng bản sửa R8 giữ constructor registrar

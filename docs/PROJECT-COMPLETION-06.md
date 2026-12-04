@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại TASK-06D2 sau khi ghi kết quả tích hợp OCR trong checkpoint.
+Dừng tại [TASK-06I1 — review kỹ thuật PR #25](TASK-06I1-PR-25-TECHNICAL-REVIEW.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
