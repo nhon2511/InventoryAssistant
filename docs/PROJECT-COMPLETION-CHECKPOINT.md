@@ -2,6 +2,17 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## PROJECT-COMPLETION-06 — Ràng buộc kiểm thử từ TASK-06D1
+
+- **HEAD trước cập nhật** `d02fedc`. Ưu tiên automated, integration,
+  Flutter Web và `medium_phone` đang chạy. Giới hạn xử lý hạ tầng AVD.
+- **DEFERRED — PHYSICAL DEVICE TEST** Các ca cần điện thoại thật được ghi
+  trong [checklist bàn giao](PHYSICAL-DEVICE-TEST-CHECKLIST.md).
+  Thiếu thiết bị vật lý không chặn các task phát triển độc lập.
+- **Kiểm tra** Đối chiếu liên kết và ràng buộc tài liệu. Giữ nguyên kết quả
+  kiểm thử của các task trước.
+- **Bước tiếp theo trong 06D1** Kiểm nhận diện OCR và picker trên emulator.
+
 ## TASK-06C2 — Barcode/QR Business Integration
 
 - **HEAD** Baseline `10b7abf`. Bản sửa `4362135`, `cbc26c8`,

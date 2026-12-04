@@ -1,0 +1,17 @@
+# Checklist bàn giao kiểm thử Android vật lý
+
+Áp dụng từ TASK-06D1 cho PROJECT-COMPLETION-06. Tất cả ca bên dưới đang
+**DEFERRED — PHYSICAL DEVICE TEST**. Thành viên nhóm thực hiện khi có
+thiết bị, dùng bản build được chỉ định và dữ liệu synthetic.
+
+| Ca kiểm | Thao tác và bằng chứng cần ghi |
+| --- | --- |
+| Camera và quyền (06C1) | Trên điện thoại, kiểm cấp quyền, từ chối, từ chối vĩnh viễn và cấp lại từ Settings. Ghi preview, chuyển màn, về nền, resume và trạng thái khi camera đang bị ứng dụng khác dùng. |
+| Barcode/QR (06C2) | Dùng nhãn Barcode/QR in hoặc hiển thị trên màn hình khác. Kiểm đọc mã khớp và mã lạ, nhãn không đọc được, giữ một nhãn trong khung, đưa nhãn ra/vào lại, và đóng để quay lại. Dùng catalog thử nghiệm nếu kiểm tra cứu hoặc điền vào phiếu. |
+| OCR từ thư viện (06D1) | Chọn ảnh nhãn Latin có dấu tiếng Việt, số và ký tự phân cách. Thử ảnh rõ, mờ, trắng, không có chữ và ảnh hỏng. Ghi văn bản nhận được, loading, hủy picker, lỗi và khả năng thử lại. |
+| OCR từ camera (06D1) | Xác nhận bản build có đường chụp ảnh OCR trước khi chạy. Nếu có, chụp nhãn thật synthetic trong ánh sáng sáng/yếu, kiểm xoay ảnh, lấy nét, đọc dấu và hủy chụp. Nếu build chưa hỗ trợ, ghi rõ trạng thái của luồng camera. |
+
+Khi thực hiện mỗi ca, ghi ngày, model điện thoại, phiên bản Android, commit,
+loại bản build, dữ liệu mẫu, bước tái hiện và kết quả thực tế. Chỉ đổi sang
+**PASS** khi đã có bằng chứng. Checklist này tiếp tục được cập nhật khi
+có task mới phát sinh ca cần phần cứng.

@@ -1,6 +1,6 @@
 # PROJECT-COMPLETION-06 — Hoàn thiện theo checkpoint
 
-Cập nhật 03/12/2026 (Asia/Saigon). Đây là kế hoạch tiếp nối từ QA05 trên
+Cập nhật 04/12/2026 (Asia/Saigon). Đây là kế hoạch tiếp nối từ QA05 trên
 `codex/production-validation-02`; không thay thế roadmap P01–P15, báo cáo QA,
 release hay các phê duyệt riêng. Mỗi mục là một micro-task độc lập, chỉ bắt đầu
 khi được giao. Sau từng mục phải ghi kết quả vào
@@ -53,9 +53,20 @@ giao, không tự chuyển mục.
   verification phù hợp; commit Conventional Commit; push feature branch; cập
   nhật checkpoint với SHA mới, kết quả và bước tiếp theo.
 
+## Ràng buộc kiểm thử từ TASK-06D1
+
+- Ưu tiên automated tests có mục tiêu, integration tests, Flutter Web và
+  Android Emulator `medium_phone` đang chạy.
+- Dùng AVD hiện có và giới hạn thời gian xử lý lỗi hạ tầng emulator.
+- Hiện chưa có điện thoại Android vật lý. Ghi các ca cần điện thoại thật là
+  **DEFERRED — PHYSICAL DEVICE TEST** trong
+  [checklist bàn giao](PHYSICAL-DEVICE-TEST-CHECKLIST.md). Thiếu thiết bị
+  vật lý không chặn các nhiệm vụ phát triển độc lập.
+- Chỉ ghi **PASS** cho ca đã có bằng chứng. Báo cáo riêng mock, fixture,
+  Web và native emulator. Giữ bằng chứng các task đã hoàn thành.
+
 ## Điểm dừng hiện tại
 
-PC06-01 đã hoàn tất kiểm kê theo phạm vi TASK-06A được giao ngày 03/12/2026.
-Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng và được
-theo dõi ở PC06-08. Dừng tại checkpoint TASK-06A. Micro-task tiếp theo chỉ bắt
-đầu khi được giao.
+Tiếp tục TASK-06D1 trong phạm vi nhận diện OCR. Trạng thái hiện hành nằm
+trong checkpoint. Owner acceptance cho Demo Local + AI MOCK vẫn chờ
+quyết định riêng và được theo dõi ở PC06-08.
