@@ -1,15 +1,15 @@
 # PROJECT-COMPLETION-06 — Checkpoint
 
-Cập nhật: 04/12/2026 (Asia/Saigon)
+Cập nhật: 05/12/2026 (Asia/Saigon)
 
 ## TASK-06J1 — Post-Merge Verification & Backend Deployment Preflight
 
 - **HEAD kiểm tra** `main` ở `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`, merge đúng cây Git của `74750f1`. Báo cáo chốt trên `codex/task-06j1-post-merge-preflight`.
 - **PASS** Ba workflow trên main, health/readiness HTTP 200 sau merge, Prisma schema khớp `f673d03`. SQL kiểm catalog read-only chạy đạt trên stack synthetic. **SKIPPED** Supabase Preview vì chưa liên kết Supabase Branch.
 - **PASS theo Owner** Render Live `f673d03`, deploy `dep-dc7chi2vcj2c73d47cn0`, Auto-Deploy Off, Prisma và Nest khởi động thành công.
-- **PASS về role / PARTIAL về quyền bảng** Owner đối chiếu username pooler Render với `postgres`. Catalog production read-only trả 12 dòng, còn thiếu ba dòng cuối trong ảnh và cột UPDATE/DELETE. Truy vấn tổng hợp bổ sung đã đạt trên Supabase Local.
-- **NO-GO backend deploy** Chờ một dòng kết quả quyền bổ sung, xác nhận build lại `f673d03` với Environment sau đổi mật khẩu, quyết định advisory và phê duyệt deploy của Owner.
-- **Điểm dừng** TASK-06J1. [Báo cáo, truy vấn chỉ đọc và hướng dẫn Manual Deploy](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md)
+- **PASS theo Owner** Catalog production role `postgres`, read-only, đủ 12 bảng, không thiếu quyền trong ma trận, không có RLS áp lên role kiểm. Cả hai URL DB dùng cấu hình sau đổi mật khẩu.
+- **GO kỹ thuật cho backend deploy trước SQL004** Owner đã chấp nhận tạm advisory `deepmerge-ts` với mitigation trong báo cáo, rà lại chậm nhất 04/01/2027 hoặc ngay khi có bản vá tương thích. Phương án build lại `f673d03` bằng Environment hiện hành đã chuẩn bị, rollback chưa thực hiện.
+- **Điểm dừng** TASK-06J1, chờ Owner quyết định Manual Deploy đúng SHA main và thực hiện smoke. [Báo cáo, truy vấn chỉ đọc và hướng dẫn Manual Deploy](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md)
 
 ## TASK-06I3 — Release Gate Re-evaluation
 
