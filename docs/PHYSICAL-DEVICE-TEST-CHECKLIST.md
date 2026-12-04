@@ -13,6 +13,7 @@ thiết bị, dùng bản build được chỉ định và dữ liệu synthetic
 | Từ ảnh OCR vào phiếu nhập (06D2) | Chọn ảnh nhãn trên điện thoại từ dòng thứ hai của phiếu synthetic. Sửa LOT/HSD, nhận diện lại rồi giữ chỉnh sửa. Áp dụng và kiểm chỉ dòng đang chọn nhận LOT/HSD, dữ liệu cũ còn nguyên khi hủy. Xác nhận tồn kho không đổi sau khi lưu nháp trên môi trường thử nghiệm. |
 | Voice Input và micro Android (06E1) | Đọc câu tiếng Việt synthetic và đối chiếu chữ có dấu. Thử cấp quyền, từ chối vĩnh viễn và cấp lại trong Settings. Kiểm dừng, hủy, mất mạng, chuyển màn/về nền/resume, trạng thái micro và sửa văn bản trước khi gửi. |
 | Voice vào nghiệp vụ AI (06E2) | Trên thiết bị thật, đọc câu synthetic hỏi tồn, nhập hoặc xuất. Sửa transcript trước khi gửi và kiểm thử gửi lặp khi AI đang xử lý. Hủy một lượt nhận diện và một bản xem trước. Kiểm dữ liệu còn phục hồi được khi AI lỗi. Dùng tài khoản và catalog thử nghiệm. |
+| Câu tiếng Việt đầy đủ (06E3) | Đọc “Kiểm tra tồn kho cà phê” liền mạch. So sánh câu đã nói với ô nhập sau khi micro kết thúc và kiểm tra dấu tiếng Việt. Nếu kết quả thiếu từ, thử lại cùng câu và ghi rõ từ bị thiếu, cách kết thúc phiên (tự dừng hoặc bấm Dừng) và kết nối mạng. Giữ nội dung ở ô nhập để xác minh chưa gửi. |
 
 Khi thực hiện mỗi ca, ghi ngày, model điện thoại, phiên bản Android, commit,
 loại bản build, dữ liệu mẫu, bước tái hiện và kết quả thực tế. Chỉ đổi sang

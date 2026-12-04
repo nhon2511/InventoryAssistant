@@ -2,6 +2,18 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E3 — Manual Voice Recognition Validation
+
+- **HEAD kiểm thử** `79e6826`. Commit tài liệu chốt checkpoint.
+- **PASS** APK debug trên `medium_phone`, STAFF Local, Auth/JWKS/readiness
+  HTTP 200. Lượt nói thật có kết quả ngắn “kiểm tra” trong ô nhập và
+  Android ghi nhận ứng dụng dùng micro khoảng 4,2 giây.
+- **NOT VERIFIED** Độ đầy đủ của câu đề xuất. **NOT TESTED** Nhận diện
+  ngoại tuyến. **DEFERRED — PHYSICAL DEVICE TEST** cho ca điện thoại thật.
+- **Blocker** Không còn blocker cản lượt thử nói trên emulator. Chưa có
+  lời nói nguyên văn để đối chiếu transcript đầy đủ.
+- **Điểm dừng** TASK-06E3. [Báo cáo](TASK-06E3-MANUAL-VOICE-VALIDATION.md)
+
 ## TASK-06E2 — Voice Business Integration
 
 - **HEAD** Baseline `1172090`, bản sửa `01bd9d8`. Commit báo cáo chốt
