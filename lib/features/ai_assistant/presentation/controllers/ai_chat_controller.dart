@@ -72,6 +72,7 @@ class AiChatController extends _$AiChatController {
           state = state.copyWith(
             messages: [...state.messages, msg],
             isProcessing: false,
+            lastFailedText: userText,
           );
           return;
         }
@@ -95,6 +96,7 @@ class AiChatController extends _$AiChatController {
             state = state.copyWith(
               messages: [...state.messages, msg],
               isProcessing: false,
+              lastFailedText: userText,
             );
         }
       },

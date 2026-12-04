@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E2 — Handoff và khôi phục transcript
+
+- **HEAD trước micro-task** `1172090`. Cho điền lại câu mà AI không
+  hiểu hoặc không hỗ trợ. Trong lúc thu, chặn cả thao tác gửi và điền
+  lại để người dùng có thể hủy hoặc sửa transcript trước.
+- **PASS** 22 test Flutter mục tiêu, gồm 8 ca Voice Business mới với
+  transcript synthetic và HTTP mock. Analyze và build_runner đạt.
+- **Bước tiếp theo trong 06E2** Đối chiếu contract phía Nest với bằng
+  chứng Gemini Local đã có và cập nhật checklist bàn giao.
+
 ## TASK-06E1 — Voice Input & Speech Recognition Validation
 
 - **HEAD** Baseline `d29dcdb`, bản sửa `a078566` và `46a5634`.

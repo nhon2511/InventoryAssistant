@@ -92,28 +92,26 @@ class AiChatScreen extends HookConsumerWidget {
               onPressed: () => showPreview(draft),
               child: const Text('Mở lại gợi ý phiếu'),
             ),
-          if (chatState.lastFailedText case final failedText?)
-            TextButton(
-              onPressed: () {
-                if (textController.text.isEmpty) {
-                  textController.text = failedText;
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Hãy gửi hoặc xóa nội dung đang nhập trước.',
-                      ),
-                    ),
-                  );
-                }
-              },
-              child: const Text('Điền lại câu hỏi vừa lỗi'),
-            ),
           VoiceInputComposer(
             speech: speechService,
             controller: textController,
             canSubmit: !chatState.isProcessing,
             onSubmit: () => _sendMessage(ref, textController),
+            onRestoreFailedText: chatState.lastFailedText == null
+                ? null
+                : () {
+                    if (textController.text.isEmpty) {
+                      textController.text = chatState.lastFailedText!;
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Hãy gửi hoặc xóa nội dung đang nhập trước.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
           ),
         ],
       ),

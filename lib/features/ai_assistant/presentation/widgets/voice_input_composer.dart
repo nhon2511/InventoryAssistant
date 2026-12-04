@@ -11,6 +11,7 @@ class VoiceInputComposer extends StatefulWidget {
     required this.speech,
     required this.controller,
     required this.onSubmit,
+    this.onRestoreFailedText,
     this.canSubmit = true,
     super.key,
   });
@@ -18,6 +19,7 @@ class VoiceInputComposer extends StatefulWidget {
   final SpeechService speech;
   final TextEditingController controller;
   final VoidCallback onSubmit;
+  final VoidCallback? onRestoreFailedText;
   final bool canSubmit;
 
   @override
@@ -33,6 +35,7 @@ class _VoiceInputComposerState extends State<VoiceInputComposer> {
   bool _heardWords = false;
 
   bool get _active => _phase != _VoicePhase.idle;
+  bool get _canSend => widget.canSubmit && !_active;
 
   @override
   void initState() {
@@ -125,12 +128,24 @@ class _VoiceInputComposerState extends State<VoiceInputComposer> {
     unawaited(widget.speech.cancelListening());
   }
 
+  void _submit() {
+    if (_canSend) widget.onSubmit();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final canSend = widget.canSubmit && !_active;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (widget.onRestoreFailedText case final restore?)
+          TextButton(
+            onPressed: _canSend
+                ? () {
+                    if (_canSend) restore();
+                  }
+                : null,
+            child: const Text('Điền lại câu hỏi vừa lỗi'),
+          ),
         if (_active)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -184,15 +199,13 @@ class _VoiceInputComposerState extends State<VoiceInputComposer> {
                       vertical: 12,
                     ),
                   ),
-                  onSubmitted: (_) {
-                    if (canSend) widget.onSubmit();
-                  },
+                  onSubmitted: (_) => _submit(),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton.filled(
                 tooltip: 'Gửi tin nhắn',
-                onPressed: canSend ? widget.onSubmit : null,
+                onPressed: _canSend ? _submit : null,
                 icon: const Icon(Icons.send),
               ),
             ],
