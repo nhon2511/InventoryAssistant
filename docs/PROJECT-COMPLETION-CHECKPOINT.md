@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06C2 — Tra cứu Barcode/QR chính xác
+
+- **HEAD trước task** `10b7abf`. Flutter dùng endpoint tra đúng trường
+  barcode. Đường dẫn chi tiết UUID và đường dẫn barcode cũ giữ tương thích.
+- **PASS** 23 test Products, build Nest, 6 test Flutter catalog và analyze.
+  11 kiểm tra trên Supabase Local gồm JWT STAFF, đọc PostgreSQL, tra mã
+  đúng, mã lạ, UUID nội bộ, đầu vào sai và request thiếu JWT.
+- **Bước tiếp theo trong 06C2** Kiểm đếm lặp, điều hướng, xử lý lỗi Flutter
+  và đọc nhãn synthetic trên emulator. Phần này chưa có bằng chứng native.
+
 ## TASK-06C1 — Camera & Permission Validation
 
 - **HEAD** Baseline `0a64ef5`, bản sửa `314085c` trên

@@ -37,7 +37,7 @@ class InventoryRepositoryImpl implements InventoryRepository {
   FutureEither<Product> getProductByBarcode(String barcode) async {
     try {
       final model =
-          await (catalogDataSource?.product(barcode) ??
+          await (catalogDataSource?.productByBarcode(barcode) ??
               _remoteDataSource.getProductByBarcode(barcode));
       return Right(model.toEntity());
     } on ServerException catch (e) {
