@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_wms/core/services/image_ocr_service.dart';
 import 'package:smart_wms/features/inbound/presentation/widgets/ocr_scan_screen.dart';
 
 class _FakeImageOcrService implements ImageOcrService {
-  _FakeImageOcrService({this.result, this.error});
+  _FakeImageOcrService({this.result, this.error, this.pending});
 
-  final ImageOcrResult? result;
+  ImageOcrResult? result;
   final Exception? error;
+  Completer<ImageOcrResult?>? pending;
+  final revoked = <String>[];
 
   @override
   Future<ImageOcrResult?> pickAndRecognize({
@@ -15,11 +19,12 @@ class _FakeImageOcrService implements ImageOcrService {
   }) async {
     onProgress('recognizing text', 0.65);
     if (error case final error?) throw error;
+    if (pending case final future?) return future.future;
     return result;
   }
 
   @override
-  void revokePreview(String previewUrl) {}
+  void revokePreview(String previewUrl) => revoked.add(previewUrl);
 }
 
 void main() {
@@ -41,7 +46,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Chọn ảnh hoặc chụp ảnh'));
+    await tester.tap(find.text('Chọn ảnh'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Kiểm tra và chỉnh kết quả'),
@@ -72,12 +77,73 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Chọn ảnh hoặc chụp ảnh'));
+    await tester.tap(find.text('Chọn ảnh'));
     await tester.pump();
     await tester.pump();
 
     expect(find.textContaining('Không nhận diện được ảnh'), findsOneWidget);
     expect(find.textContaining('browser detail'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cancel and empty OCR keep the previous result', (tester) async {
+    final service = _FakeImageOcrService(
+      result: const ImageOcrResult(
+        previewUrl: 'about:first',
+        text: 'LOT: ABC123',
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: OcrScanScreen(ocrService: service)),
+    );
+    final choose = find.text('Chọn ảnh');
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+
+    final pending = Completer<ImageOcrResult?>();
+    service.pending = pending;
+    await tester.tap(choose);
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('LOT: ABC123'), findsOneWidget);
+    expect(service.revoked, isEmpty);
+
+    service
+      ..pending = null
+      ..result = const ImageOcrResult(previewUrl: 'about:blank', text: '  ');
+    await tester.tap(choose);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không tìm thấy văn bản'), findsOneWidget);
+    expect(find.text('LOT: ABC123'), findsOneWidget);
+    expect(service.revoked, ['about:blank']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(service.revoked, ['about:blank', 'about:first']);
+  });
+
+  testWidgets('closing during recognition discards and releases late preview', (
+    tester,
+  ) async {
+    final pending = Completer<ImageOcrResult?>();
+    final service = _FakeImageOcrService(pending: pending);
+    await tester.pumpWidget(
+      MaterialApp(home: OcrScanScreen(ocrService: service)),
+    );
+    await tester.tap(find.text('Chọn ảnh'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    pending.complete(
+      const ImageOcrResult(previewUrl: 'about:late', text: 'lot'),
+    );
+    await tester.pump();
+    expect(service.revoked, ['about:late']);
     expect(tester.takeException(), isNull);
   });
 }

@@ -16,7 +16,7 @@ class OcrScanScreen extends StatefulWidget {
 }
 
 class _OcrScanScreenState extends State<OcrScanScreen> {
-  bool get imageOcrAvailable => kIsWeb || widget.ocrService != null;
+  bool get imageOcrAvailable => supportsImageOcr || widget.ocrService != null;
   final input = TextEditingController();
   final lotNumber = TextEditingController();
   final expiryDate = TextEditingController();
@@ -46,12 +46,12 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
   }
 
   Future<void> _chooseImage() async {
+    if (isRecognizing) return;
     setState(() {
       errorMessage = null;
       isRecognizing = true;
       progress = 0;
       progressStatus = 'Đang mở ảnh…';
-      hasResult = false;
     });
 
     try {
@@ -69,6 +69,15 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
         return;
       }
       if (result == null) return;
+
+      if (result.text.trim().isEmpty) {
+        ocrService.revokePreview(result.previewUrl);
+        setState(() {
+          errorMessage =
+              'Không tìm thấy văn bản trong ảnh. Hãy thử ảnh rõ hơn.';
+        });
+        return;
+      }
 
       if (previewUrl case final oldUrl?) {
         ocrService.revokePreview(oldUrl);
@@ -137,16 +146,20 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              imageOcrAvailable
-                  ? 'Chọn ảnh hoặc chụp nhãn bằng camera. Kết quả được xử lý trong trình duyệt; hãy kiểm tra lại trước khi dùng.'
-                  : 'OCR ảnh hiện chỉ hỗ trợ Web. Nhập văn bản hoặc LOT/HSD thủ công để xem trước.',
+              kIsWeb
+                  ? 'Chọn ảnh hoặc chụp nhãn bằng camera. Hãy kiểm tra lại kết quả trước khi dùng.'
+                  : imageOcrAvailable
+                  ? 'Chọn ảnh nhãn từ thư viện. Văn bản được nhận diện trên thiết bị.'
+                  : 'Nhập văn bản hoặc LOT/HSD thủ công để xem trước.',
             ),
             const SizedBox(height: 16),
             if (imageOcrAvailable)
               FilledButton.icon(
                 onPressed: isRecognizing ? null : _chooseImage,
                 icon: const Icon(Icons.add_a_photo_outlined),
-                label: const Text('Chọn ảnh hoặc chụp ảnh'),
+                label: const Text(
+                  kIsWeb ? 'Chọn ảnh hoặc chụp ảnh' : 'Chọn ảnh',
+                ),
               ),
             if (isRecognizing) ...[
               const SizedBox(height: 12),
@@ -165,8 +178,8 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
               const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  url,
+                child: Image(
+                  image: imageOcrPreview(url),
                   height: 260,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => const SizedBox(
@@ -181,6 +194,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
             const SizedBox(height: 20),
             TextField(
               controller: input,
+              readOnly: isRecognizing,
               maxLines: 5,
               decoration: const InputDecoration(
                 labelText: 'Văn bản nhận diện (có thể chỉnh sửa)',
@@ -203,6 +217,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: lotNumber,
+                readOnly: isRecognizing,
                 decoration: const InputDecoration(
                   labelText: 'Số lô',
                   border: OutlineInputBorder(),
@@ -211,6 +226,7 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: expiryDate,
+                readOnly: isRecognizing,
                 decoration: const InputDecoration(
                   labelText: 'Hạn sử dụng (kiểm tra định dạng/ngày hợp lệ)',
                   border: OutlineInputBorder(),
@@ -223,8 +239,9 @@ class _OcrScanScreenState extends State<OcrScanScreen> {
                   padding: const EdgeInsets.only(top: 12),
                   child: FilledButton.icon(
                     onPressed:
-                        lotNumber.text.trim().isEmpty &&
-                            expiryDate.text.trim().isEmpty
+                        isRecognizing ||
+                            (lotNumber.text.trim().isEmpty &&
+                                expiryDate.text.trim().isEmpty)
                         ? null
                         : _applyResult,
                     icon: const Icon(Icons.playlist_add_check),

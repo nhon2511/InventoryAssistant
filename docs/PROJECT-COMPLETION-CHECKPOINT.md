@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D1 — Kết nối OCR ảnh trên Android
+
+- **HEAD trước micro-task** `8776de7`. Màn OCR dùng Android Photo Picker
+  và recognizer Latin đã có. Đóng recognizer cả khi thành công và khi lỗi.
+  Hủy picker hoặc ảnh không có chữ giữ kết quả trước; giải phóng preview
+  khi thay ảnh, bỏ ảnh hoặc rời màn.
+- **PASS mock** 4 Flutter widget tests và analyze sáu file liên quan.
+- **Bước tiếp theo trong 06D1** Xác minh chọn ảnh và xử lý thật trên
+  `medium_phone`. Native camera và thiết bị vật lý chưa kiểm.
+
 ## PROJECT-COMPLETION-06 — Ràng buộc kiểm thử từ TASK-06D1
 
 - **HEAD trước cập nhật** `d02fedc`. Ưu tiên automated, integration,
