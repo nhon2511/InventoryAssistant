@@ -2,6 +2,13 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — HSD ở biên NestJS
+
+- **HEAD trước micro-task** `0269de8`. DTO tạo nháp từ chối ngày ISO
+  không tồn tại, ví dụ 31/02. Validator cũ chấp nhận ngày này.
+- **PASS** 2 test DTO, lint file liên quan và build NestJS.
+- **Bước tiếp theo trong 06D2** Chốt test handoff và đối chiếu Local.
+
 ## TASK-06D2 — Trích xuất LOT và HSD
 
 - **HEAD trước micro-task** `6dcae14`. Trích HSD theo nhãn rõ ràng,

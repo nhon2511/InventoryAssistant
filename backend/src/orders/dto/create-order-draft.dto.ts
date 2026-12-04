@@ -61,7 +61,7 @@ export class CreateOrderItemDraftDto {
   })
   @IsOptional()
   @IsDateString(
-    {},
+    { strict: true },
     { message: 'expiryDate must be a valid ISO-8601 date string' },
   )
   expiryDate?: string;
