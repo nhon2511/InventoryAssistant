@@ -6,6 +6,7 @@ import 'package:smart_wms/core/di/ai_assistant_providers.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/chat_message.dart';
 import 'package:smart_wms/features/ai_assistant/domain/entities/order_draft.dart';
 import 'package:smart_wms/features/ai_assistant/presentation/controllers/ai_chat_controller.dart';
+import 'package:smart_wms/features/ai_assistant/presentation/widgets/voice_input_composer.dart';
 
 class AiChatScreen extends HookConsumerWidget {
   const AiChatScreen({super.key});
@@ -15,7 +16,6 @@ class AiChatScreen extends HookConsumerWidget {
     final textController = useTextEditingController();
     final scrollController = useScrollController();
     final speechService = ref.watch(speechServiceProvider);
-    final isListeningState = useState(false);
     final previewOpen = useRef(false);
 
     Future<void> showPreview(OrderDraft draft) async {
@@ -53,34 +53,6 @@ class AiChatScreen extends HookConsumerWidget {
       }
       return null;
     }, [chatState.pendingDraft]);
-
-    useEffect(() => speechService.cancelListening, [speechService]);
-
-    Future<void> toggleListening() async {
-      if (isListeningState.value) {
-        await speechService.stopListening();
-        isListeningState.value = false;
-      } else {
-        final available = await speechService.initialize();
-        if (!available) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Không thể khởi động micro.')),
-            );
-          }
-          return;
-        }
-        isListeningState.value = true;
-        await speechService.startListening(
-          onResult: (result) {
-            textController.text = result.recognizedWords;
-            if (result.finalResult) {
-              isListeningState.value = false;
-            }
-          },
-        );
-      }
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -137,66 +109,11 @@ class AiChatScreen extends HookConsumerWidget {
               },
               child: const Text('Điền lại câu hỏi vừa lỗi'),
             ),
-          if (isListeningState.value)
-            Container(
-              color: Colors.red.withValues(alpha: 0.1),
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  const Icon(Icons.mic, color: Colors.red),
-                  const SizedBox(width: 8),
-                  const Text('Đang lắng nghe...'),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () async {
-                      await speechService.stopListening();
-                      isListeningState.value = false;
-                    },
-                    child: const Text('Dừng'),
-                  ),
-                ],
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: isListeningState.value
-                      ? 'Dừng nghe'
-                      : 'Nhập bằng giọng nói',
-                  onPressed: toggleListening,
-                  icon: Icon(
-                    isListeningState.value ? Icons.mic : Icons.mic_none,
-                    color: isListeningState.value ? Colors.red : null,
-                  ),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: textController,
-                    decoration: InputDecoration(
-                      hintText: 'Hỏi tồn kho hoặc tạo phiếu...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    onSubmitted: (text) => _sendMessage(ref, textController),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  tooltip: 'Gửi tin nhắn',
-                  onPressed: chatState.isProcessing
-                      ? null
-                      : () => _sendMessage(ref, textController),
-                  icon: const Icon(Icons.send),
-                ),
-              ],
-            ),
+          VoiceInputComposer(
+            speech: speechService,
+            controller: textController,
+            canSubmit: !chatState.isProcessing,
+            onSubmit: () => _sendMessage(ref, textController),
           ),
         ],
       ),

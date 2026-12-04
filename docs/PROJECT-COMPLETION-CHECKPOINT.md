@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E1 — Trạng thái phiên Speech-to-Text
+
+- **HEAD trước micro-task** `a078566`. Luồng đang dùng lắng nghe trạng
+  thái kết thúc và lỗi, giới hạn thời gian, hủy khi rời màn/về nền và
+  giữ văn bản đã nhập. Chỉ điền vào ô có thể chỉnh sửa trước khi gửi.
+- **PASS tự động** 12 test mục tiêu với mock, analyze năm file liên quan.
+  Build smoke APK debug và Web debug đạt.
+- **Bước tiếp theo trong 06E1** Chốt bằng chứng quyền Android/Web,
+  native ghi âm và trạng thái sau khi tắt, cùng checklist điện thoại thật.
+
 ## TASK-06E1 — Android nhận diện dịch vụ giọng nói
 
 - **HEAD trước micro-task** `d29dcdb`. Manifest đã có `RECORD_AUDIO`

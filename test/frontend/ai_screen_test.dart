@@ -55,11 +55,10 @@ class _LostDraftResponse extends PreviewRepository {
 
 class _FakeSpeechService extends SpeechService {
   @override
-  Future<bool> initialize() async => true;
-
-  @override
   Future<void> startListening({
     required ValueChanged<SpeechRecognitionResult> onResult,
+    required VoidCallback onDone,
+    required ValueChanged<SpeechFailure> onFailure,
     String localeId = 'vi-VN',
     Duration listenFor = const Duration(seconds: 30),
     Duration pauseFor = const Duration(seconds: 3),
@@ -69,6 +68,7 @@ class _FakeSpeechService extends SpeechService {
         const SpeechRecognitionWords('hỏi tồn kho', null, 1),
       ], ResultType.finalResult.value),
     );
+    onDone();
   }
 
   @override
