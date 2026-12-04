@@ -2,6 +2,17 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06F2 — Xác minh APK offline và chuẩn bị APK Local
+
+- **HEAD kiểm thử** `d881710`. APK 06F1 build từ `4b00eae`.
+- **PASS** Xác minh SHA-256 và signer, cài và mở APK 06F1 offline trên
+  `medium_phone`. Bàn phím, Back, background/resume và logcat đạt.
+- **PASS** APK 06F2 release HTTPS Local riêng, ký thử v2/v3. Probe TLS
+  đến Nest/Auth Local trả HTTP 200. Cấu hình production không được dùng
+  để đăng nhập.
+- **Blocker** Không có blocker tạo artifact. Kiểm thử runtime Local đang
+  thực hiện. [Artifact và cấu hình](TASK-06F2-ANDROID-RELEASE-RUNTIME-VALIDATION.md)
+
 ## TASK-06F1 — Android Release Build & Artifact Validation
 
 - **HEAD kiểm thử** `4b00eae`. Commit tài liệu chốt checkpoint.
