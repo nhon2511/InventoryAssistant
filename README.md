@@ -12,6 +12,8 @@ hiểu tiếng Việt và tạo nháp; duyệt/hoàn tất vẫn theo workflow c
 
 ## Bắt đầu
 
+Flutter stable từ 3.47.0, với Dart thỏa `^3.13.1`. CI dùng Flutter 3.47.1.
+
 Đọc [cài đặt cho nhóm](docs/delivery/SETUP.md). Dùng Supabase Local độc lập
 smartwms-business-e2e-01; không dùng production để test ghi. Docker chạy
 PostgreSQL/Auth test; Nest/Flutter chạy trên host. Không ghi đè workspace cũ.

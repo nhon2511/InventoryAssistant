@@ -2,6 +2,15 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D2 — Flutter tối thiểu và CI
+
+- **HEAD trước micro-task** `27d253e`. Khai báo Flutter >=3.47.0 ở pubspec,
+  cập nhật README/setup và pin CI ở 3.47.1.
+- **Kiểm tra** Flutter 3.47.1/Dart 3.13.1 và archive Linux x64 chính thức.
+  Xác minh cài dependencies bằng lockfile.
+- **Bước tiếp theo trong 06D2** Kiểm trích xuất, xem lại và chuyển LOT/HSD
+  vào dòng phiếu nhập. Điều phối Nest/DB dùng Supabase Local.
+
 ## TASK-06D1 — Native OCR Recognition Validation
 
 - **HEAD** Baseline `d02fedc`. Ràng buộc mới `8776de7`, bản sửa OCR

@@ -2,8 +2,9 @@
 
 ## Yêu cầu
 
-Git, Node24+/npm, Flutter stable thỏa Dart^3.13.1, Chrome, Docker Desktop Linux
+Git, Node24+/npm, Flutter stable từ 3.47.0 với Dart thỏa `^3.13.1`, Chrome, Docker Desktop Linux
 Engine. Supabase CLI3.4.0 pin trong test-environment/tooling; không cần psql host.
+CI dùng Flutter 3.47.1 (Dart 3.13.1). Kiểm bằng `flutter --version` trước khi chạy `flutter pub get`.
 Dùng worktree riêng; không stash/clean/ghi đè công việc hoặc Docker resources cũ.
 
 ## Supabase Local và Nest
