@@ -30,7 +30,14 @@ Hai request qua backend Live với input synthetic, một request mỗi endpoint
 | `POST /api/v1/ai/query-stock` | `2026-12-04T17:11:31.626Z` | **PASS**, 200 / 1.750 ms | SKU synthetic không khớp, items rỗng và câu trả lời khác rỗng. |
 
 - **PASS trong mẫu smoke:** 28 lượt HTTP gồm health/OpenAPI, JWT, Auth, đọc nghiệp vụ và AI, không có 5xx hoặc timeout ở client. Latency parse-intent là độ trễ end-to-end, chưa đủ để kết luận số lần gọi provider.
-- **BLOCKED bằng chứng runtime** `modelVersion`, số lần gọi provider, và đối chiếu logging thực tế chưa có log Render tương ứng. Source dùng log metadata với `requestId`, operation, model/modelVersion khi có, attempts và duration. Output smoke chỉ chứa status, latency và cờ hợp đồng, không xuất token, prompt hoặc payload nghiệp vụ. [AI service](../backend/src/ai-assistant/ai-assistant.service.ts)
+### Bằng chứng runtime từ log Owner cung cấp
+
+| Operation | requestId | Timeout và retry | Success |
+| --- | --- | --- | --- |
+| `parse_intent` | `9c650938-b06a-4c22-bda5-b80d2847de04` | Attempt 1 timeout provider sau 4.002 ms. Ứng dụng retry, client nhận HTTP 200. | `ai_read_success` cùng requestId, attempts 2, durationMs 5.244, modelVersion `gemini-3.5-flash-lite`. |
+| `query_stock` | `49ba5e95-bb42-46e3-8150-6b2f47a57e38` | attempts 1, client nhận HTTP 200. | `ai_read_start` và `ai_read_success` cùng requestId, durationMs 1.089, modelVersion `gemini-3.5-flash-lite`. |
+
+**PASS** modelVersion và tương quan request trên cả hai lượt. Retry khôi phục timeout provider cho parse-intent trong ca quan sát. Thời gian runtime trong log và latency HTTP end-to-end đo ở các lớp khác nhau. Mẫu HTTP có 0 lỗi 5xx và 0 timeout ở client. Metadata Owner cung cấp không chứa token, prompt hay dữ liệu nghiệp vụ. Đây là bằng chứng logging an toàn trong hai mẫu đã đối chiếu. [AI service](../backend/src/ai-assistant/ai-assistant.service.ts)
 
 ## Xác minh fixture và bàn giao cho Owner
 
@@ -76,11 +83,22 @@ try {
 }
 ```
 
-### Log Gemini của lần smoke hiện có
+### Phương án dữ liệu đối chứng production — chờ Owner duyệt
 
-1. Mở **Render Dashboard → smart-wms-api → Logs**, chọn **Custom** ở bộ lọc thời gian. Chọn `2026-12-04 17:11:25–17:11:40 UTC`, tức **00:11:25–00:11:40 ngày 05/12/2026 (GMT+7)**. Nếu cần, mở rộng nhẹ vùng thời gian và đối chiếu dòng Live với deploy `9caf4fe`. [Render log filters](https://render.com/docs/logging#log-filters)
-2. Tìm `ai_read_start` cho `parse_intent` và `query_stock`, rồi lọc theo từng `requestId` để tìm `ai_read_success` và `ai_read_failure` nếu có. Trả về từng `operation`, `requestId`, `model`, `modelVersion`, `attempts`, `durationMs` và `attempt`/`category`/`status` của sự kiện lỗi nếu có. Xác nhận các dòng cùng requestId chỉ chứa metadata được phép. Không gửi log thô.
-3. Dùng `attempts` trên dòng success để xác nhận số lần thử do ứng dụng ghi nhận. Chỉ chốt `modelVersion` nếu provider đã trả trường đó và log success có ghi nhận. Nếu hết thời hạn lưu log hoặc trường này không có, giữ trạng thái **BLOCKED** cho bằng chứng tương ứng.
+Ưu tiên hai phiếu synthetic đang có nếu Owner xác nhận chủ sở hữu và phạm vi sử dụng. Bộ tài khoản production test STAFF, MANAGER và ADMIN đã đăng nhập và được Nest xác nhận đúng role trong lượt smoke trước. Source cho phép cả ba role tạo nháp và lấy `createdBy` từ verified principal. Có thể dùng STAFF test tạo phiếu `own`, MANAGER test tạo phiếu `other`, và dùng MANAGER hoặc ADMIN làm đối chứng đọc. Kiểm lại role trong cửa sổ thực hiện được duyệt. Approval trước đây bao phủ smoke đọc. [Orders controller](../backend/src/orders/orders.controller.ts)
+
+| Mục để Owner duyệt | Phương án |
+| --- | --- |
+| Target và dữ liệu | Render `smart-wms-api`, Live `9caf4fe` và project Supabase production đã đối chiếu. Tối đa **hai phiếu và hai dòng**. Dùng một sản phẩm test đã có do Owner chỉ định. Mỗi phiếu INBOUND thủ công, một dòng số lượng dự kiến 1, bỏ vị trí/LOT/HSD nếu fixture cho phép. Nếu thiếu sản phẩm test phù hợp, dừng để Owner quyết định. |
+| Ghi dự kiến | Sau duyệt, dùng Nest `POST /api/v1/orders/draft`. Mỗi phiếu có UUID `requestId` riêng giữ tại chỗ. Ghi chú `[TEST 06J2/06M] DO NOT APPROVE` và nhãn `own` hoặc `other`. Nếu mất phản hồi, kiểm tra trạng thái trước khi retry và chỉ dùng lại đúng actor, requestId và payload. Phạm vi ghi chỉ gồm tạo nháp, không FEFO, không approve/confirm, không ghi qua Direct API. [Draft DTO](../backend/src/orders/dto/create-order-draft.dto.ts) · [Orders service](../backend/src/orders/orders.service.ts) |
+| Tác động | Source lưu `PENDING`, một dòng với `actualQuantity=0`. Nhánh INBOUND thủ công không thay đổi tồn, reservation hoặc ledger. Hai phiếu vẫn chiếm mã `INB`, xuất hiện trong danh sách và có thể ảnh hưởng báo cáo đếm phiếu. Dặn nhóm kho bỏ qua nhãn test và phân công người quản lý fixture để tránh duyệt nhầm. |
+| Đối chiếu | Trong phạm vi đã duyệt, lấy baseline và kiểm sau thao tác cho tồn và lượng reserve của sản phẩm test, xác nhận owner/trạng thái/dòng/actual và đếm reservation/ledger gắn fixture. Kỳ vọng đúng hai phiếu còn `PENDING`, actual 0, không có reservation/ledger gắn fixture và không có biến động tồn do test. Nếu có hoạt động kho đồng thời, đối soát theo ID/ledger trước khi kết luận. Báo cáo chỉ ghi cờ và số đếm. |
+| Ba GET | Cùng STAFF gọi `GET /api/v1/orders/{id-own}` → **200**. ADMIN/MANAGER gọi `GET /api/v1/orders/{id-other}` → **200** để chứng minh phiếu tồn tại. Chính STAFF gọi cùng `id-other` → **404**. Giữ ID, JWT và tham chiếu fixture trong cấu hình private. Control khác 200 thì chưa kết luận scope. Nếu STAFF đọc được phiếu ngoài quyền, dừng cutover và báo Owner. |
+| Cleanup và recovery | Ưu tiên giữ hai phiếu `PENDING` đến hết 06M trong thời hạn Owner duyệt. Sau khi có đủ bằng chứng hoặc hết hạn lưu, nếu được duyệt cleanup, ADMIN/MANAGER từ chối đúng hai phiếu còn `PENDING` qua `POST /api/v1/orders/{id}/review` với `approve:false` và khóa idempotency riêng cho mỗi phiếu. Source chuyển sang `CANCELLED`, ghi metadata idempotency, giữ phiếu/dòng/mã và không chạm reservation/ledger. Kiểm lại trạng thái, actual, reservation/ledger và tồn, dừng nếu có sai lệch. Nếu cần hard delete, trình riêng SQL, backup, FK/audit, tác động và recovery. |
+
+**Tái sử dụng cho TASK-06M:** giữ hai phiếu/dòng và role test trên cùng project, xác nhận owner/trạng thái trước cửa sổ và kiểm lại sau SQL004. Bằng chứng 06M cần đối chứng qua Direct API đã siết cho cả phiếu và dòng, cùng Nest. STAFF đọc được phiếu/dòng của mình và không thấy phiếu/dòng ngoài scope; ADMIN/MANAGER đọc được đối chứng theo role. Quyền kiểm sau SQL004 thuộc phê duyệt riêng. Nếu lịch 06M vượt thời hạn giữ, Owner quyết định gia hạn hoặc kết thúc fixture. [06G1](TASK-06G1-DIRECT-API-SECURITY-READINESS.md) · [Runbook SQL004](PRODUCTION-RLS-004-ROLLOUT.md)
+
+**Nội dung chờ Owner duyệt:** chọn cặp hiện có hoặc cho phép tạo đúng hai nháp, chỉ định sản phẩm test và hai role test, operator/cửa sổ, đối chiếu chỉ đọc và backup/recovery phù hợp. Chốt giữ đến 06M hay cleanup sớm, thời hạn và người thực thi. Phạm vi ghi đề xuất chỉ qua Nest; không có SQL ghi. Việc từ chối hai phiếu để cleanup cần được duyệt rõ hoặc duyệt riêng sau 06M. Giữ JWT, mật khẩu và ID ngoài chat.
 
 ### JWT hết hạn và route POST legacy
 
@@ -107,4 +125,4 @@ try {
 
 - **POST legacy:** giữ **PASS về đăng ký route** nhờ Git và OpenAPI Live, **NOT TESTED** cho POST trực tiếp production. HTTP 404 đã được cover bằng STAFF trong E2E cô lập. Nếu cần thêm bằng chứng runtime, tìm startup log Nest xác nhận các route AI hiện hành được map và không có `POST /api/v1/ai/create-draft`. Dùng bằng chứng đó và bài test cô lập, tránh thử POST vào endpoint từng tạo phiếu. [HTTP E2E](../backend/test/production-auth.e2e-spec.ts)
 
-Follow-up này rà hồ sơ và chuẩn bị handoff, không gọi lại production hoặc Gemini. Dừng tại TASK-06J2 khi chờ kết quả Owner. [Checkpoint](PROJECT-COMPLETION-CHECKPOINT.md)
+Follow-up này ghi nhận log Owner và trình phương án dữ liệu đối chứng. Dừng tại TASK-06J2 khi chờ Owner duyệt fixture. Client cutover vẫn NO-GO đến khi ca scope STAFF qua Nest có đủ đối chứng. [Checkpoint](PROJECT-COMPLETION-CHECKPOINT.md)
