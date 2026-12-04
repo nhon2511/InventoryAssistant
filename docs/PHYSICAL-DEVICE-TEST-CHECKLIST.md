@@ -14,6 +14,7 @@ thiết bị, dùng bản build được chỉ định và dữ liệu synthetic
 | Voice Input và micro Android (06E1) | Đọc câu tiếng Việt synthetic và đối chiếu chữ có dấu. Thử cấp quyền, từ chối vĩnh viễn và cấp lại trong Settings. Kiểm dừng, hủy, mất mạng, chuyển màn/về nền/resume, trạng thái micro và sửa văn bản trước khi gửi. |
 | Voice vào nghiệp vụ AI (06E2) | Trên thiết bị thật, đọc câu synthetic hỏi tồn, nhập hoặc xuất. Sửa transcript trước khi gửi và kiểm thử gửi lặp khi AI đang xử lý. Hủy một lượt nhận diện và một bản xem trước. Kiểm dữ liệu còn phục hồi được khi AI lỗi. Dùng tài khoản và catalog thử nghiệm. |
 | Câu tiếng Việt đầy đủ (06E3) | Đọc “Kiểm tra tồn kho cà phê” liền mạch. So sánh câu đã nói với ô nhập sau khi micro kết thúc và kiểm tra dấu tiếng Việt. Nếu kết quả thiếu từ, thử lại cùng câu và ghi rõ từ bị thiếu, cách kết thúc phiên (tự dừng hoặc bấm Dừng) và kết nối mạng. Giữ nội dung ở ô nhập để xác minh chưa gửi. |
+| Android release runtime (06F2) | Dùng APK Release ký nội bộ với đích HTTPS thử nghiệm đã duyệt. Ghi SHA-256 và signer. Kiểm cold start, khôi phục phiên, logout, Back/keyboard/background, camera preview và quét nhãn Barcode/QR thật synthetic, OCR ảnh từ thư viện và câu nói tiếng Việt đầy đủ. Ghi crash, ANR hoặc lỗi plugin nếu có. |
 
 Khi thực hiện mỗi ca, ghi ngày, model điện thoại, phiên bản Android, commit,
 loại bản build, dữ liệu mẫu, bước tái hiện và kết quả thực tế. Chỉ đổi sang

@@ -2,6 +2,20 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06F2 — Android Release Runtime Validation
+
+- **HEAD kiểm thử** `d881710` cộng bản sửa R8 giữ constructor registrar
+  ML Kit. Checkpoint trước khi sửa `c0d4a12`.
+- **PASS** APK 06F1 khởi động offline. APK HTTPS Local riêng đạt Auth,
+  khôi phục phiên, logout, loading/Back, đọc tồn và mở form nhập/xuất,
+  AI fixture, camera preview, tra mã thủ công, OCR ảnh và Voice im lặng.
+  R8 giữ đủ bốn registrar, không thấy lỗi reflection, crash hoặc ANR
+  trong regression sau sửa.
+- **BLOCKED** Quét QR từ virtual scene chưa cho kết quả. **NOT TESTED**
+  Transcript dương tính, Gemini live và lưu/hoàn tất phiếu trong smoke
+  này. **DEFERRED — PHYSICAL DEVICE TEST** theo checklist bàn giao.
+- **Điểm dừng** TASK-06F2. [Artifact, SHA-256 và kết quả](TASK-06F2-ANDROID-RELEASE-RUNTIME-VALIDATION.md)
+
 ## TASK-06F2 — Xác minh APK offline và chuẩn bị APK Local
 
 - **HEAD kiểm thử** `d881710`. APK 06F1 build từ `4b00eae`.
