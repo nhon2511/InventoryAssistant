@@ -2,6 +2,16 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E1 — Android nhận diện dịch vụ giọng nói
+
+- **HEAD trước micro-task** `d29dcdb`. Manifest đã có `RECORD_AUDIO`
+  và `INTERNET`. Bổ sung query `android.speech.RecognitionService` cho
+  Android 11+ theo yêu cầu plugin.
+- **Kiểm tra** XML manifest và dịch vụ Android đã đăng ký trên
+  `medium_phone`. Chưa xác minh phiên nhận diện từ ứng dụng.
+- **Bước tiếp theo trong 06E1** Kiểm trạng thái phiên, lỗi và kết quả
+  có thể sửa. Sau đó kiểm trên emulator hiện có.
+
 ## TASK-06D3 — CI Regression Recovery
 
 - **HEAD** Baseline `e275f5f`. Bản sửa fixture `fd3c80b` và Barcode
