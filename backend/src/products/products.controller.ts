@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,6 +26,7 @@ import { JwtAuthenticationGuard } from '../auth/authentication.guard.js';
 import { RequireTrustedRoles, TrustedRolesGuard } from '../auth/trusted-roles.guard.js';
 import {
   CreateProductDto,
+  ProductBarcodeQueryDto,
   ProductParamsDto,
   ProductResponseDto,
   UpdateProductDto,
@@ -44,6 +46,14 @@ export class ProductsController {
   @ApiUnauthorizedResponse({ description: 'Token không hợp lệ.' })
   async findAll(): Promise<ProductResponseDto[]> {
     return this.productsService.findAll();
+  }
+
+  @Get('lookup/barcode')
+  @ApiOperation({ summary: 'Tra cứu sản phẩm theo mã Barcode/QR' })
+  @ApiOkResponse({ type: ProductResponseDto })
+  @ApiNotFoundResponse({ description: 'Mã không có trong danh mục sản phẩm.' })
+  async findByBarcode(@Query() query: ProductBarcodeQueryDto): Promise<ProductResponseDto> {
+    return this.productsService.findByBarcode(query.code);
   }
 
   @Get(':id')

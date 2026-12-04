@@ -28,6 +28,12 @@ export class ProductsService {
     return product;
   }
 
+  async findByBarcode(barcode: string) {
+    const product = await this.prisma.product.findUnique({ where: { barcode } });
+    if (!product) throw new NotFoundException('Product barcode not found');
+    return product;
+  }
+
   async create(dto: CreateProductDto) {
     try {
       return await this.prisma.product.create({

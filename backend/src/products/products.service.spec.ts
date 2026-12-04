@@ -72,6 +72,14 @@ describe('ProductsService', () => {
     });
   });
 
+  it('treats a UUID payload as a barcode for explicit barcode lookups', async () => {
+    prisma.product.findUnique.mockResolvedValue(null);
+    await expect(service.findByBarcode(SAMPLE_PRODUCT.id)).rejects.toThrow(NotFoundException);
+    expect(prisma.product.findUnique).toHaveBeenCalledWith({
+      where: { barcode: SAMPLE_PRODUCT.id },
+    });
+  });
+
   describe('create', () => {
     it('creates a product with defaults', async () => {
       prisma.product.create.mockResolvedValue(SAMPLE_PRODUCT);

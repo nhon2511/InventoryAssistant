@@ -11,6 +11,9 @@ import { ProductsController } from '../src/products/products.controller.js';
 import { ProductsService } from '../src/products/products.service.js';
 import { AiAssistantController } from '../src/ai-assistant/ai-assistant.controller.js';
 import { AiAssistantService } from '../src/ai-assistant/ai-assistant.service.js';
+import { OrdersController } from '../src/orders/orders.controller.js';
+import { OrdersService } from '../src/orders/orders.service.js';
+import { OrderConfirmationService } from '../src/inventory-contract/order-confirmation.service.js';
 import { AllExceptionsFilter } from '../src/common/filters/http-exception.filter.js';
 
 // HTTP boundary regression: real guards and database-role resolver, fake ports.
@@ -24,6 +27,16 @@ describe('production auth HTTP classifications', () => {
   const roles = { findUnique: vi.fn() };
   const products = { create: vi.fn(), findAll: vi.fn() };
   const ai = { parseIntent: vi.fn() };
+  const orders = { createDraft: vi.fn() };
+  const draft = {
+    type: 'INBOUND',
+    requestId: '123e4567-e89b-42d3-a456-426614174001',
+    items: [{
+      productId: '123e4567-e89b-42d3-a456-426614174002',
+      locationId: '123e4567-e89b-42d3-a456-426614174003',
+      expectedQuantity: 2,
+    }],
+  };
   const bearer = 'Bearer synthetic.token.signature';
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -31,13 +44,15 @@ describe('production auth HTTP classifications', () => {
     roles.findUnique.mockResolvedValue({ role: 'STAFF' });
     products.create.mockResolvedValue({ id: 'synthetic' });
     const module = await Test.createTestingModule({
-      controllers: [CurrentRoleController, ProductsController, AiAssistantController],
+      controllers: [CurrentRoleController, ProductsController, AiAssistantController, OrdersController],
       providers: [
         { provide: VERIFIED_PRINCIPAL_PROVIDER, useValue: new DatabaseBackedPrincipalProvider(
           jwt as unknown as SupabasePrincipalProvider,
           { trustedUserRole: roles } as unknown as PrismaService) },
         { provide: ProductsService, useValue: products },
         { provide: AiAssistantService, useValue: ai },
+        { provide: OrdersService, useValue: orders },
+        { provide: OrderConfirmationService, useValue: {} },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -96,5 +111,42 @@ describe('production auth HTTP classifications', () => {
     const r = await request(app.getHttpServer()).get('/api/v1/products').set('Authorization', bearer).expect(500);
     expect(r.body.message).toBe('Internal server error');
     expect(JSON.stringify(r.body)).not.toContain('private');
+  });
+  it('returns 404 for the retired AI draft route with a valid STAFF token', async () => {
+    await request(app.getHttpServer()).post('/api/v1/ai/create-draft')
+      .set('Authorization', bearer)
+      .send({ type: 'INBOUND', product_name: 'Synthetic', quantity: '2' }).expect(404);
+    expect(orders.createDraft).not.toHaveBeenCalled();
+    expect(ai.parseIntent).not.toHaveBeenCalled();
+  });
+  it('does not create order drafts without a verified JWT', async () => {
+    await request(app.getHttpServer()).post('/api/v1/orders/draft')
+      .send(draft).expect(401);
+    expect(orders.createDraft).not.toHaveBeenCalled();
+  });
+  it('does not accept a forged JWT for an order draft', async () => {
+    jwt.verifyAccessToken.mockRejectedValue(new Error('private forged token detail'));
+    const r=await request(app.getHttpServer()).post('/api/v1/orders/draft').set('Authorization',bearer)
+      .send(draft).expect(401);
+    expect(orders.createDraft).not.toHaveBeenCalled();
+    expect(JSON.stringify(r.body)).not.toContain('private');
+  });
+  it('rejects client actor approval and completion fields before creating an order draft', async () => {
+    await request(app.getHttpServer()).post('/api/v1/orders/draft').set('Authorization',bearer)
+      .send({ ...draft, createdBy: 'forged', approvedBy: 'forged', status: 'COMPLETED' }).expect(400);
+    expect(orders.createDraft).not.toHaveBeenCalled();
+  });
+  it('does not write an order draft when role authority is unavailable', async () => {
+    roles.findUnique.mockRejectedValue(new Error('private database detail'));
+    await request(app.getHttpServer()).post('/api/v1/orders/draft').set('Authorization',bearer)
+      .send(draft).expect(503);
+    expect(orders.createDraft).not.toHaveBeenCalled();
+  });
+  it.each(['ADMIN','MANAGER','STAFF'])('binds %s order draft to the verified actor', async role => {
+    roles.findUnique.mockResolvedValue({role});
+    orders.createDraft.mockResolvedValue({ id: draft.requestId, status: 'PENDING' });
+    await request(app.getHttpServer()).post('/api/v1/orders/draft').set('Authorization',bearer)
+      .send(draft).expect(201);
+    expect(orders.createDraft).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(draft),identity.subjectId);
   });
 });

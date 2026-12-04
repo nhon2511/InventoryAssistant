@@ -1,0 +1,8 @@
+{
+  "name": "inventoryassistant-local-test-tooling",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "supabase": "3.4.0"
+  }
+}

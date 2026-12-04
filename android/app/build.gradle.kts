@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val releaseKeyFile = rootProject.file("key.properties")
+val releaseKey = if (releaseKeyFile.isFile) {
+    Properties().apply { releaseKeyFile.inputStream().use { load(it) } }
+} else {
+    null
 }
 
 android {
@@ -29,11 +38,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        releaseKey?.let { properties ->
+            create("release") {
+                fun required(name: String): String =
+                    properties.getProperty(name)?.takeIf { it.isNotBlank() }
+                        ?: error("Missing Android release signing property: $name")
+
+                storeFile = rootProject.file(required("storeFile"))
+                storePassword = required("storePassword")
+                keyAlias = required("keyAlias")
+                keyPassword = required("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Build unsigned when an operator has not supplied a release key.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }
@@ -42,6 +65,15 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    // The Flutter OCR plugin declares these scripts as compileOnly, but its
+    // Android recognizer references them at runtime. Match the plugin's ML Kit version.
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
 }
 
 flutter {

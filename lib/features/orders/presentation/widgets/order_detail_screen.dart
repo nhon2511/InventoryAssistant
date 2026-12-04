@@ -154,7 +154,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Trạng thái: ${orderStatusLabel(order.status)}\nNgười tạo: ${order.createdBy ?? "Chưa cung cấp"}\nNgười duyệt: ${order.approvedBy ?? "Chưa có"}\nNgày tạo: ${order.createdAt == null ? "Chưa cung cấp" : DateFormat("dd/MM/yyyy HH:mm").format(order.createdAt!)}',
+                'Trạng thái: ${orderStatusLabel(order.status)}\nNgười tạo: ${order.createdBy ?? "Chưa cung cấp"}\nNgười duyệt: ${order.approvedBy ?? "Chưa có"}\nNgày tạo: ${order.createdAt == null ? "Chưa cung cấp" : DateFormat("dd/MM/yyyy HH:mm").format(order.createdAt!.toLocal())}',
               ),
               if (order.note?.isNotEmpty ?? false)
                 Padding(
@@ -256,7 +256,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                     setState(() => busy = false);
                                     ref
                                       ..invalidate(orderDetailProvider(key))
-                                      ..invalidate(ordersProvider(widget.type));
+                                      ..invalidate(ordersProvider(widget.type))
+                                      ..invalidate(stockSnapshotProvider)
+                                      ..invalidate(stockOverviewItemsProvider)
+                                      ..invalidate(productStockProvider);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
@@ -505,7 +508,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
-                                ..invalidate(stockOverviewItemsProvider);
+                                ..invalidate(stockOverviewItemsProvider)
+                                ..invalidate(productStockProvider);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
@@ -566,7 +570,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
-                                ..invalidate(stockOverviewItemsProvider);
+                                ..invalidate(stockOverviewItemsProvider)
+                                ..invalidate(productStockProvider);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(

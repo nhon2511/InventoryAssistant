@@ -39,7 +39,10 @@ class _FailedSave extends PreviewRepository {
   }) async {
     saves++;
     return const Left(
-      ServerFailure(message: 'Không thể lưu phiếu. Vui lòng thử lại.'),
+      ServerFailure(
+        message: 'Không thể lưu phiếu. Vui lòng thử lại.',
+        statusCode: 400,
+      ),
     );
   }
 }
@@ -213,16 +216,26 @@ void main() {
     await tester.tap(find.text('Xác nhận lưu nháp'));
     await tester.pump();
     expect(find.text('Đang lưu...'), findsOneWidget);
-    final button = tester.widget<FilledButton>(
-      find.byWidgetPredicate((w) => w is FilledButton),
-    );
-    expect(button.onPressed, isNull);
+    final savingButton = find.widgetWithText(FilledButton, 'Đang lưu...');
+    expect(tester.widget<FilledButton>(savingButton).onPressed, isNull);
+    await tester.tap(savingButton, warnIfMissed: false);
+    await tester.pump();
     expect(repository.saves, 1);
     repository.result.complete(
-      const Left(ServerFailure(message: 'Không thể lưu phiếu.')),
+      const Left(
+        ServerFailure(message: 'Không thể lưu phiếu.', statusCode: 400),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Xác nhận lưu nháp'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Xác nhận lưu nháp'),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
   testWidgets('inbound loading, localized error and retry recover results', (
     tester,
@@ -272,10 +285,9 @@ void main() {
     await tester.tap(find.text('Xác nhận lưu nháp'));
     await tester.pumpAndSettle();
     expect(repository.saves, 1);
-    await tester.scrollUntilVisible(
-      find.text('Không thể lưu phiếu. Vui lòng thử lại.'),
-      200,
-      scrollable: find.byType(Scrollable).first,
+    expect(
+      find.text('Không thể lưu phiếu. Vui lòng thử lại.').hitTestable(),
+      findsOneWidget,
     );
     expect(repository.saves, 1);
     expect(repository.orders.length, 3);

@@ -1,4 +1,6 @@
+import 'package:flutter/painting.dart';
 import 'package:smart_wms/core/services/image_ocr_platform_stub.dart'
+    if (dart.library.io) 'package:smart_wms/core/services/image_ocr_platform_io.dart'
     if (dart.library.js_interop) 'package:smart_wms/core/services/image_ocr_platform_web.dart'
     as platform;
 
@@ -20,3 +22,8 @@ abstract interface class ImageOcrService {
 }
 
 ImageOcrService createImageOcrService() => platform.createImageOcrService();
+
+bool get supportsImageOcr => platform.supportsImageOcr;
+
+ImageProvider<Object> imageOcrPreview(String url) =>
+    platform.imageOcrPreview(url);

@@ -72,6 +72,7 @@ class AiChatController extends _$AiChatController {
           state = state.copyWith(
             messages: [...state.messages, msg],
             isProcessing: false,
+            lastFailedText: userText,
           );
           return;
         }
@@ -79,11 +80,11 @@ class AiChatController extends _$AiChatController {
         // Step 2: Execute action based on intent.
         switch (intent.intent) {
           case 'query_stock':
-            await _handleQueryStock(intent.entities);
+            await _handleQueryStock(intent.entities, userText);
           case 'create_order':
           case 'create_inbound_draft':
           case 'create_outbound_draft':
-            await _handleCreateOrder(intent.entities);
+            await _handleCreateOrder(intent.entities, userText);
           default:
             final msg = ChatMessage(
               role: ChatRole.assistant,
@@ -95,16 +96,20 @@ class AiChatController extends _$AiChatController {
             state = state.copyWith(
               messages: [...state.messages, msg],
               isProcessing: false,
+              lastFailedText: userText,
             );
         }
       },
     );
   }
 
-  Future<void> _handleQueryStock(Map<String, String> entities) async {
+  Future<void> _handleQueryStock(
+    Map<String, String> entities,
+    String userText,
+  ) async {
     final result = await _queryStock(entities);
     final content = result.fold(
-      (failure) => 'Lỗi khi truy vấn: ${failure.message}',
+      (failure) => 'Lỗi khi truy vấn: ${_localizedFailure(failure)}',
       (answer) => answer,
     );
 
@@ -116,10 +121,14 @@ class AiChatController extends _$AiChatController {
     state = state.copyWith(
       messages: [...state.messages, msg],
       isProcessing: false,
+      lastFailedText: result.isLeft() ? userText : null,
     );
   }
 
-  Future<void> _handleCreateOrder(Map<String, String> entities) async {
+  Future<void> _handleCreateOrder(
+    Map<String, String> entities,
+    String userText,
+  ) async {
     final result = await _createDraftOrder(entities);
     result.fold(
       (failure) {
@@ -133,6 +142,7 @@ class AiChatController extends _$AiChatController {
           messages: [...state.messages, msg],
           isProcessing: false,
           error: message,
+          lastFailedText: userText,
         );
       },
       (draft) {

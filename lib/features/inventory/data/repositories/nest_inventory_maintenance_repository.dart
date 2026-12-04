@@ -19,7 +19,7 @@ class NestInventoryMaintenanceRepository
     try {
       return Right((await source.saveProduct(product)).toEntity());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -28,7 +28,7 @@ class NestInventoryMaintenanceRepository
     try {
       return Right((await source.saveLocation(location)).toEntity());
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -38,7 +38,7 @@ class NestInventoryMaintenanceRepository
       await source.deleteProduct(id);
       return const Right(null);
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 
@@ -48,7 +48,7 @@ class NestInventoryMaintenanceRepository
       await source.deleteLocation(id);
       return const Right(null);
     } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     }
   }
 }

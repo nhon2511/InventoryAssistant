@@ -1,0 +1,64 @@
+name: Business Database Integration
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/business-db.yml']
+  pull_request:
+    paths: ['backend/**', 'scripts/test-environment/**', '.github/workflows/business-db.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WMS_TEST_RLS_APPROVED: 0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix test-environment/tooling
+      - run: npm ci --prefix backend
+      - run: npm --prefix backend run prisma:generate
+        env:
+          DATABASE_URL: postgresql://synthetic:synthetic@127.0.0.1:55422/postgres
+          DIRECT_URL: postgresql://synthetic:synthetic@127.0.0.1:55422/postgres
+      - run: npm --prefix backend run build
+      - run: node scripts/test-environment/control.mjs start
+      - run: node scripts/test-environment/bootstrap.mjs
+      - run: node scripts/test-environment/seed.mjs
+      - run: node scripts/test-environment/apply-rls.mjs
+      - name: Start local backend
+        run: node scripts/test-environment/backend.mjs > test-environment/runtime/.env.backend.log 2>&1 &
+      - name: Wait for real readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            if node scripts/test-environment/health.mjs; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Business API and PostgreSQL assertions
+        run: node scripts/test-environment/business-e2e.mjs
+      - name: Direct API RLS and JWT boundaries
+        if: success() || failure()
+        run: node scripts/test-environment/rls-e2e.mjs
+      - name: Auth login refresh and logout for three roles
+        run: node scripts/test-environment/auth-session-e2e.mjs
+      - name: Seed synthetic demo fixtures and verify repeat
+        run: |
+          node scripts/test-environment/demo-seed.mjs
+          node scripts/test-environment/demo-seed.mjs
+      - name: Export sanitized results
+        if: always()
+        run: node scripts/test-environment/export-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-business-evidence-${{ github.sha }}
+          path: test-environment/evidence/*.json
+          retention-days: 7
+      - name: Stop only owned local stack
+        if: always()
+        run: node scripts/test-environment/control.mjs stop

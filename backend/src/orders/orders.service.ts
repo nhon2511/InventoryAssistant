@@ -7,8 +7,9 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OrderTypeEnum, type OrderQueryDto } from './dto/order-query.dto.js';
 import type { CreateOrderDraftDto } from './dto/create-order-draft.dto.js';
-import { PrismaInventoryTransactionPort } from '../inventory-contract/prisma-inventory-transaction.adapter.js';
+import { PrismaInventoryTransactionPort, isRetryableTransactionError } from '../inventory-contract/prisma-inventory-transaction.adapter.js';
 import { decideClaim, requestFingerprint, type JsonValue } from '../inventory-contract/inventory-command.contract.js';
+import { expandFefoLines, expiredLot, warehouseDate, type FefoStock } from '../inventory-contract/fefo-allocation.js';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -88,6 +89,9 @@ export class OrdersService {
 
   async createDraft(dto: CreateOrderDraftDto, actorId: string | null) {
     if (!actorId) throw new ConflictException('Verified actor required');
+    const usesFefo = dto.items.some(item => item.allocationMode === 'FEFO');
+    if (usesFefo && dto.type !== OrderTypeEnum.OUTBOUND)
+      throw new ConflictException('FEFO is only available for outbound requests');
     const existing = await this.prisma.warehouseOrder.findUnique({
       where: { id: dto.requestId },
       include: { items: true },
@@ -129,9 +133,13 @@ export class OrdersService {
           }
         }
 
+        const allocatedItems = usesFefo ? await this.expandFefoDraft(tx, dto) : dto.items;
         // 3. Generate standard orderCode: INB-YYYYMM-XXXX or OUTB-YYYYMM-XXXX
         const now = new Date();
         const prefix = `${dto.type === OrderTypeEnum.INBOUND ? 'INB' : 'OUTB'}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+        // Different FEFO stock pools can draft concurrently. Serialize the shared
+        // monthly number before reading it so distinct requests cannot collide.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`warehouse-order-code:${prefix}`},0))::text`;
         const lastOrder = await tx.warehouseOrder.findFirst({
           where: { orderCode: { startsWith: prefix } },
           orderBy: { orderCode: 'desc' },
@@ -149,7 +157,7 @@ export class OrdersService {
         const orderCode = `${prefix}-${String(nextSeq).padStart(4, '0')}`;
 
         // 4. Create the draft order and its line items atomically
-        return tx.warehouseOrder.create({
+        const order = await tx.warehouseOrder.create({
           data: {
             id: dto.requestId,
             orderCode,
@@ -158,7 +166,7 @@ export class OrdersService {
             createdBy: actorId,
             note: dto.note ?? null,
             items: {
-              create: dto.items.map((item) => ({
+              create: allocatedItems.map((item) => ({
                 productId: item.productId,
                 locationId: item.locationId ?? null,
                 expectedQuantity: item.expectedQuantity,
@@ -194,6 +202,14 @@ export class OrdersService {
             },
           },
         });
+        if (usesFefo) {
+          await tx.idempotencyKey.create({ data: {
+            scopeId: actorId, key: `fefo-draft:${dto.requestId}`, httpMethod: 'POST', requestPath: '/orders/draft/fefo',
+            requestHash: this.draftHash(dto), processingStatus: 'completed', statusCode: 201,
+            response: { orderId: order.id }, expiresAt: new Date(Date.now() + 86400000),
+          } });
+        }
+        return order;
       });
     } catch (error) {
       if (
@@ -211,6 +227,14 @@ export class OrdersService {
 
   private async replayDraft(dto: CreateOrderDraftDto, actorId: string) {
     const order = await this.findById(dto.requestId);
+    const allocationClaim = await this.prisma.idempotencyKey.findUnique({
+      where: { scopeId_key: { scopeId: actorId, key: `fefo-draft:${dto.requestId}` } },
+    });
+    if (allocationClaim || dto.items.some(item => item.allocationMode === 'FEFO')) {
+      if (!allocationClaim || order.createdBy !== actorId || allocationClaim.requestHash !== this.draftHash(dto))
+        throw new ConflictException('Request ID already used for a different draft');
+      return order;
+    }
     const normalize = (
       items: Array<{
         productId: string;
@@ -245,6 +269,35 @@ export class OrdersService {
       );
     }
     return order;
+  }
+
+  private draftHash(dto: CreateOrderDraftDto): string {
+    return requestFingerprint('POST', '/orders/draft/fefo', {
+      type: dto.type, note: dto.note ?? null,
+      items: dto.items.map(item => JSON.stringify([item.productId,item.locationId ?? null,
+        item.expectedQuantity,item.allocationMode ?? 'MANUAL',item.lotNumber ?? null,
+        item.expiryDate ? new Date(item.expiryDate).toISOString().slice(0,10) : null])).sort(),
+    });
+  }
+
+  private async expandFefoDraft(tx: Prisma.TransactionClient, dto: CreateOrderDraftDto) {
+    const pairs = [...new Map(dto.items.filter(item => item.allocationMode === 'FEFO')
+      .map(item => [`${item.productId}:${item.locationId}`, item] as const)).entries()]
+      .sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
+    const stocks: FefoStock[] = [];
+    for (const [, item] of pairs) {
+      if (!item.locationId) throw new ConflictException('FEFO requires a warehouse location');
+      // Same advisory key as movements/confirmation; no SKIP LOCKED, which could
+      // otherwise choose a later LOT merely because an earlier LOT is locked.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${item.productId}:${item.locationId}`},0))::text`;
+      stocks.push(...await tx.$queryRaw<FefoStock[]>`
+        SELECT id,product_id AS "productId",location_id AS "locationId",lot_number AS "lotNumber",
+          expiry_date AS "expiryDate",quantity_on_hand AS "quantityOnHand",quantity_reserved AS "quantityReserved"
+        FROM public.inventory_items WHERE product_id=${item.productId}::uuid AND location_id=${item.locationId}::uuid
+        ORDER BY id FOR UPDATE`);
+    }
+    try { return expandFefoLines(dto.items,stocks,warehouseDate(new Date())); }
+    catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'FEFO allocation failed'); }
   }
 
   async reviewOrder(id: string, approve: boolean, actorId: string, idempotencyKey: string) {
@@ -287,6 +340,8 @@ export class OrdersService {
               throw new ConflictException('Inventory identity is missing or ambiguous.');
             }
             const item = inventory[0];
+            if (expiredLot(item.expiryDate,warehouseDate(new Date())))
+              throw new ConflictException('Expired LOT cannot be reserved');
             const nextReserved = item.quantityReserved + line.quantity;
             if (nextReserved > item.quantityOnHand || nextReserved > 2147483647) {
               throw new ConflictException('Insufficient available stock to reserve order.');
@@ -409,6 +464,10 @@ export class OrdersService {
         response: { orderId: order.id, action } as JsonValue,
       });
       return order.id;
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 2000, timeout: 10000 });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 2000, timeout: 10000 }).catch((error: unknown) => {
+      if (isRetryableTransactionError(error))
+        throw new ConflictException('Concurrent order state changed; retry with the same idempotency key');
+      throw error;
+    });
   }
 }

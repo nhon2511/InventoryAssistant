@@ -1,0 +1,56 @@
+{
+  "localOnly": true,
+  "postgresMajor": 17,
+  "rlsTables": 12,
+  "health": {
+    "auth": 200,
+    "jwks": 200,
+    "readiness": 200
+  },
+  "tests": {
+    "guard": 25,
+    "backendUnit": 241,
+    "httpE2e": 28,
+    "flutter": 170,
+    "businessPassed": 88,
+    "businessChecks": 89,
+    "knownCapabilityGaps": [
+      "automatic FEFO"
+    ],
+    "rls": 31,
+    "playwright": 23
+  },
+  "preservation": {
+    "originalModifiedOrUntracked": 95,
+    "filesHashed": 138,
+    "oldContainers": 8,
+    "oldVolumes": 8,
+    "oldNetworks": 6
+  },
+  "aiRuntime": {
+    "event": "ai_runtime_configuration",
+    "model": "gemini-3.5-flash-lite",
+    "configured": false,
+    "attemptTimeoutMs": 4000,
+    "totalGenerationBudgetMs": 9000,
+    "maxAttempts": 2
+  },
+  "audit": {
+    "all": {
+      "info": 0,
+      "low": 3,
+      "moderate": 26,
+      "high": 4,
+      "critical": 0,
+      "total": 33
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 3,
+      "critical": 0,
+      "total": 3
+    }
+  }
+}

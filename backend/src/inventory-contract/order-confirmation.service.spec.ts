@@ -254,6 +254,15 @@ function fixture(role: VerifiedPrincipal['trustedRole'] = 'MANAGER') {
 }
 
 describe('offline order confirmation transaction', () => {
+  it('rolls back outbound completion when a reserved LOT has expired', async () => {
+    const { db, service } = fixture('STAFF');
+    db.lines[0].expiryDate = new Date('2026-11-12');
+    db.inventory[0].expiryDate = new Date('2026-11-12');
+    await expect(service.confirm('token', input())).rejects.toThrow('Invalid expired');
+    expect(db.status).toBe('CONFIRMED');
+    expect(db.balance).toBe(10);
+    expect(db.ledger).toHaveLength(0);
+  });
   it('allows a STAFF creator to complete a confirmed order', async () => {
     const { db, service } = fixture('STAFF');
     await expect(service.confirm('token', input())).resolves.toMatchObject({

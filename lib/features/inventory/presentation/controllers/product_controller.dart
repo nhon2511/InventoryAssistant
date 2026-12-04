@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_wms/core/di/inventory_providers.dart';
+import 'package:smart_wms/core/errors/failure_state_error.dart';
 import 'package:smart_wms/core/usecases/usecase.dart';
 import 'package:smart_wms/features/inventory/domain/entities/product.dart';
 import 'package:smart_wms/features/inventory/domain/usecases/get_all_products_usecase.dart';
@@ -20,7 +21,7 @@ class ProductController extends _$ProductController {
   Future<List<Product>> _fetchProducts() async {
     final result = await _getAllProducts(const NoParams());
     return result.fold(
-      (failure) => throw StateError(failure.message),
+      (failure) => throw FailureStateError(failure),
       (products) => products,
     );
   }

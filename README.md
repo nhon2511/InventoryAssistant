@@ -1,65 +1,57 @@
-# Smart WMS
+# InventoryAssistant — Smart WMS
 
-> Cập nhật 2026-12-01: đã có kiểm thử REST live trên Supabase demo, signup STAFF,
-> audit ADMIN và kiểm kê/ledger/report API. Xem [tiến độ có bằng chứng](docs/DELIVERY_PROGRESS_20261201.md)
-> và [hướng dẫn chạy/bàn giao local](docs/LOCAL_DEMO_GUIDE.md). Các trạng thái offline
-> bên dưới phản ánh phạm vi kiểm chứng trước đợt cập nhật này; chưa tuyên bố đồ án hoàn tất.
+Ứng dụng quản lý kho đồ án: Flutter Web/Mobile, Riverpod/GoRouter, NestJS REST,
+Prisma và Supabase PostgreSQL/Auth. Hướng tới **v1.0.0**, chưa publish release/tag
+và chưa xác nhận Production Ready.
 
-Flutter Android/Web dùng Supabase Auth để lấy phiên đăng nhập và gửi Bearer JWT tới NestJS cho danh mục, tồn kho và phiếu nhập/xuất. Xem [kiến trúc](docs/system-architecture.md), [contract](docs/frontend-backend-contracts.md) và [nghiệm thu CP8](docs/audits/CP8_ACCEPTANCE_2026-11-27.md).
+## Nghiệp vụ
 
-## Trạng thái kiểm chứng
+Supabase Auth cấp JWT; client gửi JWT tới Nest cho danh mục, nhập/xuất,
+reservation, LOT/HSD và FEFO, kiểm kê, ledger, dashboard và báo cáo. AI hỗ trợ
+hiểu tiếng Việt và tạo nháp; duyệt/hoàn tất vẫn theo workflow có phân quyền.
 
-- Flutter và NestJS qua test offline, analyze/lint và build Web JavaScript/APK debug. Đây không phải bằng chứng chạy nghiệp vụ trên PostgreSQL thật.
-- Dashboard đọc snapshot từ NestJS và có nút tải lại; Realtime qua Supabase chưa được xác minh với các transaction NestJS.
-- Báo cáo hiển thị tồn hiện tại và header phiếu trong tập API trả về. Không có báo cáo đầu/cuối kỳ hoặc lịch sử biến động theo ledger.
-- Quét barcode điền số lượng thực tế vào form xác nhận; camera thật trên Android/Web chưa được nghiệm thu. OCR ảnh chạy trên Web; Android có nhập LOT/HSD thủ công. LOT/HSD ở phiếu đã duyệt chỉ là preview vì API confirm không lưu hai trường này.
-- AI production trả lỗi chưa khả dụng: source/deployment và quyền của Edge Function chưa được chứng minh. Voice chỉ chuyển tiếng nói thành text, người dùng tự bấm Gửi.
+## Bắt đầu
 
-## Chạy bản xem trước an toàn
+Flutter stable từ 3.47.0, với Dart thỏa `^3.13.1`. CI dùng Flutter 3.47.1.
 
-Bản preview dùng fixture trong bộ nhớ, không cần Supabase/NestJS. Tài khoản thử: `admin@preview.local`, `manager@preview.local`, `staff@preview.local`; mật khẩu là bất kỳ chuỗi không rỗng. Không dùng kết quả preview làm bằng chứng dữ liệu production.
-
-```powershell
-flutter pub get
-flutter run -d chrome -t lib/main_preview.dart
-```
-
-## Chạy Flutter với backend test/dev riêng
-
-Tạo `.env` cục bộ từ `.env.example`; không commit file này. Chỉ dùng Supabase Auth project đã xác định an toàn và NestJS URL có thể truy cập từ đúng nền tảng. [Hướng dẫn backend](backend/README.md) mô tả phần server. Không dùng project production cho nghiệm thu.
+Đọc [cài đặt cho nhóm](docs/delivery/SETUP.md). Dùng Supabase Local độc lập
+smartwms-business-e2e-01; không dùng production để test ghi. Docker chạy
+PostgreSQL/Auth test; Nest/Flutter chạy trên host. Không ghi đè workspace cũ.
 
 ```powershell
-# Web trên cùng máy với NestJS
-flutter run -d chrome --dart-define=NESTJS_BASE_URL=http://localhost:3000
-
-# Android emulator: 10.0.2.2 trỏ tới máy host
-flutter run -d emulator-5554 --dart-define=NESTJS_BASE_URL=http://10.0.2.2:3000
-
-# Android device: thay hostname bằng địa chỉ LAN/DNS truy cập được từ điện thoại
-flutter run -d <device-id> --dart-define=NESTJS_BASE_URL=https://wms-api.example.test
+npm ci --prefix test-environment/tooling
+npm ci --prefix backend
+npm --prefix backend run prisma:generate
+# Kiểm Docker/project/ports; duyệt SQL bootstrap trước lần đầu.
+node scripts/test-environment/control.mjs start
 ```
 
-Backend URL release cần HTTPS; Web cần CORS cho origin của app. Build thành công không xác nhận URL, JWT, role, schema hoặc dữ liệu thật.
+Runbook có đầy đủ bootstrap/seed/RLS/backend/health/stop và cấu hình Flutter.
+Secrets chỉ ở ignored runtime/.env.test, .env.accounts.json; không commit
+service-role, Gemini key, password hoặc backup.
 
-## Quality gates offline
+## Bàn giao
 
-```powershell
-flutter analyze --no-pub
-flutter test --no-pub
-flutter build web --no-pub
-flutter build apk --debug
+| Tài liệu | Nội dung |
+|---|---|
+| [Setup](docs/delivery/SETUP.md) | Cài đặt, Docker, Nest/Flutter, Web/Android, checks |
+| [Kiến trúc và ERD](docs/delivery/ARCHITECTURE-ERD.md) | Auth/transactions, models và FK thực tế |
+| [API và phân quyền](docs/delivery/API-RBAC.md) | Endpoints, role/ownership, status/idempotency |
+| [Demo và nghiệm thu](docs/delivery/DEMO-ACCEPTANCE.md) | Seed giả, kịch bản ba role, checklist |
+| [Client cutover](docs/CLIENT-CUTOVER-04.md) | Direct API inventory, Web/Mobile, legacy clients |
+| [Restore rehearsal](docs/RESTORE-REHEARSAL-04.md) | Restore thực, integrity, retention và giới hạn |
+| [Release notes](docs/releases/v1.0.0.md) | Candidate scope, known issues, rollout/tag approval |
+| [Hardening](docs/RELEASE-HARDENING-03.md) | Bằng chứng phase trước, giữ nguyên lịch sử |
+| [Final release report](docs/FINAL-RELEASE-04.md) | Readiness, CI/regression, PR và approval còn chờ |
 
-Set-Location backend
-npm run prisma:validate
-npm run prisma:generate
-npm test
-npm run test:e2e
-npm run lint
-npm run build
-```
+## Trạng thái
 
-`test:e2e` hiện dùng mock/offline. Không chạy `test:db` khi chưa có test target riêng, đủ guard theo [B7](docs/audits/TASK-DB-04D_B7_INTEGRATION_READINESS.md), schema canonical được duyệt và kế hoạch reset. Các SQL local trong `supabase/` không mặc nhiên là migration chuẩn.
+Local đã có Business API/PostgreSQL, RLS/JWT, Flutter và Playwright tests thật.
+Unit/HTTP mock không thay thế DB integration. Preview qua main_preview.dart dùng
+fixtures trong bộ nhớ, không chứng minh production.
 
-## Demo
-
-Xem [kịch bản demo CP8](docs/audits/CP8_ACCEPTANCE_2026-11-27.md). Demo preview nên tập trung vào login/role, catalog, form nhiều dòng, validation, scan nhập tay, snapshot, lọc ngày báo cáo và thông báo AI chưa khả dụng. Demo giao dịch thật cần project test đã xác minh và một đợt nghiệm thu riêng.
+Production còn SQL004 chưa apply, Direct API bypass đã xác nhận và3 high npm
+production. Gemini200 không chứng minh model runtime hoặc nguyên nhân503 lịch
+sử. Native camera/OCR, Realtime/Storage và full managed-platform recovery chưa
+được nghiệm thu như core Local Web workflows. Merge/deploy/migration/tag/publish
+chỉ sau Owner phê duyệt riêng.

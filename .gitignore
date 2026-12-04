@@ -3,6 +3,9 @@
 .env.*
 *.env
 !.env.example
+!.env.test.example
+/test-environment/runtime/
+/test-environment/evidence/
 
 # Miscellaneous
 *.class

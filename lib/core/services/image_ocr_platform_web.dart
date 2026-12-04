@@ -1,8 +1,13 @@
 import 'dart:async';
 import 'dart:js_interop';
 
+import 'package:flutter/painting.dart';
 import 'package:smart_wms/core/services/image_ocr_service.dart';
 import 'package:web/web.dart' as web;
+
+const supportsImageOcr = true;
+
+ImageProvider<Object> imageOcrPreview(String url) => NetworkImage(url);
 
 @JS('smartWmsOcr.recognize')
 external JSPromise<JSString> _recognizeImage(

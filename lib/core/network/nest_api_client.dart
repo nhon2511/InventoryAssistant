@@ -4,19 +4,20 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:smart_wms/core/errors/exceptions.dart';
+import 'package:smart_wms/core/network/client_endpoint.dart';
 
 typedef AccessTokenReader = String? Function();
 
 class NestApiClient {
   NestApiClient(this.client, this.readAccessToken, {String? baseUrl})
-    : baseUrl =
-          baseUrl ??
-          const String.fromEnvironment(
-            'NEST_API_BASE_URL',
-            // Keep the legacy alias even when neither build variable is supplied.
-            // ignore: avoid_redundant_argument_values
-            defaultValue: String.fromEnvironment('NESTJS_BASE_URL'),
-          );
+    : baseUrl = baseUrl ?? configuredBaseUrl;
+
+  static const configuredBaseUrl = String.fromEnvironment(
+    'NEST_API_BASE_URL',
+    // Keep the legacy alias even when neither build variable is supplied.
+    // ignore: avoid_redundant_argument_values
+    defaultValue: String.fromEnvironment('NESTJS_BASE_URL'),
+  );
 
   final http.Client client;
   final AccessTokenReader readAccessToken;
@@ -34,11 +35,8 @@ class NestApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    final uri = Uri.tryParse(baseUrl);
-    if (uri == null ||
-        !uri.hasAuthority ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
-        (!kDebugMode && uri.scheme != 'https')) {
+    final uri = parseClientEndpoint(baseUrl, requireHttps: !kDebugMode);
+    if (uri == null) {
       throw const ServerException(
         message: 'Chưa cấu hình địa chỉ máy chủ kho hợp lệ.',
       );

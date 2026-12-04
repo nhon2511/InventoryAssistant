@@ -184,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đưa mã vào phiếu'));
     await tester.pumpAndSettle();
-    final lineTitle = find.text('Dòng 2');
+    final lineTitle = find.text('Dòng 1');
     await tester.scrollUntilVisible(
       lineTitle,
       300,
@@ -210,7 +210,16 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('Hãy chọn vị trí'), findsOneWidget);
+    final location = find.descendant(
+      of: importedLine,
+      matching: find.widgetWithText(
+        DropdownButtonFormField<String>,
+        'Vị trí *',
+      ),
+    );
+    expect(tester.state<FormFieldState<String>>(location).value, isNull);
+    expect(find.text('Dòng 2'), findsNothing);
+    expect(find.textContaining('Kiểm tra vị trí từng dòng'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

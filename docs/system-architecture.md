@@ -1,5 +1,11 @@
 # Smart WMS System Architecture
 
+Current delivery (02/12/2026): business APIs/writes go through NestJS REST and
+Prisma transactions; Supabase owns PostgreSQL/Auth and permitted Direct API
+reads. See [current architecture and physical ERD](delivery/ARCHITECTURE-ERD.md)
+and [client cutover inventory](CLIENT-CUTOVER-04.md). The Clean Architecture
+boundaries below remain in force; this is not a Supabase-only write design.
+
 ## Scope
 
 Smart WMS is a Flutter client backed by Supabase. The application manages authentication, inbound receiving, inventory, outbound picking, scanning/OCR, realtime stock updates, and AI-assisted warehouse queries.

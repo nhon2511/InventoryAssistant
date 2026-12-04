@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
@@ -104,4 +105,13 @@ export class ProductParamsDto {
   @IsString()
   @IsNotEmpty()
   id!: string;
+}
+
+export class ProductBarcodeQueryDto {
+  @ApiProperty({ description: 'Mã Barcode/QR của sản phẩm' })
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  code!: string;
 }

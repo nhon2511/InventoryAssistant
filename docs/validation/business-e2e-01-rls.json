@@ -1,0 +1,159 @@
+{
+  "observedAt": "2026-12-01T13:53:32.258Z",
+  "results": [
+    {
+      "label": "ADMIN catalog read",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN product direct create forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN product direct update forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN product direct delete forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN profile own display update",
+      "status": 204,
+      "pass": true
+    },
+    {
+      "label": "ADMIN profile role escalation forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN internal role registry forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN legacy RPC forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "ADMIN cross-owner order scope",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "ADMIN Nest JWT/DB role",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER catalog read",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER product direct create forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER product direct update forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER product direct delete forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER profile own display update",
+      "status": 204,
+      "pass": true
+    },
+    {
+      "label": "MANAGER profile role escalation forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER internal role registry forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER legacy RPC forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "MANAGER cross-owner order scope",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "MANAGER Nest JWT/DB role",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF catalog read",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF product direct create forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF product direct update forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF product direct delete forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF profile own display update",
+      "status": 204,
+      "pass": true
+    },
+    {
+      "label": "STAFF profile role escalation forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF internal role registry forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF legacy RPC forbidden",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "STAFF cross-owner order scope",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "STAFF Nest JWT/DB role",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "label": "denied writes left product count unchanged",
+      "pass": true
+    }
+  ]
+}

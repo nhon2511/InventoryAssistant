@@ -15,6 +15,12 @@ class NestCatalogDataSource {
     await api.get('/api/v1/products/${Uri.encodeComponent(id)}'),
     ProductModel.fromNestJson,
   );
+  Future<ProductModel> productByBarcode(String barcode) async => _one(
+    await api.get(
+      '/api/v1/products/lookup/barcode?code=${Uri.encodeQueryComponent(barcode)}',
+    ),
+    ProductModel.fromNestJson,
+  );
   Future<List<LocationModel>> locations() async =>
       _list(await api.get('/api/v1/locations'), LocationModel.fromNestJson);
   Future<LocationModel> location(String barcode) async => _one(

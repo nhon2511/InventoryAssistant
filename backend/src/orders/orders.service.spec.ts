@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrderStatusEnum, OrderTypeEnum } from './dto/order-query.dto.js';
 import { OrdersService } from './orders.service.js';
@@ -10,6 +11,7 @@ function makePrisma() {
   const queryRaw = vi.fn(async (parts: TemplateStringsArray) => {
     const statement = parts.join('?');
     if (statement.includes('set_config')) return [{}];
+    if (statement.includes('pg_advisory_xact_lock')) return [];
     if (statement.includes('INSERT INTO public.idempotency_keys')) return [{ scope_id: 'scope' }];
     if (statement.includes('FROM public.warehouse_orders')) return orderLookup();
     throw new Error('Unexpected SQL');
@@ -41,6 +43,7 @@ function makePrisma() {
   };
 
   return {
+    idempotencyKey: { findUnique: vi.fn().mockResolvedValue(null) },
     warehouseOrder,
     product,
     location,
@@ -326,6 +329,22 @@ describe('OrdersService', () => {
         ConflictException,
       );
       expect(prisma.warehouseOrder.create).not.toHaveBeenCalled();
+    });
+
+    it('returns the existing matching draft if a concurrent insert won the same request ID', async () => {
+      const persisted = {
+        ...SAMPLE_ORDER_DETAIL,
+        id: draftDto.requestId,
+        createdBy: 'user-actor-id',
+        note: draftDto.note,
+        items: draftDto.items,
+      };
+      prisma.warehouseOrder.findUnique.mockResolvedValueOnce(null).mockResolvedValue(persisted);
+      prisma.$transaction.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError(
+        'unique request ID', { code: 'P2002', clientVersion: 'test' },
+      ));
+      await expect(service.createDraft(draftDto, 'user-actor-id')).resolves.toEqual(persisted);
+      expect(prisma.$transaction).toHaveBeenCalledOnce();
     });
 
     it('throws NotFoundException when product does not exist', async () => {

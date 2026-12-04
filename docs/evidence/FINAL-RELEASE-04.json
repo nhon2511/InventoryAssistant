@@ -1,0 +1,181 @@
+{
+  "assembledAt": "2026-12-02T03:35:24.035Z",
+  "timezone": "Asia/Saigon",
+  "checkpoint": {
+    "branch": "codex/production-validation-02",
+    "head": "fd4355867a47c78cc2bf40cea3e1e860629dcf95",
+    "pushed": true,
+    "reviewedChangedFiles": 27
+  },
+  "regression": {
+    "backendUnit": {
+      "passed": 258
+    },
+    "httpE2e": {
+      "passed": 40
+    },
+    "flutter": {
+      "passed": 178,
+      "skipped": 0,
+      "analyze": "PASS"
+    },
+    "business": {
+      "observedAt": "2026-12-02T03:01:10.230Z",
+      "total": 135,
+      "passed": 135,
+      "failed": []
+    },
+    "rlsJwt": {
+      "observedAt": "2026-12-02T03:01:12.086Z",
+      "total": 31,
+      "passed": 31,
+      "failed": []
+    },
+    "authSessions": {
+      "observedAt": "2026-12-02T02:45:54.235Z",
+      "total": 15,
+      "passed": 15,
+      "failed": []
+    },
+    "playwright": {
+      "observedAt": "2026-12-02T02:42:18.002Z",
+      "total": 29,
+      "passed": 29,
+      "failed": []
+    },
+    "targetGuards": 25,
+    "restoreTargetGuards": 17,
+    "aiDeterministic": 32,
+    "native": {
+      "scenarios": 1,
+      "roles": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "passed": true,
+      "logLastModifiedAt": "2026-12-02T03:18:58.009Z",
+      "readOnlyAvdStopped": true
+    },
+    "webReleaseBuild": "PASS compile-only HTTPS placeholder",
+    "normalAndroidApk": "PASS debug without test defines"
+  },
+  "restore": {
+    "observedAt": "2026-12-02T02:51:22.917Z",
+    "target": "smartwms-release-restore-04",
+    "network": "none",
+    "publishedPorts": 0,
+    "archiveSha256": "3cd4f045fdf6ef9a5a9ca48d81992f6ba883a01efaa6235c4a222005f6d9c8e8",
+    "sqlSha256": "4555963423be3f9d1c34d786f778d113176134b3da7c1c52e13b45c62ecf5f3d",
+    "restoreManifestSha256": "bf94683f3eac26d2bbd04085d667a36d4ac64228f88b5fbea54b40b719db9fc6",
+    "tablesRoundTripped": 40,
+    "rowMultisetsMatch": true,
+    "businessTables": 13,
+    "triggers": 7,
+    "unvalidatedConstraints": 1,
+    "ownerAclRestored": false,
+    "productionModified": false,
+    "stopped": true,
+    "schemaSha256": "30af1d906ec257405e114e0440a490dc261842d9e5cc279d8628b38b261fc0a6",
+    "privateArchiveBytes": 193334,
+    "inventoryInvariantViolations": 0,
+    "rerunDuringResume": false,
+    "backupAndVolumeDeleted": false
+  },
+  "productionReadOnlySmoke": {
+    "observedAt": "2026-12-02T03:14:10.973Z",
+    "total": 29,
+    "passed": 28,
+    "failed": [
+      {
+        "label": "STAFF Direct API excludes other owners",
+        "status": 200
+      }
+    ]
+  },
+  "audit": {
+    "all": {
+      "info": 0,
+      "low": 3,
+      "moderate": 26,
+      "high": 4,
+      "critical": 0,
+      "total": 33
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 3,
+      "critical": 0,
+      "total": 3
+    }
+  },
+  "githubActions": [
+    {
+      "name": "Backend CI",
+      "id": 46802826974,
+      "sha": "fd4355867a47c78cc2bf40cea3e1e860629dcf95",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46802826974"
+    },
+    {
+      "name": "Business Database Integration",
+      "id": 46802827004,
+      "sha": "fd4355867a47c78cc2bf40cea3e1e860629dcf95",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46802827004"
+    },
+    {
+      "name": "Flutter CI",
+      "id": 46802827026,
+      "sha": "fd4355867a47c78cc2bf40cea3e1e860629dcf95",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46802827026"
+    }
+  ],
+  "pr": {
+    "number": 25,
+    "url": "https://github.com/nhon2511/InventoryAssistant/pull/25",
+    "draft": true,
+    "merged": false
+  },
+  "delivery": {
+    "observedAt": "2026-12-02T03:09:58.995Z",
+    "deliveryLinks": 20,
+    "apiOperations": 32,
+    "prismaModels": 12,
+    "physicalForeignKeys": 18,
+    "reviewedCommits": 20,
+    "finalLocalLinksChecked": 35
+  },
+  "safety": {
+    "originalStatusEntries": 95,
+    "originalFilesCompared": 138,
+    "originalFileChanges": 0,
+    "productionBusinessWrites": 0,
+    "productionSql004Applied": false,
+    "renderEnvironmentChanged": false,
+    "tagCreated": false,
+    "releasePublished": false,
+    "trackedChangedFilesScanned": 116,
+    "credentialValueMatches": 0,
+    "isolatedDefaultPasswordIdentifierOnlyFiles": 21,
+    "localDefaultPasswordScan": "URI/password-assignment context; SQL usernames/identifiers are not credential literals",
+    "protectedContainerVolumeCustomNetworkIdsMissing": 0
+  },
+  "readiness": {
+    "demo": "PASS scoped Local Web and Android core scenario",
+    "release": "PENDING Owner acceptance",
+    "production": "NO-GO"
+  },
+  "blocked": [
+    "production SQL004 approval and client cutover/post-verification",
+    "Gemini runtime evidence after approved deployment; dedicated test key absent",
+    "residual 3 high production / 4 high all; Owner risk decision",
+    "hardware camera OCR voice and iOS acceptance if included in delivery scope"
+  ]
+}

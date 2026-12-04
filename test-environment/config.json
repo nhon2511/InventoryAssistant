@@ -1,0 +1,20 @@
+{
+  "project_id": "smartwms-business-e2e-01",
+  "api": { "enabled": true, "port": 55421, "schemas": ["public"], "extra_search_path": ["public", "extensions"] },
+  "db": { "port": 55422, "shadow_port": 55420, "major_version": 17, "seed": { "enabled": false }, "migrations": { "enabled": false } },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:8181",
+    "additional_redirect_urls": ["http://127.0.0.1:8181"],
+    "jwt_expiry": 3600,
+    "signing_keys_path": "./.env.signing-keys.json",
+    "enable_signup": true,
+    "email": { "enable_signup": true, "enable_confirmations": false }
+  },
+  "local_smtp": { "enabled": true, "port": 55424 },
+  "studio": { "enabled": false, "port": 55423 },
+  "storage": { "enabled": false },
+  "realtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false }
+}

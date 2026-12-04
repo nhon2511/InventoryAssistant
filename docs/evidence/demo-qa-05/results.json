@@ -1,0 +1,3493 @@
+{
+  "exportedAt": "2026-12-02T06:10:45.220Z",
+  "testCodeHead": "0052e7183bdbbc09539bdf8e30adcb514061abb3",
+  "provenance": {
+    "fullWorkflowAppSource": "6ecb920",
+    "localizedReadOnlyViewsAndNormalApkAppSource": "f39c9074f35e34971d7e43ce2e5f0e614c7d0c82",
+    "ai": "MOCK_SDK_NOT_LIVE",
+    "normalApkSha256": "93799a4255fa0f1223be075a9812234a85cfcc6ca47a5803d9e37277ef5ddc86",
+    "noTestDefines": true
+  },
+  "results": {
+    "web-desktop": {
+      "observedAt": "2026-12-02T04:55:02.069Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "prefix": "QA05-DESKTOP-1796187115553",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "registration required-field validation",
+          "status": "PASS"
+        },
+        {
+          "label": "UI signup",
+          "status": "PASS"
+        },
+        {
+          "label": "signup trusted STAFF role",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN login",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "catalog edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog delete HTTP",
+          "status": "PASS",
+          "actual": 204
+        },
+        {
+          "label": "deleted product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "location edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location delete HTTP",
+          "status": "PASS"
+        },
+        {
+          "label": "deleted location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create product HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "product UI/API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create location HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot create catalog",
+          "status": "PASS"
+        },
+        {
+          "label": "empty order validation visible",
+          "status": "PASS"
+        },
+        {
+          "label": "multi LOT inbound HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "two LOTs and dates saved",
+          "status": "PASS"
+        },
+        {
+          "label": "draft inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "draft inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "approved inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "inbound UI/API/DB stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "auto FEFO HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "FEFO selects EARLY10 LATE2",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "outbound draft no reservation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 12,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "approved outbound reserves12 API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 4
+          }
+        },
+        {
+          "label": "outbound stock and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual LOT HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "manual LOT preserved",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 17,
+            "reserved": 0,
+            "ledger": 5
+          }
+        },
+        {
+          "label": "manual stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "stocktake HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "count adjustment and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "count adjustment and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger UI count delta and balance",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "reports rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "AI query via explicit MOCK SDK",
+          "status": "PASS"
+        },
+        {
+          "label": "AI mock draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI assisted draft enters review workflow",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI draft no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approves AI draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI approval no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI approval no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "empty state",
+          "status": "PASS"
+        },
+        {
+          "label": "loading indicator",
+          "status": "PASS"
+        },
+        {
+          "label": "loading resolves",
+          "status": "PASS"
+        },
+        {
+          "label": "network failure has retry",
+          "status": "PASS"
+        },
+        {
+          "label": "network recovery",
+          "status": "PASS"
+        },
+        {
+          "label": "expired session action",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "reconciled-desktop": {
+      "observedAt": "2026-12-02T05:45:53.518Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "prefix": "QA05-DESKTOP-1796190341805",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /products",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /inventory/stock",
+          "status": "PASS"
+        },
+        {
+          "label": "API versus PostgreSQL aggregate",
+          "status": "PASS",
+          "actual": {
+            "skus": 75,
+            "low": 0,
+            "units": {
+              "Pcs": 1979,
+              "hộp": 38
+            }
+          }
+        },
+        {
+          "label": "dashboard SKU and low-stock versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit Pcs",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit hộp",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit Pcs versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit hộp versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "order creation instant versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "order timestamp displays device local time",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly completed FEFO split",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "web-laptop": {
+      "observedAt": "2026-12-02T04:54:52.316Z",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "prefix": "QA05-LAPTOP-1796187115561",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "registration required-field validation",
+          "status": "PASS"
+        },
+        {
+          "label": "UI signup",
+          "status": "PASS"
+        },
+        {
+          "label": "signup trusted STAFF role",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN login",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "catalog edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog delete HTTP",
+          "status": "PASS",
+          "actual": 204
+        },
+        {
+          "label": "deleted product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "location edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location delete HTTP",
+          "status": "PASS"
+        },
+        {
+          "label": "deleted location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create product HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "product UI/API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create location HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot create catalog",
+          "status": "PASS"
+        },
+        {
+          "label": "empty order validation visible",
+          "status": "PASS"
+        },
+        {
+          "label": "multi LOT inbound HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "two LOTs and dates saved",
+          "status": "PASS"
+        },
+        {
+          "label": "draft inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "draft inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "approved inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "inbound UI/API/DB stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "auto FEFO HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "FEFO selects EARLY10 LATE2",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "outbound draft no reservation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 12,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "approved outbound reserves12 API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 4
+          }
+        },
+        {
+          "label": "outbound stock and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual LOT HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "manual LOT preserved",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 17,
+            "reserved": 0,
+            "ledger": 5
+          }
+        },
+        {
+          "label": "manual stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "stocktake HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "count adjustment and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "count adjustment and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger UI count delta and balance",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "reports rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "AI query via explicit MOCK SDK",
+          "status": "PASS"
+        },
+        {
+          "label": "AI mock draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI assisted draft enters review workflow",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI draft no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approves AI draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI approval no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI approval no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "empty state",
+          "status": "PASS"
+        },
+        {
+          "label": "loading indicator",
+          "status": "PASS"
+        },
+        {
+          "label": "loading resolves",
+          "status": "PASS"
+        },
+        {
+          "label": "network failure has retry",
+          "status": "PASS"
+        },
+        {
+          "label": "network recovery",
+          "status": "PASS"
+        },
+        {
+          "label": "expired session action",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "reconciled-laptop": {
+      "observedAt": "2026-12-02T05:45:52.817Z",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "prefix": "QA05-LAPTOP-1796190341796",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /products",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /inventory/stock",
+          "status": "PASS"
+        },
+        {
+          "label": "API versus PostgreSQL aggregate",
+          "status": "PASS",
+          "actual": {
+            "skus": 75,
+            "low": 0,
+            "units": {
+              "Pcs": 1979,
+              "hộp": 38
+            }
+          }
+        },
+        {
+          "label": "dashboard SKU and low-stock versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit Pcs",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit hộp",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit Pcs versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit hộp versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "order creation instant versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "order timestamp displays device local time",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly completed FEFO split",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "web-tablet": {
+      "observedAt": "2026-12-02T04:59:16.965Z",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "prefix": "QA05-TABLET-1796187415420",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "registration required-field validation",
+          "status": "PASS"
+        },
+        {
+          "label": "UI signup",
+          "status": "PASS"
+        },
+        {
+          "label": "signup trusted STAFF role",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN login",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "catalog edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog delete HTTP",
+          "status": "PASS",
+          "actual": 204
+        },
+        {
+          "label": "deleted product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "location edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location delete HTTP",
+          "status": "PASS"
+        },
+        {
+          "label": "deleted location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create product HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "product UI/API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create location HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot create catalog",
+          "status": "PASS"
+        },
+        {
+          "label": "empty order validation visible",
+          "status": "PASS"
+        },
+        {
+          "label": "multi LOT inbound HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "two LOTs and dates saved",
+          "status": "PASS"
+        },
+        {
+          "label": "draft inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "draft inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "approved inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "inbound UI/API/DB stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "auto FEFO HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "FEFO selects EARLY10 LATE2",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "outbound draft no reservation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 12,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "approved outbound reserves12 API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 4
+          }
+        },
+        {
+          "label": "outbound stock and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual LOT HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "manual LOT preserved",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 17,
+            "reserved": 0,
+            "ledger": 5
+          }
+        },
+        {
+          "label": "manual stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "stocktake HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "count adjustment and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "count adjustment and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger UI count delta and balance",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "reports rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "AI query via explicit MOCK SDK",
+          "status": "PASS"
+        },
+        {
+          "label": "AI mock draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI assisted draft enters review workflow",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI draft no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approves AI draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI approval no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI approval no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "empty state",
+          "status": "PASS"
+        },
+        {
+          "label": "loading indicator",
+          "status": "PASS"
+        },
+        {
+          "label": "loading resolves",
+          "status": "PASS"
+        },
+        {
+          "label": "network failure has retry",
+          "status": "PASS"
+        },
+        {
+          "label": "network recovery",
+          "status": "PASS"
+        },
+        {
+          "label": "expired session action",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "reconciled-tablet": {
+      "observedAt": "2026-12-02T05:45:53.437Z",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "prefix": "QA05-TABLET-1796190341807",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /products",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /inventory/stock",
+          "status": "PASS"
+        },
+        {
+          "label": "API versus PostgreSQL aggregate",
+          "status": "PASS",
+          "actual": {
+            "skus": 75,
+            "low": 0,
+            "units": {
+              "Pcs": 1979,
+              "hộp": 38
+            }
+          }
+        },
+        {
+          "label": "dashboard SKU and low-stock versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit Pcs",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit hộp",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit Pcs versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit hộp versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "order creation instant versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "order timestamp displays device local time",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly completed FEFO split",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "web-mobile": {
+      "observedAt": "2026-12-02T04:54:50.579Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "prefix": "QA05-MOBILE-1796187115569",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "registration required-field validation",
+          "status": "PASS"
+        },
+        {
+          "label": "UI signup",
+          "status": "PASS"
+        },
+        {
+          "label": "signup trusted STAFF role",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN login",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "catalog edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "catalog delete HTTP",
+          "status": "PASS",
+          "actual": 204
+        },
+        {
+          "label": "deleted product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location create for deletion HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "location edit HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "edited location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location delete HTTP",
+          "status": "PASS"
+        },
+        {
+          "label": "deleted location versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create product HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "product UI/API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "admin create location HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot create catalog",
+          "status": "PASS"
+        },
+        {
+          "label": "empty order validation visible",
+          "status": "PASS"
+        },
+        {
+          "label": "multi LOT inbound HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "two LOTs and dates saved",
+          "status": "PASS"
+        },
+        {
+          "label": "draft inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "draft inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved inbound has no stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "approved inbound has no stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "inbound UI/API/DB stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "inbound UI/API/DB stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "auto FEFO HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "FEFO selects EARLY10 LATE2",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "outbound draft no reservation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound draft no reservation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12",
+          "status": "PASS",
+          "actual": {
+            "onHand": 30,
+            "reserved": 12,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "approved outbound reserves12 API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "approved outbound reserves12 UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 4
+          }
+        },
+        {
+          "label": "outbound stock and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "outbound stock and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual LOT HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "manual LOT preserved",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "owner complete HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "completed status versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock",
+          "status": "PASS",
+          "actual": {
+            "onHand": 17,
+            "reserved": 0,
+            "ledger": 5
+          }
+        },
+        {
+          "label": "manual stock API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manual stock UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "stocktake HTTP",
+          "status": "PASS",
+          "actual": 200
+        },
+        {
+          "label": "count adjustment and ledger",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "count adjustment and ledger API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "count adjustment and ledger UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger UI count delta and balance",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "reports rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "AI query via explicit MOCK SDK",
+          "status": "PASS"
+        },
+        {
+          "label": "AI mock draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI assisted draft enters review workflow",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI draft no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approves AI draft HTTP",
+          "status": "PASS",
+          "actual": 201
+        },
+        {
+          "label": "AI approval no stock mutation",
+          "status": "PASS",
+          "actual": {
+            "onHand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "AI approval no stock mutation API balance",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "AI approval no stock mutation UI stock row",
+          "status": "PASS"
+        },
+        {
+          "label": "empty state",
+          "status": "PASS"
+        },
+        {
+          "label": "loading indicator",
+          "status": "PASS"
+        },
+        {
+          "label": "loading resolves",
+          "status": "PASS"
+        },
+        {
+          "label": "network failure has retry",
+          "status": "PASS"
+        },
+        {
+          "label": "network recovery",
+          "status": "PASS"
+        },
+        {
+          "label": "expired session action",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "reconciled-mobile": {
+      "observedAt": "2026-12-02T05:45:53.954Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "prefix": "QA05-MOBILE-1796190341789",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /products",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /inventory/stock",
+          "status": "PASS"
+        },
+        {
+          "label": "API versus PostgreSQL aggregate",
+          "status": "PASS",
+          "actual": {
+            "skus": 75,
+            "low": 0,
+            "units": {
+              "Pcs": 1979,
+              "hộp": 38
+            }
+          }
+        },
+        {
+          "label": "dashboard SKU and low-stock versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit Pcs",
+          "status": "PASS"
+        },
+        {
+          "label": "dashboard unit hộp",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit Pcs versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "reports unit hộp versus API/DB",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "order creation instant versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "order timestamp displays device local time",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly /orders/:id",
+          "status": "PASS"
+        },
+        {
+          "label": "readonly completed FEFO split",
+          "status": "PASS"
+        },
+        {
+          "label": "runtime diagnostics",
+          "status": "PASS",
+          "actual": {
+            "errors": [],
+            "failures": [],
+            "blocked": []
+          }
+        }
+      ]
+    },
+    "android": {
+      "observedAt": "2026-12-02T05:09:25.688Z",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 0,
+            "reserved": 0,
+            "ledger": 0
+          },
+          "expected": {
+            "hand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 0,
+            "reserved": 0,
+            "ledger": 0
+          },
+          "expected": {
+            "hand": 0,
+            "reserved": 0,
+            "ledger": 0
+          }
+        },
+        {
+          "label": "single-user-read-retry",
+          "status": "PASS"
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 30,
+            "reserved": 0,
+            "ledger": 2
+          },
+          "expected": {
+            "hand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 30,
+            "reserved": 0,
+            "ledger": 2
+          },
+          "expected": {
+            "hand": 30,
+            "reserved": 0,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 30,
+            "reserved": 12,
+            "ledger": 2
+          },
+          "expected": {
+            "hand": 30,
+            "reserved": 12,
+            "ledger": 2
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 4
+          },
+          "expected": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 4
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 17,
+            "reserved": 0,
+            "ledger": 5
+          },
+          "expected": {
+            "hand": 17,
+            "reserved": 0,
+            "ledger": 5
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          },
+          "expected": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          },
+          "expected": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "UI/API/PostgreSQL balance",
+          "status": "PASS",
+          "actual": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          },
+          "expected": {
+            "hand": 18,
+            "reserved": 0,
+            "ledger": 6
+          }
+        },
+        {
+          "label": "background-resume",
+          "status": "PASS"
+        },
+        {
+          "label": "network-recovery",
+          "status": "PASS"
+        },
+        {
+          "label": "logout-cancel-keeps-session",
+          "status": "PASS"
+        },
+        {
+          "label": "UI native signup trusted role",
+          "status": "PASS"
+        },
+        {
+          "label": "native-signup-validation",
+          "status": "PASS"
+        },
+        {
+          "label": "native Flutter UI integration",
+          "status": "PASS"
+        },
+        {
+          "label": "Flutter overflow / runtime diagnostic",
+          "status": "PASS"
+        }
+      ]
+    },
+    "android-catalog": {
+      "observedAt": "2026-12-02T05:05:35.705Z",
+      "aiMode": "MOCK_SDK_NOT_LIVE",
+      "results": [
+        {
+          "label": "product-crud",
+          "status": "PASS"
+        },
+        {
+          "label": "location-crud",
+          "status": "PASS"
+        },
+        {
+          "label": "deleted native catalog versus PostgreSQL",
+          "status": "PASS"
+        },
+        {
+          "label": "native Flutter UI integration",
+          "status": "PASS"
+        },
+        {
+          "label": "Flutter overflow / runtime diagnostic",
+          "status": "PASS"
+        }
+      ]
+    },
+    "android-back": {
+      "observedAt": "2026-12-02T05:38:28.606Z",
+      "results": [
+        {
+          "label": "OS KEYCODE_BACK dismisses normal APK dialog",
+          "status": "PASS"
+        },
+        {
+          "label": "normal APK remains foreground",
+          "status": "PASS"
+        },
+        {
+          "label": "Back creates no product",
+          "status": "PASS"
+        },
+        {
+          "label": "app PID logcat diagnostics",
+          "status": "PASS",
+          "actual": {
+            "fatal": 0,
+            "overflow": 0,
+            "unhandled": 0
+          }
+        }
+      ]
+    },
+    "business": {
+      "observedAt": "2026-12-02T05:06:16.027Z",
+      "prefix": "BIZ-1796187973602",
+      "results": [
+        {
+          "label": "resolved ADMIN",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "DB-backed ADMIN",
+          "status": "PASS"
+        },
+        {
+          "label": "resolved MANAGER",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "DB-backed MANAGER",
+          "status": "PASS"
+        },
+        {
+          "label": "resolved STAFF",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "DB-backed STAFF",
+          "status": "PASS"
+        },
+        {
+          "label": "missing JWT",
+          "status": "PASS",
+          "httpStatus": 401
+        },
+        {
+          "label": "invalid JWT",
+          "status": "PASS",
+          "httpStatus": 401
+        },
+        {
+          "label": "STAFF create forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "product create",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "product update",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "product update versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "duplicate product conflict",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "disposable product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "MANAGER delete forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN deletes unreferenced product",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "product delete versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "location create",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "location update",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "location unique barcode",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "disposable location",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "location delete",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "location update versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "INBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "draft does not change stock",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot approve",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "complete order",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "confirm replay",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "confirm replay ledger once",
+          "status": "PASS"
+        },
+        {
+          "label": "confirm key payload conflict",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "INBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "draft does not change stock",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF cannot approve",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "complete order",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "confirm replay",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "confirm replay ledger once",
+          "status": "PASS"
+        },
+        {
+          "label": "confirm key payload conflict",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "two LOT/HSD identities preserved",
+          "status": "PASS"
+        },
+        {
+          "label": "OUTBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "reservation versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "complete order",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "outbound stock/reservation/ledger",
+          "status": "PASS"
+        },
+        {
+          "label": "OUTBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "cancel confirmed",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "cancel releases reservation",
+          "status": "PASS"
+        },
+        {
+          "label": "OUTBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "HSD mismatch rejected",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "OUTBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "multi-line reservation rollback",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "no partial reservation on failed transaction",
+          "status": "PASS"
+        },
+        {
+          "label": "stock below available rejected",
+          "status": "PASS",
+          "httpStatus": 422
+        },
+        {
+          "label": "STAFF count forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "stocktake adjustment",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "stocktake replay",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "stocktake once and audit reason",
+          "status": "PASS"
+        },
+        {
+          "label": "stale count rejected",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "INBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "complete order",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "ADMIN override audit versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "INBOUND draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "STAFF cross-owner order hidden",
+          "status": "PASS",
+          "httpStatus": 404
+        },
+        {
+          "label": "concurrency fixture product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrency stock receive",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent ship prevents oversell",
+          "status": "PASS"
+        },
+        {
+          "label": "concurrent stock versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "concurrent same-key one effect",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "ledger API versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "ledger rejects direct mutation trigger",
+          "status": "PASS"
+        },
+        {
+          "label": "report read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "dashboard read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "dashboard versus actual DB",
+          "status": "PASS"
+        },
+        {
+          "label": "report totals versus actual DB",
+          "status": "PASS"
+        },
+        {
+          "label": "referenced product delete blocked",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "AI creates isolated draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "AI draft DB row without inventory mutation",
+          "status": "PASS"
+        },
+        {
+          "label": "AI draft detail",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "AI draft uses reviewable workflow state",
+          "status": "PASS"
+        },
+        {
+          "label": "manager approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "complete order",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "AI draft completes through normal order workflow",
+          "status": "PASS"
+        },
+        {
+          "label": "RLS denies STAFF direct product writes",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "non-negative DB constraints",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO fixture product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive EXPIRED",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive TODAY",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive A-EARLY",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive B-EARLY",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive LATE",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO receive UNDATED",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO earliest valid expiry then stable LOT tie",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO draft does not reserve stock",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO draft replay",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO changed replay rejected",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "FEFO replay creates one draft",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO complete multi-LOT",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "FEFO complete replay",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "FEFO one ledger/reservation per allocated LOT",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO expired stock untouched",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO cancel",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO uses undated LOT only after dated stock",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO insufficient unexpired stock",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "FEFO insufficient allocation is atomic",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "manual expired LOT review denied",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO approve",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO cancel",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "manual valid LOT workflow remains available",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "FEFO draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO approvals cannot over-reserve",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO cancel",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "FEFO cancel restores all reservations",
+          "status": "PASS"
+        },
+        {
+          "label": "concurrent FEFO request ID has one order",
+          "status": "PASS"
+        },
+        {
+          "label": "FEFO actual inventory invariant",
+          "status": "PASS"
+        },
+        {
+          "label": "concurrent FEFO pool product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool stock",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool stock",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool stock",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool product",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent FEFO pool stock",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "concurrent distinct FEFO pools receive unique order codes",
+          "status": "PASS"
+        }
+      ]
+    },
+    "rls": {
+      "observedAt": "2026-12-02T05:06:18.075Z",
+      "results": [
+        {
+          "label": "ADMIN catalog read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "ADMIN product direct create forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN product direct update forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN product direct delete forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN profile own display update",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "ADMIN profile role escalation forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN internal role registry forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN legacy RPC forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "ADMIN cross-owner order scope",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "ADMIN Nest JWT/DB role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "MANAGER catalog read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "MANAGER product direct create forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER product direct update forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER product direct delete forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER profile own display update",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "MANAGER profile role escalation forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER internal role registry forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER legacy RPC forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "MANAGER cross-owner order scope",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "MANAGER Nest JWT/DB role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "STAFF catalog read",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "STAFF product direct create forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF product direct update forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF product direct delete forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF profile own display update",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "STAFF profile role escalation forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF internal role registry forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF legacy RPC forbidden",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "label": "STAFF cross-owner order scope",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "STAFF Nest JWT/DB role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "denied writes left product count unchanged",
+          "status": "PASS"
+        }
+      ]
+    },
+    "auth-session": {
+      "observedAt": "2026-12-02T05:06:19.292Z",
+      "results": [
+        {
+          "label": "ADMIN password session",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN refresh preserves identity",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN refreshed JWT resolves trusted role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "ADMIN logout succeeds",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "ADMIN logout revokes refresh session",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "label": "MANAGER password session",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER refresh preserves identity",
+          "status": "PASS"
+        },
+        {
+          "label": "MANAGER refreshed JWT resolves trusted role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "MANAGER logout succeeds",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "MANAGER logout revokes refresh session",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "label": "STAFF password session",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF refresh preserves identity",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF refreshed JWT resolves trusted role",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "STAFF logout succeeds",
+          "status": "PASS",
+          "httpStatus": 204
+        },
+        {
+          "label": "STAFF logout revokes refresh session",
+          "status": "PASS",
+          "httpStatus": 400
+        }
+      ]
+    },
+    "baseline-web": {
+      "observedAt": "2026-12-02T05:22:51.750Z",
+      "results": [
+        {
+          "label": "MANAGER login",
+          "status": "PASS"
+        },
+        {
+          "label": "POST products",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "UI product versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "POST locations",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/:id/review",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/:id/confirm",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "inbound UI completed versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "POST orders/draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/:id/review",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/:id/confirm",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "outbound UI completed versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "UI receive/ship stock and ledger",
+          "status": "PASS"
+        },
+        {
+          "label": "POST warehouse/counts",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "UI stocktake versus DB",
+          "status": "PASS"
+        },
+        {
+          "label": "POST orders/draft",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "UI FEFO split across three LOTs",
+          "status": "PASS"
+        },
+        {
+          "label": "POST orders/:id/review",
+          "status": "PASS",
+          "httpStatus": 201
+        },
+        {
+          "label": "POST orders/:id/confirm",
+          "status": "PASS",
+          "httpStatus": 200
+        },
+        {
+          "label": "UI FEFO completed versus actual database",
+          "status": "PASS"
+        },
+        {
+          "label": "UI reports rendered",
+          "status": "PASS"
+        },
+        {
+          "label": "local AI missing test key handled",
+          "status": "PASS"
+        },
+        {
+          "label": "expired session reauthentication action",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF login",
+          "status": "PASS"
+        },
+        {
+          "label": "STAFF product write control hidden",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN login",
+          "status": "PASS"
+        },
+        {
+          "label": "ADMIN write control available",
+          "status": "PASS"
+        },
+        {
+          "label": "client cutover avoids protected Direct API DML and legacy Edge calls",
+          "status": "PASS"
+        },
+        {
+          "label": "browser runtime diagnostics",
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "androidTime": {
+    "observedAt": "2026-12-02T05:40:54.791Z",
+    "apiStatus": 200,
+    "dbInstantMatches": true,
+    "deviceOffset": "+0700",
+    "expectedDisplay": "02/12/2026 12:22",
+    "localTimeShown": true,
+    "status": "PASS"
+  },
+  "finalSafety": {
+    "observedAt": "2026-12-02T05:53:12.515Z",
+    "preservation": {
+      "oldContainersMissing": 0,
+      "oldVolumesMissing": 0,
+      "oldCustomNetworksMissing": 0,
+      "restoreSandboxState": "exited"
+    },
+    "health": [
+      {
+        "path": "/health/liveness",
+        "status": 200
+      },
+      {
+        "path": "/health/readiness",
+        "status": 200
+      },
+      {
+        "path": "/products",
+        "status": 401
+      }
+    ],
+    "inventory": {
+      "negative": 0,
+      "overReserved": 0
+    },
+    "geminiTestKeyConfigured": false
+  },
+  "normalApkCredentialScan": {
+    "normalApkEntriesChecked": 595,
+    "privateCredentialMatches": 0,
+    "status": "PASS"
+  },
+  "images": [
+    {
+      "file": "web-desktop-dashboard.png",
+      "sha256": "84a19f4d9a4a1f56dbe4a7de9b1392353ed672b7934e117af55d6d516cc32bf3"
+    },
+    {
+      "file": "web-laptop-reports.png",
+      "sha256": "1752318a5da2a4998609fd7bea17e80385268c70e12267f7e8ec4f45374e6997"
+    },
+    {
+      "file": "web-tablet-fefo.png",
+      "sha256": "bcdc6e0d497d33822d5618fc1b0abd71624b14acb4792bf5795249e3d1331929"
+    },
+    {
+      "file": "web-mobile-ledger.png",
+      "sha256": "89946e38fe25cabd39aaf5ea44f909813ec4909c00d76e20637f159f5528eb94"
+    },
+    {
+      "file": "android-ledger.png",
+      "sha256": "cc09660e191a300fe416293dd78bca3d8927f4c685a54c238ba77b6c772a87c4"
+    },
+    {
+      "file": "android-ai-mock.png",
+      "sha256": "c2b0a226cf7a1fc87936d81ca3ce73777f1fbf3273be2f4ad38e2f3833437ca9"
+    },
+    {
+      "file": "android-local-order-time.png",
+      "sha256": "18ad3698fce6b1d9485a32b8923a7c7d44ede3d2c072be806143afff97080d09"
+    },
+    {
+      "file": "android-back-before.png",
+      "sha256": "cbd7adec1f2b8dcfbf0dc0348a3e5d18e051b2390a512811c287e0f3d388b2d6"
+    },
+    {
+      "file": "android-back-after.png",
+      "sha256": "b95eeb20a5c4ca4b3dcf550327c975709e06b38e8a4185fa9138d4705155b8d8"
+    }
+  ]
+}

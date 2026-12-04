@@ -204,7 +204,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   trailing: Text(
                     order.createdAt == null
                         ? 'Chưa có ngày tạo'
-                        : DateFormat('dd/MM/yyyy').format(order.createdAt!),
+                        : DateFormat('dd/MM/yyyy').format(order.createdAt!.toLocal()),
                   ),
                 ),
               const SizedBox(height: 18),

@@ -36,6 +36,7 @@ class NestOrderDataSource {
               'productId': item.productId,
               'locationId': item.locationId,
               'expectedQuantity': item.expectedQuantity,
+              if (item.autoAllocateLots) 'allocationMode': 'FEFO',
               if (item.lotNumber != null) 'lotNumber': item.lotNumber,
               if (item.expiryDate != null)
                 'expiryDate': item.expiryDate!.toIso8601String().substring(
@@ -48,18 +49,25 @@ class NestOrderDataSource {
     }),
   );
 
-  Future<WarehouseOrder> review(String id, {required bool approve, required String idempotencyKey}) async =>
-      _parse(
-        await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/review', {
-          'approve': approve,
-          'idempotencyKey': idempotencyKey,
-        }),
-      );
+  Future<WarehouseOrder> review(
+    String id, {
+    required bool approve,
+    required String idempotencyKey,
+  }) async => _parse(
+    await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/review', {
+      'approve': approve,
+      'idempotencyKey': idempotencyKey,
+    }),
+  );
 
-  Future<WarehouseOrder> cancelConfirmed(String id, {required String idempotencyKey}) async =>
-      _parse(await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/cancel', {
-        'idempotencyKey': idempotencyKey,
-      }));
+  Future<WarehouseOrder> cancelConfirmed(
+    String id, {
+    required String idempotencyKey,
+  }) async => _parse(
+    await api.post('/api/v1/orders/${Uri.encodeComponent(id)}/cancel', {
+      'idempotencyKey': idempotencyKey,
+    }),
+  );
 
   Future<OrderConfirmationOutcome> confirm({
     required String orderId,

@@ -1,0 +1,18 @@
+[
+  {
+    "conclusion": "success",
+    "databaseId": 46663135225,
+    "headSha": "09d96fe3888adcb1fa064cfe99e9d73ecd5ab686",
+    "status": "completed",
+    "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46663135225",
+    "workflowName": "Backend CI"
+  },
+  {
+    "conclusion": "success",
+    "databaseId": 46663135070,
+    "headSha": "09d96fe3888adcb1fa064cfe99e9d73ecd5ab686",
+    "status": "completed",
+    "url": "https://github.com/nhon2511/InventoryAssistant/actions/runs/46663135070",
+    "workflowName": "Business Database Integration"
+  }
+]

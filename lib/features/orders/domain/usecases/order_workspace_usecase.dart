@@ -46,6 +46,14 @@ class ReadOrdersUseCase {
 class OrderWorkspaceUseCase {
   const OrderWorkspaceUseCase(this.repository);
   final OrderWorkflowRepository repository;
+  static bool isLotEligible(InventoryItem item, DateTime now) {
+    final local = now.toUtc().add(const Duration(hours: 7));
+    final day = DateTime.utc(local.year, local.month, local.day);
+    final expiry = item.expiryDate;
+    return expiry == null ||
+        !DateTime.utc(expiry.year, expiry.month, expiry.day).isBefore(day);
+  }
+
   static String? validate(
     OrderType type,
     List<WarehouseOrderItem> items,
@@ -65,7 +73,11 @@ class OrderWorkspaceUseCase {
     if (type == OrderType.outbound && stock != null) {
       for (final entry in requested.entries) {
         final available = stock
-            .where((s) => '${s.productId}|${s.locationId}' == entry.key)
+            .where(
+              (s) =>
+                  '${s.productId}|${s.locationId}' == entry.key &&
+                  isLotEligible(s, DateTime.now()),
+            )
             .fold<int>(0, (sum, s) => sum + s.quantityAvailable);
         if (entry.value > available) {
           return 'Số lượng xuất vượt tồn khả dụng tại vị trí đã chọn (còn $available).';
@@ -84,7 +96,9 @@ class OrderWorkspaceUseCase {
     String? note,
   }) async {
     final error = validate(type, items, stock);
-    if (error != null) return Left(ServerFailure(message: error));
+    if (error != null) {
+      return Left(ServerFailure(message: error, statusCode: 422));
+    }
     return repository.saveDraft(
       type: type,
       createdBy: profile.id,

@@ -79,6 +79,18 @@ void main() {
     expect((await api.location('LOC-1')).locationBarcode, 'LOC-1');
   });
 
+  test('sends the entire QR payload as an exact barcode query', () async {
+    const code = 'https://example.test/item?id=1+2&label=Kho #7';
+    final api = source(
+      MockClient((request) async {
+        expect(request.url.path, '/api/v1/products/lookup/barcode');
+        expect(request.url.queryParameters, {'code': code});
+        return http.Response(jsonEncode(envelope(productJson)), 200);
+      }),
+    );
+    expect((await api.productByBarcode(code)).id, 'p1');
+  });
+
   test('creates, updates and deletes with correct method and body', () async {
     final calls = <String>[];
     final api = source(

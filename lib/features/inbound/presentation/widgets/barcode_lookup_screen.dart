@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smart_wms/app/router/route_names.dart';
 import 'package:smart_wms/core/preview/preview_mode.dart';
 import 'package:smart_wms/core/widgets/scanner_back_button.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
@@ -45,6 +46,12 @@ class _BarcodeLookupScreenState extends ConsumerState<BarcodeLookupScreen> {
             const SizedBox(height: 20),
             TextField(
               controller: input,
+              readOnly: busy,
+              onChanged: (_) => setState(() {
+                source = 'Nhập thủ công';
+                product = null;
+                error = null;
+              }),
               decoration: const InputDecoration(
                 labelText: 'Mã vạch sản phẩm',
                 prefixIcon: Icon(Icons.qr_code),
@@ -98,9 +105,6 @@ class _BarcodeLookupScreenState extends ConsumerState<BarcodeLookupScreen> {
             ),
             const SizedBox(height: 12),
             Text('Nguồn: $source'),
-            const Text(
-              'Camera có UI plugin thực tế; quyền và khả năng nhận mã cần kiểm chứng trên thiết bị.',
-            ),
             if (busy) const LinearProgressIndicator(),
             if (error != null)
               Column(
@@ -123,7 +127,10 @@ class _BarcodeLookupScreenState extends ConsumerState<BarcodeLookupScreen> {
                   ),
                   isThreeLine: true,
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/products/${product!.id}'),
+                  onTap: () => context.pushNamed(
+                    RouteNames.productDetail,
+                    pathParameters: {'productId': product!.id},
+                  ),
                 ),
               ),
             if (!busy && error == null && product == null)
@@ -138,8 +145,12 @@ class _BarcodeLookupScreenState extends ConsumerState<BarcodeLookupScreen> {
   );
   Future<void> lookup() async {
     if (busy) return;
-    if (input.text.trim().isEmpty) {
-      setState(() => error = 'Vui lòng nhập mã vạch.');
+    final code = input.text.trim();
+    if (code.isEmpty) {
+      setState(() {
+        error = 'Vui lòng nhập mã vạch.';
+        product = null;
+      });
       return;
     }
     setState(() {
@@ -148,11 +159,17 @@ class _BarcodeLookupScreenState extends ConsumerState<BarcodeLookupScreen> {
       product = null;
     });
     try {
-      final result = await ref.read(readInventoryProvider).barcode(input.text);
+      final result = await ref.read(readInventoryProvider).barcode(code);
       if (!mounted) return;
       result.fold(
-        (_) => setState(
-          () => error = 'Không tìm thấy sản phẩm hoặc chưa tải được dữ liệu. Kiểm tra mã và thử lại.',
+        (failure) => setState(
+          () => error = switch (failure.statusCode) {
+            404 => 'Không tìm thấy sản phẩm theo mã này.',
+            400 => 'Mã không hợp lệ. Kiểm tra mã rồi thử lại.',
+            401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+            403 => 'Bạn không có quyền tra cứu sản phẩm.',
+            _ => 'Không tra được mã. Kiểm tra kết nối rồi thử lại.',
+          },
         ),
         (p) => setState(() => product = p),
       );
