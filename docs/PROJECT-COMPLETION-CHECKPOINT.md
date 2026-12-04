@@ -2,6 +2,15 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06D3 — Fixture lưu nháp bị từ chối
+
+- **HEAD trước micro-task** `e275f5f`. Hai test lưu nháp bắt đầu lỗi từ
+  `aee55ae` vì fixture thiếu mã HTTP và đi vào nhánh chờ xác minh.
+  Fixture từ chối dứt khoát nay trả 400. Test kiểm thêm thao tác nhấn lặp
+  trong lúc lưu và nút được bật lại sau phản hồi.
+- **PASS local** Hai test lưu nháp, ca replay sau mất phản hồi và analyze.
+- **Bước tiếp theo trong 06D3** Chốt test Barcode và theo dõi CI từ GitHub.
+
 ## TASK-06D2 — OCR Business Integration
 
 - **HEAD** Baseline `27d253e`. Thay đổi `6dcae14`, `0269de8`,
