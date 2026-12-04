@@ -3,6 +3,7 @@
 04/12/2026 (Asia/Saigon). APK debug từ `79e6826` trên
 `codex/production-validation-02`. Dùng `medium_phone` API 36 và micro
 Windows. Người dùng trực tiếp nói và cung cấp ảnh kết quả.
+Sau lượt thử, người dùng xác nhận microphone hoạt động trên emulator.
 
 | Kiểm tra | Kết quả |
 | --- | --- |

@@ -7,7 +7,8 @@ Cập nhật: 04/12/2026 (Asia/Saigon)
 - **HEAD kiểm thử** `79e6826`. Commit tài liệu chốt checkpoint.
 - **PASS** APK debug trên `medium_phone`, STAFF Local, Auth/JWKS/readiness
   HTTP 200. Lượt nói thật có kết quả ngắn “kiểm tra” trong ô nhập và
-  Android ghi nhận ứng dụng dùng micro khoảng 4,2 giây.
+  Android ghi nhận ứng dụng dùng micro khoảng 4,2 giây. Người dùng xác
+  nhận microphone hoạt động sau lượt thử trực tiếp.
 - **NOT VERIFIED** Độ đầy đủ của câu đề xuất. **NOT TESTED** Nhận diện
   ngoại tuyến. **DEFERRED — PHYSICAL DEVICE TEST** cho ca điện thoại thật.
 - **Blocker** Không còn blocker cản lượt thử nói trên emulator. Chưa có
