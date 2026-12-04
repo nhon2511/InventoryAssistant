@@ -5,9 +5,9 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 ## TASK-06J2 — Production Backend Smoke Test
 
 - **Source kiểm tra** Live `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e` theo Owner, trùng `origin/main`. Chứng cứ smoke ghi ở branch preflight.
-- **PASS** Health/readiness, JWT thiếu/sai 401, ADMIN/MANAGER/STAFF đúng role, GET nghiệp vụ 15/15, OpenAPI không còn route legacy, hai request AI synthetic HTTP 200. Không thấy 5xx hoặc timeout ở client trên 28 lượt HTTP.
+- **PASS** Health/readiness, JWT thiếu/sai 401, ADMIN/MANAGER/STAFF đúng role, GET nghiệp vụ 15/15, OpenAPI không còn route legacy, hai request AI synthetic HTTP 200. PASS mẫu quan sát 28 lượt HTTP với 0 lỗi 5xx và 0 timeout ở client.
 - **BLOCKED** JWT hết hạn, phiếu đối chứng STAFF 200/404, runtime modelVersion và log Render tương quan. **NOT TESTED** POST trực tiếp route legacy.
-- **NO-GO client cutover** Chờ đối chứng scope STAFF qua Nest. SQL004 chưa áp dụng. [Báo cáo và bằng chứng cần bổ sung](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md)
+- **NO-GO client cutover** Rà fixture chỉ tìm thấy cặp đối chứng ở Local. Chờ Owner chạy ba GET với phiếu production test đã duyệt. Hướng dẫn kèm lệnh PowerShell, JWT expiry và lọc log Render. SQL004 chưa áp dụng. [Báo cáo và hướng dẫn Owner](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md)
 
 ## TASK-06J1 — Post-Merge Verification & Backend Deployment Preflight
 
