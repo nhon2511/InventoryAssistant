@@ -2,6 +2,14 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06I2 — Security & Production Release Gate
+
+- **HEAD review** `c0e7873`, base `f673d03`. Tái sử dụng bốn lượt CI PASS và restore rehearsal.
+- **PASS theo source/bằng chứng hiện có** Candidate tương thích schema trước SQL004, build/start trong repo không chạy migration, checksum SQL004 khớp bản Local. Audit production còn ba mục high cùng advisory `deepmerge-ts`.
+- **BLOCKED** Cấu hình Render thực tế, auto-deploy/rollback, inventory client, nghiệm thu artifact và phê duyệt SQL004. P0 Direct API vẫn mở.
+- **Quyết định hiện tại** NO-GO riêng cho merge, backend deployment, frontend cutover, SQL004 và production release. Owner xác nhận các mục trong báo cáo trước khi quyết định từng bước.
+- **Điểm dừng** TASK-06I2. [Điều kiện rollout và rollback](TASK-06I2-SECURITY-PRODUCTION-RELEASE-GATE.md)
+
 ## TASK-06I1 — Pull Request #25 Technical Review
 
 - **HEAD review** `8e1c310` trên local/remote. Base `f673d03`, 137 ahead/1 behind, tree base bằng merge-base. PR Draft, MERGEABLE, CLEAN.

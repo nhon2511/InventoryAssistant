@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06I1 — review kỹ thuật PR #25](TASK-06I1-PR-25-TECHNICAL-REVIEW.md).
+Dừng tại [TASK-06I2 — điều kiện merge và phát hành production](TASK-06I2-SECURITY-PRODUCTION-RELEASE-GATE.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
