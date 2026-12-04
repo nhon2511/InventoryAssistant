@@ -2,6 +2,19 @@
 
 Cập nhật: 04/12/2026 (Asia/Saigon)
 
+## TASK-06E2 — Voice Business Integration
+
+- **HEAD** Baseline `1172090`, bản sửa `01bd9d8`. Commit báo cáo chốt
+  checkpoint.
+- **PASS** 22 test Flutter mục tiêu và 3 test Nest có mock. Chỉ gửi
+  nội dung đã xem lại một lần khi đang xử lý. Hỏi tồn và form nhập/xuất
+  đạt với transcript synthetic. Hủy hoặc mở form chưa tạo phiếu.
+- **NOT TESTED mới** Gemini live, Supabase Local và native STT.
+  Dùng bằng chứng 06B2 cho nghiệp vụ thật. Ca thiết bị vật lý
+  **DEFERRED — PHYSICAL DEVICE TEST**.
+- **Blocker** Không còn blocker trong phạm vi đã chạy.
+- **Điểm dừng** TASK-06E2. [Báo cáo](TASK-06E2-VOICE-BUSINESS-INTEGRATION.md)
+
 ## TASK-06E2 — Handoff và khôi phục transcript
 
 - **HEAD trước micro-task** `1172090`. Cho điền lại câu mà AI không
