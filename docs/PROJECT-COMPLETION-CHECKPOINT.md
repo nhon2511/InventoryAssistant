@@ -2,6 +2,12 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06L1 — SQL004 Production Security Preflight
+
+- **HEAD kiểm tra** `abe5ad6`, main `9caf4fe`. **PASS** SHA-256 SQL004, health/readiness, hai phiếu 06J2 đúng owner, đúng dòng và còn `PENDING` trong hạn. Catalog query read-only đạt trên PostgreSQL synthetic.
+- **BLOCKED** Xác nhận Render Live SHA/Auto-Deploy mới qua Dashboard, catalog và backup production hiện thời, rollback SQL khớp baseline. Tương thích dựa trên Prisma role và artifact 06K đã có bằng chứng. **NOT TESTED** runtime sau SQL004 và trace HTTP Android riêng.
+- **NO-GO SQL004** Chờ Owner cung cấp snapshot/backup, duyệt recovery, target, operator và cửa sổ. **Điểm dừng** TASK-06L1. [Runbook preflight và ma trận 06M](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
+
 ## TASK-06K — Nghiệm thu cutover nội bộ
 
 - **HEAD source** `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`. Build/checksum đã ghi tại commit `d04a0f1`. Health và readiness 200.

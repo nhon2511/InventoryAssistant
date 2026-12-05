@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06K — nghiệm thu client nội bộ](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md).
+Dừng tại [TASK-06L1 — preflight bảo mật SQL004 production](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
