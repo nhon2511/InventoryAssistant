@@ -43,23 +43,17 @@ SQL004 tạo helper `public.wms_is_inventory_manager()` dạng SECURITY DEFINER 
 
 ## Backup và recovery
 
-**BLOCKED tạo và xác minh backup mới.** Phiên này thiếu profile PostgreSQL production đã xác minh sau rotation, và Docker engine không khả dụng. Bản rehearsal cũ chỉ là bằng chứng lịch sử. Owner/operator chạy sau khi đã cấu hình profile bằng secret store riêng, sát cửa sổ thay đổi. Chỉ gửi metadata đã lọc, không gửi mật khẩu, DSN hoặc archive.
+**BLOCKED backup production mới.** Docker hiện hoạt động và image PostgreSQL 17.12 có sẵn. Phiên này vẫn thiếu profile PostgreSQL production đã xác minh sau rotation. Cấu hình DB trước rotation được giữ nguyên. Owner/operator tạo profile cục bộ `sql004_production_readonly` từ đúng Dashboard và nhập mật khẩu mới tại prompt trên máy. [Hướng dẫn từng bước, lệnh backup và mẫu manifest](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md)
 
-1. Trong Supabase **Database → Backups**, ghi managed backup/PITR có thể dùng, thời điểm, retention, quyền phục hồi và RPO/RTO. Kiểm phạm vi Auth, Storage, role ownership và project config. Nếu plan không hỗ trợ recovery dự kiến, chốt phương án khác trước apply. [Supabase Backups](https://supabase.com/docs/guides/platform/backups)
-2. Dùng máy operator đã có PostgreSQL client tương thích và connection profile private, TLS, direct hoặc session pooler đúng project. Từ thư mục dữ liệu mới có ACL riêng ngoài cả hai repo, đặt `PGSERVICEFILE` trỏ tới libpq service file hiện hành do operator giữ. Ví dụ tên profile đã cấu hình là `sql004_production_readonly`.
+- **PASS lịch sử:** archive custom `public` và `auth` đã qua TOC/schema extract. Rehearsal 04 trên container cô lập đối chiếu 40/40 tập dữ liệu, dùng owner mapping và bỏ ACL khi restore. Kết quả đó chỉ áp dụng cho archive cũ. Nó chưa chứng minh khôi phục đầy đủ managed ownership/ACL, GoTrue, Storage objects hoặc cấu hình project. [Lịch sử backup](PRODUCTION-RLS-004-ROLLOUT.md) · [Restore rehearsal](RESTORE-REHEARSAL-04.md)
+- **PASS quy trình backup mới trên synthetic PostgreSQL 17.12:** kiểm target guard cho session read-only và fail-closed khi thiếu read-only, custom dump hai schema, TOC gồm object/ACL/policy mục tiêu, schema extract và giải mã offline toàn bộ archive. Container thử dùng tmpfs và network none. Không chạy lại catalog/rollback rehearsal.
+- **NOT TESTED trên archive production mới:** kết nối, phạm vi, SHA-256, decode và khả năng restore cụ thể. Operator chạy profile TLS `verify-full` theo guide, kiểm archive và schema extract với catalog, lưu manifest đã lọc và chứng cứ managed recovery/PITR, RPO/RTO. TOC/schema/decode là kiểm khả năng đọc file. Nếu cần replay archive mới, Owner duyệt instance/volume riêng cô lập, mount archive chỉ đọc và không dùng DB demo hay DB đang chạy. [Supabase Backups](https://supabase.com/docs/guides/platform/backups)
 
-   ```powershell
-   $env:PGOPTIONS = '-c default_transaction_read_only=on'
-   pg_dump --dbname 'service=sql004_production_readonly' --format custom --schema public --schema auth --lock-wait-timeout 5s --file public-auth.dump
-   if ($LASTEXITCODE -ne 0) { throw 'Backup failed' }
-   pg_restore --list public-auth.dump > archive-list.txt
-   if ($LASTEXITCODE -ne 0) { throw 'Archive list failed' }
-   pg_restore --schema-only --file schema-before.sql public-auth.dump
-   if ($LASTEXITCODE -ne 0) { throw 'Schema extract failed' }
-   Get-FileHash -Algorithm SHA256 public-auth.dump,schema-before.sql
-   ```
+### Data API và Realtime — phần Owner cần xác nhận
 
-3. Xác nhận TOC có `public`/`auth`, sáu bảng và dữ liệu, constraints/triggers, policies và ACL. Ghi thời điểm, kích thước, SHA-256, scope và retention của archive/schema/catalog. Các file giữ trong kho private. `pg_restore --list` và schema extract chỉ đọc archive. Dump theo schema không gồm global roles, toàn bộ managed platform hoặc Storage objects. Rehearsal cũ xác nhận dữ liệu round-trip trong isolation, chưa xác minh owner/ACL managed đầy đủ. Không lặp rehearsal hoặc khôi phục đè production trong preflight. [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html) · [Restore Rehearsal 04](RESTORE-REHEARSAL-04.md)
+- **Đã chứng minh:** catalog 06L1 kiểm RPC expose theo scope `public`, không thấy view phụ thuộc trong tập catalog; role/grants/policy mục tiêu đã đối chiếu. Trong các quan hệ đã truy vấn, publication chỉ có `public.inventory_items`, không liệt kê phiếu/dòng, và `realtime.messages` bật RLS, không có policy ở snapshot. Client 06K đã qua luồng phiếu NestJS với giới hạn trace Android được ghi.
+- **Data API / BLOCKED xác nhận cấu hình:** Owner xem **Integrations → Data API → Settings**, ghi danh sách **Exposed schemas** và trạng thái expose các bảng scope. Xác nhận có cấu hình override `pgrst.db_schemas` cho role `authenticator` hay không. Nếu có schema khác `public`, mở rộng CTE `exposed` trong truy vấn catalog chỉ đọc để rà RPC, views và ACL hiệu lực của đường đọc phiếu/dòng, kể cả function hoặc SQL động. Chỉ chia sẻ tên schema và trạng thái, không cần API key. [Supabase custom schemas](https://supabase.com/docs/guides/api/using-custom-schemas) · [Override Data API](https://supabase.com/kb/troubleshooting/postgrest-error-pgrst002-could-not-query-the-database-for-the-schema-cache-c396e9)
+- **Realtime / BLOCKED xác nhận platform:** Owner xem **Realtime → Settings**, ghi service enabled và **Allow public access to channels**. Đối chiếu publication đang dùng và xác nhận không có producer Broadcast, webhook, integration hay channel ngoài phạm vi đẩy nội dung phiếu/dòng. Nếu có, ghi kênh/đường dữ liệu và đối chiếu authorization của nó trước khi GO. Không đổi setting trong preflight. [Realtime Settings](https://supabase.com/docs/guides/realtime/settings) · [Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization)
 
 ### Trình tự rollback SQL
 
@@ -70,7 +64,7 @@ SQL004 tạo helper `public.wms_is_inventory_manager()` dạng SECURITY DEFINER 
 
 ## Cửa sổ và điều kiện dừng
 
-1. Owner chốt operator, giờ bắt đầu/kết thúc, tiêu chí stop, kết nối thực thi, exact SHA SQL004, catalog/backup hashes, rollback và bảo toàn cặp phiếu tới 06M. Nếu lịch vượt hạn, cần quyết định fixture trước cửa sổ.
+1. Đề xuất Owner hoặc DBA có quyền DB và Backups làm operator, với một người đối chiếu backup/06M. Chọn giờ ít tải trước 00:25:33 ngày 12/12/2026 (GMT+7) hoặc xin gia hạn cặp phiếu. Owner chốt giờ bắt đầu/kết thúc, thời gian dành cho recovery theo RTO, exact SHA SQL004 và backup/catalog hashes. [Checklist operator](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md)
 2. Đóng pilot, thông báo tránh dùng client legacy. Xác minh lại Live SHA, health, Auto-Deploy, đúng project, role và catalog ngay trước apply. Có drift, backup thiếu, role/ACL không rõ hoặc chưa có hồi phục an toàn thì giữ NO-GO.
 3. Chỉ sau phê duyệt riêng, operator chạy đúng file trong psql với `ON_ERROR_STOP=1`. File tự BEGIN/COMMIT. Không bọc giao dịch ngoài, không tự tăng timeout hoặc chạy lại khi trạng thái không rõ. Sau khi commit, lấy catalog đối chứng và thực hiện 06M. Nếu STAFF thấy phiếu/dòng khác chủ, Auth/self-profile lỗi, Nest mất quyền hoặc quyền ghi Direct API còn tồn tại, dừng mở lại pilot và kích hoạt phương án xử lý được duyệt. [Runbook rollout](PRODUCTION-ROLLOUT-04.md)
 
@@ -84,4 +78,4 @@ SQL004 tạo helper `public.wms_is_inventory_manager()` dạng SECURITY DEFINER 
 | Web Local/APK 06K | Kiểm theo phạm vi role được chọn | Kiểm theo phạm vi role được chọn | Login, profile, catalog, stock, danh sách và chi tiết own qua Nest | Quan sát network Web và UI Android; ghi nếu native trace chưa có. Không cho client rơi sang Direct API phiếu/dòng. |
 | Self-profile, catalog, stock | SELECT self profile và catalog/stock còn đúng | Tương tự | Self-profile của chính mình còn đọc được, quyền cột update giới hạn | Kiểm GET và catalog. Negative write hoặc thay profile thật cần duyệt riêng. |
 
-Dừng tại TASK-06L1. **NO-GO cho TASK-06L2.** Owner cần xác nhận Data API/Realtime scope, cung cấp manifest backup mới đã kiểm TOC/schema/checksum và managed recovery hoặc phương án thay thế, đồng thời duyệt delta SQL004, recovery/containment, target, operator và cửa sổ. Chưa xác minh backup mới có thể đọc hoặc khôi phục. SQL004 production và TASK-06M chưa chạy. [Checkpoint](PROJECT-COMPLETION-CHECKPOINT.md)
+Dừng tại TASK-06L1. **NO-GO cho TASK-06L2.** Owner/operator cần tạo backup qua profile mới, gửi manifest đã lọc và kết luận đối chiếu schema, xác nhận Data API/Realtime thực tế và managed recovery, rồi phê duyệt riêng SQL004, recovery/containment, target, operator và cửa sổ. Chưa xác minh backup mới có thể đọc hoặc khôi phục. SQL004 production và TASK-06M chưa chạy. [Checkpoint](PROJECT-COMPLETION-CHECKPOINT.md)
