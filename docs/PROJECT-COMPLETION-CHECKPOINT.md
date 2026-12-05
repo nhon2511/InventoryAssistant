@@ -2,6 +2,12 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06L2 và TASK-06M — SQL004 production
+
+- **HEAD kiểm tra** `f75c87e`. **TASK-06L2 PASS.** Owner phê duyệt riêng exact SHA-256 `0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5`. Recheck backup và cutoff đạt. `pre_sql004_ok=1`, Owner xác nhận COMMIT, psql exit 0 lúc **16:45:51 GMT+7**, trước 16:49:25.
+- **TASK-06M security smoke PASS** trước cutoff recovery **17:09:25**. Bảy policy mới, effective ACL, legacy RPC và quyền owner/Prisma khớp review. Direct REST STAFF own phiếu/dòng có hàng, other của MANAGER trả rỗng. ADMIN/MANAGER đọc cả hai đối chứng. **P0 đóng trong phạm vi đã kiểm production.** Health/readiness, Auth/role, profile, catalog/stock và Nest scope đạt.
+- **PASS bảo toàn fixture** Hai phiếu `PENDING`, dòng synthetic và owner khớp. Stock/reservation và ledger đối chiếu 06J2 đạt. **PASS Web Local 06K.** Android 06K đang kiểm trên AVD cô lập. GraphQL runtime và replay archive **NOT TESTED**. Pilot đóng, không kích hoạt recovery hoặc cleanup. [Evidence TASK-06M](TASK-06M-SQL004-PRODUCTION-VERIFICATION.md)
+
 ## TASK-06L2 — Final preflight
 
 ### Cửa sổ Owner xác nhận 16:34:25–17:34:25 GMT+7, ngày 05/12/2026
