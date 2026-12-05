@@ -27,13 +27,13 @@ giao, không tự chuyển mục.
 | ID | Đầu ra giới hạn | Điều kiện bắt đầu / xác minh | Trạng thái |
 |---|---|---|---|
 | PC06-01 / TASK-06A | Kiểm kê chức năng Flutter, NestJS và database, phân loại P0/P1/P2/Out of Scope | Đối chiếu source ở HEAD bắt đầu với bằng chứng QA05/release và ghi thứ tự xử lý | Hoàn tất audit. [Báo cáo TASK-06A](TASK-06A-FUNCTIONAL-COMPLETION-AUDIT.md) |
-| PC06-02 | Xác nhận release security findings và phạm vi chấp nhận/xử lý | Đối chiếu A01/A02 với `FINAL-RELEASE-04.md` và trình kết quả để Owner quyết định | Chưa bắt đầu |
-| PC06-03 | Chuẩn bị riêng gói xác minh HTTPS client cutover | Target, origin/CORS, hosting/cache và client versions được chỉ định; build/test không deploy | Chưa bắt đầu |
-| PC06-04 | Kiểm tra runtime Gemini an toàn sau khi có quyền và bằng chứng runtime | Exact deployed SHA và quyền đọc log/runtime được cung cấp; chỉ đọc metadata đã sanitize, không đổi environment | Chờ triển khai được duyệt |
-| PC06-05 | Hoàn tất kiểm thử ghi UI trên staging/test target được chỉ định | Owner chỉ định target cô lập, tài khoản và dữ liệu demo; chỉ ghi trong phạm vi được duyệt, đối chiếu UI → Nest → DB và ledger | Blocked: chưa có target được chỉ định |
-| PC06-06 | Quyết định và thực hiện SQL004 nếu được giao riêng | Backup ngay trước thay đổi, exact SQL, impact, recovery, target/current SHA và phê duyệt Owner theo AGENTS.md; không thuộc mặc định của kế hoạch này | Chưa được duyệt / không thực thi |
-| PC06-07 | Post-change smoke và cập nhật readiness trên exact deployed SHA | Chỉ sau các approval/deployment riêng; dùng read-only probes trước, không ghi production nếu không có phê duyệt riêng | Chưa đủ điều kiện |
-| PC06-08 | Đóng acceptance và chốt bàn giao theo quyết định Owner | Các mục bắt buộc có bằng chứng và Owner chấp thuận; không tự merge, deploy, tag hoặc phát hành | Chưa đủ điều kiện |
+| PC06-02 | Xác nhận release security findings và phạm vi chấp nhận/xử lý | Đối chiếu A01/A02 với `FINAL-RELEASE-04.md` và trình kết quả để Owner quyết định | Đã review; P0 đóng theo 06M, residual dependency theo quyết định Owner |
+| PC06-03 | Chuẩn bị riêng gói xác minh HTTPS client cutover | Target, origin/CORS, hosting/cache và client versions được chỉ định; build/test không deploy | PASS nội bộ Web Local/APK test-signed 06K; public chưa phát hành |
+| PC06-04 | Kiểm tra runtime Gemini an toàn sau khi có quyền và bằng chứng runtime | Exact deployed SHA và quyền đọc log/runtime được cung cấp; chỉ đọc metadata đã sanitize, không đổi environment | PASS runtime Gemini theo evidence 06J2 trên SHA Live |
+| PC06-05 | Hoàn tất kiểm thử ghi UI trên staging/test target được chỉ định | Owner chỉ định target cô lập, tài khoản và dữ liệu demo; chỉ ghi trong phạm vi được duyệt, đối chiếu UI → Nest → DB và ledger | PASS ghi synthetic trên Local; nghiệm thu ghi release client trên staging còn thiếu |
+| PC06-06 | Quyết định và thực hiện SQL004 nếu được giao riêng | Backup ngay trước thay đổi, exact SQL, impact, recovery, target/current SHA và phê duyệt Owner theo AGENTS.md; không thuộc mặc định của kế hoạch này | PASS Owner duyệt SQL004; đã COMMIT một lần ở 06L2 |
+| PC06-07 | Post-change smoke và cập nhật readiness trên exact deployed SHA | Chỉ sau các approval/deployment riêng; dùng read-only probes trước, không ghi production nếu không có phê duyệt riêng | PASS smoke 06M trên production đã được duyệt |
+| PC06-08 | Đóng acceptance và chốt bàn giao theo quyết định Owner | Các mục bắt buộc có bằng chứng và Owner chấp thuận; không tự merge, deploy, tag hoặc phát hành | TASK-06N đã tổng hợp theo phạm vi; chờ hai phê duyệt Owner |
 
 ## Quy tắc thực hiện
 
@@ -68,6 +68,4 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06L1 — preflight bảo mật SQL004 production](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md).
-Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
-và được theo dõi ở PC06-08.
+Dừng tại [TASK-06N — Final Acceptance](TASK-06N-FINAL-ACCEPTANCE.md). Chờ Owner duyệt cleanup hai phiếu và thử đồng bộ trên worktree riêng. Owner chốt phạm vi nghiệm thu demo.

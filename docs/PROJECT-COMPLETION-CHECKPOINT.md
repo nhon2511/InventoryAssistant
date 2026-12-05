@@ -2,6 +2,13 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06N — Final Acceptance
+
+- **HEAD kiểm tra** `0baaf41`. PR #25 merge đúng candidate, CI main Flutter/Backend/Business DB **PASS**, Supabase Preview **SKIPPED**. Render Live `9caf4fe` theo Owner, health/readiness và DB đạt ở 06N. SQL004 không chạy lại. P0 **CLOSED** trong phạm vi Supabase Direct REST đã kiểm ở 06M.
+- **Kết luận** Development **PASS**, Internal Testing **GO kỹ thuật**, Demo Local synthetic **GO kỹ thuật có giới hạn**, Public Production **NO-GO**. Bằng chứng hiện có được tái sử dụng. Pilot vẫn đóng.
+- **Worktree gốc chỉ đọc** `a18641d`, sau main 174 commit, 61 tracked sửa local và 77 untracked khi đếm từng file. Có 60 tracked và 63 untracked overlap theo đường dẫn với main. Đề xuất tích hợp riêng, giữ nguyên gốc.
+- **Điểm dừng** Chờ Owner phê duyệt riêng cleanup đúng hai phiếu qua NestJS và phương án đồng bộ thử trên worktree riêng. [Báo cáo và checklist](TASK-06N-FINAL-ACCEPTANCE.md)
+
 ## TASK-06L2 và TASK-06M — SQL004 production
 
 - **HEAD kiểm tra** `f75c87e`. **TASK-06L2 PASS.** Owner phê duyệt riêng exact SHA-256 `0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5`. Recheck backup và cutoff đạt. `pre_sql004_ok=1`, Owner xác nhận COMMIT, psql exit 0 lúc **16:45:51 GMT+7**, trước 16:49:25.
