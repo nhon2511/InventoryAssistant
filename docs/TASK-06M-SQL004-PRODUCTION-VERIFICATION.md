@@ -1,6 +1,6 @@
 # TASK-06L2 và TASK-06M — Xác minh SQL004 production
 
-05/12/2026 GMT+7. **TASK-06L2 PASS. TASK-06M security smoke PASS. P0 Direct API đóng trong phạm vi production đã kiểm.** Pilot giữ đóng. [Runbook](TASK-06L2-SQL004-PRODUCTION-RUNBOOK.md)
+05/12/2026 GMT+7. **TASK-06L2 PASS. TASK-06M PASS trong phạm vi đã kiểm. P0 Direct API đóng trong phạm vi production đã kiểm.** Pilot giữ đóng. [Runbook](TASK-06L2-SQL004-PRODUCTION-RUNBOOK.md)
 
 ## TASK-06L2 — Apply đã phê duyệt
 
@@ -26,6 +26,6 @@
 ## Artifact client 06K
 
 - **Web Local PASS** trên archive khớp SHA-256 06K, trình duyệt headless và origin loopback. CORS, login thật, role STAFF, self-profile đúng identity, danh mục/tồn/phiếu own qua Nest đạt. Không thấy request Direct API phiếu/dòng, legacy hoặc business write trong trace smoke. Web refresh/logout riêng tái sử dụng bằng chứng 06K.
-- **Android đang kiểm** trên phiên cô lập của AVD `medium_phone`, APK test-signed đã khớp SHA-256 06K. [Baseline artifact](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md)
+- **Android PASS** trên phiên cô lập của AVD `medium_phone`, APK test-signed khớp SHA-256 06K. Cài và khởi động đạt, đăng nhập và cold launch khôi phục phiên STAFF. UI đọc được sản phẩm/tồn synthetic, danh sách nhập lọc ra đúng một phiếu STAFF và self-profile hiện đúng role. Hai lần dừng do bộ chọn màn hình cũ, tiếp tục từ màn đang mở và kiểm đạt. Crash buffer cô lập không có mục của app trong mẫu đã kiểm. Phiên tạm đã đóng. Native HTTP trace, thiết bị vật lý và refresh Android riêng **NOT TESTED** trong 06M. [Baseline artifact](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md)
 
 GraphQL runtime, replay archive mới và RTO phục hồi toàn bộ **NOT TESTED**. Security smoke thiết yếu đạt trước cutoff nên không kích hoạt recovery. Hai phiếu đối chứng vẫn giữ nguyên và pilot đóng. Cleanup, rollback và restore cần quyết định riêng của Owner.
