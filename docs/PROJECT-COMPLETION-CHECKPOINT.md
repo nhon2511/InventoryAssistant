@@ -4,13 +4,14 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 
 ## TASK-06L1 — SQL004 Production Security Preflight
 
-- **HEAD kiểm tra** `52f5a4d`, main/Render Live `9caf4fe` theo Owner, Auto-Deploy Off. **PASS** SHA-256 SQL004, health/readiness và hai phiếu 06J2 từ bước trước.
+- **HEAD kiểm tra** `ac7bc19`, main/Render Live `9caf4fe` theo Owner, Auto-Deploy Off. **PASS** SHA-256 SQL004, health/readiness và hai phiếu 06J2 từ bước trước.
 - **PASS** Đối chiếu đủ 13 phần catalog production, lưu evidence lọc và checksum. Trong phạm vi snapshot, sáu policy/grants khớp baseline. SQL rollback khớp snapshot đã diễn tập trên PostgreSQL 17 synthetic; revert mở lại P0.
 - **PASS theo Owner** Profile production qua Session pooler 5432 đã xác thực với TLS `verify-full` và CA hiện có. Guard cũ dừng khi pooler bỏ qua `PGOPTIONS`; `BEGIN TRANSACTION READ ONLY` của Owner trả `on` dù mặc định là `off`.
 - **PASS synthetic 17.12** Guard chạy trong transaction tường minh và dừng trên drift hoặc autocommit writable. Log xác nhận `pg_dump` dùng PID riêng, tự đặt transaction `REPEATABLE READ, READ ONLY` trước `COPY`. TOC, trích schema và giải mã offline đạt. [Quy trình và manifest](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md)
 - **PASS backup production mới** `public` + `auth`, hoàn tất 04:33:29 UTC ngày 05/12/2026. Hai SHA-256 khớp manifest. Schema-only, TOC và metadata ở phạm vi SQL004 khớp catalog, gồm bảy bảng, 58 cột, owner/ACL, sáu policy và bốn trigger. Full decode do Owner xác nhận. **NOT TESTED** replay archive mới. Gate SQL004 dùng rehearsal 04 đã duyệt và rehearsal rollback quyền synthetic trong giới hạn đã ghi.
-- **BLOCKED** Xác nhận Exposed Schemas/Data API, Realtime/Broadcast, managed recovery point/retention/RPO/RTO, containment và phê duyệt riêng. **NOT TESTED** apply và runtime hậu SQL004.
-- **NO-GO TASK-06L2** Chờ Owner cung cấp xác nhận Dashboard, chốt operator/verifier, cửa sổ và cutoff, recheck preflight sát cửa sổ và duyệt exact SQL004. **Điểm dừng** TASK-06L1. [Báo cáo và ma trận 06M](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
+- **PASS bằng chứng Dashboard theo Owner** `public` và `graphql_public`, 7/13 bảng expose, hai publication không chứa phiếu/dòng. Realtime public channels ON. Free Plan không có backup tự động hoặc PITR trong kế hoạch.
+- **PASS local** Truy vấn catalog mới đã thử trên PostgreSQL 17.12 synthetic cho PostgREST override, quyền hiệu lực, views phụ thuộc, GraphQL wrapper và cờ dispatch. Archive/source không cho thấy đường phiếu qua `your_table` hoặc producer Broadcast của app. [Truy vấn chỉ đọc](../backend/sql/release/006l1_data_api_realtime_readonly.sql)
+- **NO-GO TASK-06L2** Chờ kết quả catalog bổ sung và xác nhận producer ngoài repo, Owner chốt recovery Free Plan và operator/verifier/cutoff, recheck preflight sát cửa sổ rồi duyệt exact SQL004. Replay archive mới **NOT TESTED**, chỉ cần trước khi dùng nó để cam kết full data recovery. **Điểm dừng** TASK-06L1. [Checklist và ma trận 06M](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
 
 ## TASK-06K — Nghiệm thu cutover nội bộ
 
