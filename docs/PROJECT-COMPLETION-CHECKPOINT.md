@@ -4,9 +4,10 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 
 ## TASK-06L1 — SQL004 Production Security Preflight
 
-- **HEAD kiểm tra** `8a0140f`, main/Render Live `9caf4fe` theo Owner, Auto-Deploy Off. **PASS** SHA-256 SQL004, health/readiness và hai phiếu 06J2 từ bước trước.
+- **HEAD kiểm tra** `e71ff06`, main/Render Live `9caf4fe` theo Owner, Auto-Deploy Off. **PASS** SHA-256 SQL004, health/readiness và hai phiếu 06J2 từ bước trước.
 - **PASS** Đối chiếu đủ 13 phần catalog production, lưu evidence lọc và checksum. Trong phạm vi snapshot, sáu policy/grants khớp baseline. SQL rollback khớp snapshot đã diễn tập trên PostgreSQL 17 synthetic; revert mở lại P0.
-- **PASS** Guard target, backup read-only, kiểm TOC/schema và giải mã offline trên PostgreSQL 17.12 synthetic. Docker khả dụng, chưa có profile production sau rotation. [Hướng dẫn Owner cấu hình profile và tạo manifest](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md)
+- **PASS theo Owner** Profile production qua Session pooler 5432 đã xác thực với TLS `verify-full` và CA hiện có. Guard cũ dừng khi pooler bỏ qua `PGOPTIONS`; `BEGIN TRANSACTION READ ONLY` của Owner trả `on` dù mặc định là `off`.
+- **PASS synthetic 17.12** Guard chạy trong transaction tường minh và dừng trên drift hoặc autocommit writable. Log xác nhận `pg_dump` dùng PID riêng, tự đặt transaction `REPEATABLE READ, READ ONLY` trước `COPY`. TOC, trích schema và giải mã offline đạt. [Quy trình và manifest](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md)
 - **BLOCKED** Backup/checksum/recovery của archive production mới, xác nhận cấu hình Data API/Realtime và phê duyệt riêng recovery/containment. **NOT TESTED** apply và runtime hậu SQL004.
 - **NO-GO TASK-06L2** Chờ Owner/operator cung cấp manifest backup, chốt target, maintenance và phê duyệt. **Điểm dừng** TASK-06L1. [Báo cáo và ma trận 06M](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
 

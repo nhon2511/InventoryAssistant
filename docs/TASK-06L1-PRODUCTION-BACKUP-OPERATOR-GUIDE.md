@@ -1,8 +1,10 @@
 # TASK-06L1 — Hướng dẫn backup production cho operator
 
-Phạm vi chỉ đọc. Thực hiện trước cửa sổ SQL004, sau khi Owner chọn đúng project và người vận hành. Bản chạy trước dùng archive custom cho `public` và `auth`, thư mục private, connection qua libpq và session read-only. Restore rehearsal 04 trên container cô lập đã đối chiếu 40/40 tập dữ liệu, nhưng dùng owner mapping và bỏ restore ACL. Bằng chứng đó áp dụng cho **archive cũ**, với giới hạn đã ghi về owner/ACL, GoTrue và managed recovery. [Lịch sử backup](PRODUCTION-RLS-004-ROLLOUT.md) · [Restore rehearsal](RESTORE-REHEARSAL-04.md)
+Thực hiện trước cửa sổ SQL004, sau khi Owner chọn đúng project và người vận hành. Dùng archive custom cho `public` và `auth` trong thư mục private. Guard chạy trong transaction read-only của `psql`. `pg_dump` mở kết nối riêng và tự đặt transaction đọc snapshot thành read-only. Restore rehearsal 04 trên container cô lập đã đối chiếu 40/40 tập dữ liệu với owner mapping và bỏ qua ACL khi restore. Bằng chứng đó áp dụng cho **archive cũ**, với giới hạn đã ghi về owner/ACL, GoTrue và managed recovery. [Lịch sử backup](PRODUCTION-RLS-004-ROLLOUT.md) · [Restore rehearsal](RESTORE-REHEARSAL-04.md)
 
 ## 1. Tạo profile trên máy operator
+
+Nếu đã xác thực thành công profile `sql004_production_readonly` qua Session pooler 5432 với `verify-full` và CA, giữ nguyên profile và chuyển tới bước 2 trong shell hiện tại.
 
 Profile cần dùng sau rotation là profile backup **cục bộ** `sql004_production_readonly`, cùng project và role `postgres` đã đối chiếu với Render. File cấu hình cục bộ được dùng ở lần backup cũ có trước rotation. Tạo profile riêng theo hướng dẫn này để giữ nguyên các file ứng dụng/Render. Chỉ ghi host, port, role, DB và đường dẫn CA. Mật khẩu mới được nhập trực tiếp tại hai prompt che ký tự của `psql` và `pg_dump`. Giữ password trong credential store nếu cần sử dụng lại. [Supabase SSL với psql](https://supabase.com/docs/guides/database/psql) · [libpq service file](https://www.postgresql.org/docs/17/libpq-pgservice.html)
 
@@ -46,7 +48,6 @@ $image = 'postgres:17.12'
 $mountProfile = "type=bind,source=$profile,target=/profile,readonly"
 $mountArchive = "type=bind,source=$archiveDir,target=/backup"
 $common = @('--rm','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,nosuid,size=32m')
-$connect = @('--mount',$mountProfile,'-e','PGSERVICEFILE=/profile/pg_service.conf','-e','PGOPTIONS=-c default_transaction_read_only=on')
 $service = 'service=sql004_production_readonly'
 docker image inspect $image --format '{{.Id}}'
 if ($LASTEXITCODE -ne 0) { throw 'Approved PostgreSQL client image is unavailable' }
@@ -54,10 +55,23 @@ if ($LASTEXITCODE -ne 0) { throw 'Approved PostgreSQL client image is unavailabl
 
 ## 2. Xác minh kết nối rồi tạo archive
 
-Nhập mật khẩu database mới ở prompt `Password:`. Khi `psql` trả `target_ok=1`, `current_user=session_user=postgres`, `read_only=on`, tiếp tục lệnh dump. Guard kiểm DB, role, server major 17, read-only, registry/Auth presence, sáu bảng có RLS và đúng dấu vết pre-SQL004. Nếu TLS, login, profile hoặc guard lỗi, dừng và đối chiếu Dashboard. Giữ nguyên `verify-full` và chế độ read-only khi chẩn đoán.
+`PGOPTIONS` gửi tham số lúc libpq khởi tạo kết nối. Supavisor lọc startup options ở cả session mode lẫn transaction mode, gồm `default_transaction_read_only`. Điều này phù hợp kết quả Owner quan sát trên Session pooler 5432. `BEGIN TRANSACTION READ ONLY` đặt quyền cho transaction guard ngay trong backend. `session_default_read_only=off` vẫn hợp lệ khi `read_only=on` trong transaction đó. [PostgreSQL libpq](https://www.postgresql.org/docs/17/libpq-envars.html) · [Supavisor #1272](https://github.com/supabase/supavisor/issues/1272) · [Supavisor #1273](https://github.com/supabase/supavisor/pull/1273) · [PostgreSQL SET TRANSACTION](https://www.postgresql.org/docs/17/sql-set-transaction.html)
+
+`pg_dump` 17.12 chạy `BEGIN` rồi `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY` trong kết nối dump riêng với các tùy chọn bên dưới. Guard của `psql` xác minh mục tiêu và dấu vết pre-SQL004 trên cùng profile. Bằng chứng về transaction của `pg_dump` đến từ mã nguồn phiên bản 17.12 và log PostgreSQL synthetic. [PostgreSQL 17.12 `setup_connection`](https://github.com/postgres/postgres/blob/REL_17_12/src/bin/pg_dump/pg_dump.c) · [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html)
+
+Nhập mật khẩu database mới tại mỗi prompt `Password:`. Guard phải trả `target_ok=1`, `current_user=session_user=postgres`, `read_only=on` rồi `ROLLBACK` thành công trước khi khối chạy dump. Nếu TLS, login, profile hoặc guard lỗi, dừng và đối chiếu Dashboard. Hai lệnh dùng cùng profile mount chỉ đọc, giữ `verify-full` và CA.
 
 ```powershell
-$identitySql = @'
+. {
+  if (!$common -or !$mountProfile -or !$mountArchive -or !$archiveDir -or
+      $image -cne 'postgres:17.12' -or $service -cne 'service=sql004_production_readonly') {
+    throw 'Load the variables for the verified profile and private archive directory.'
+  }
+  $connect = @('--mount',$mountProfile,'-e','PGSERVICEFILE=/profile/pg_service.conf')
+  if (Test-Path -LiteralPath (Join-Path $archiveDir 'public-auth.dump')) {
+    throw 'An archive already exists. Use a fresh private archive directory before retrying.'
+  }
+  $identitySql = @'
 SELECT 1 / CASE WHEN current_database() = 'postgres'
   AND current_user = 'postgres' AND session_user = 'postgres'
   AND current_setting('server_version_num')::int / 10000 = 17
@@ -77,14 +91,17 @@ SELECT 1 / CASE WHEN current_database() = 'postgres'
          AND policyname = 'Allow authenticated read/write on ' || tablename) = 6
   THEN 1 ELSE 0 END AS target_ok,
   current_user, session_user, current_setting('server_version') AS server_version,
-  current_setting('transaction_read_only') AS read_only;
+  current_setting('transaction_read_only') AS read_only,
+  current_setting('default_transaction_read_only') AS session_default_read_only;
 '@
-docker run @common -it @connect $image psql -X -W --dbname $service -v ON_ERROR_STOP=1 -c $identitySql
-if ($LASTEXITCODE -ne 0) { throw 'Target verification failed. Stop before backup.' }
-$startedUtc = [DateTimeOffset]::UtcNow.ToString('o')
-docker run @common -it @connect --mount $mountArchive $image pg_dump -W --dbname $service --format custom --schema public --schema auth --lock-wait-timeout 5s --file /backup/public-auth.dump
-if ($LASTEXITCODE -ne 0) { throw 'Backup failed. Treat any partial archive as invalid.' }
-$completedUtc = [DateTimeOffset]::UtcNow.ToString('o')
+  docker run @common -it @connect $image psql -X -W --dbname $service -v ON_ERROR_STOP=1 -P pager=off `
+    -c 'BEGIN TRANSACTION READ ONLY;' -c $identitySql -c 'ROLLBACK;'
+  if ($LASTEXITCODE -ne 0) { throw 'Target verification failed. Stop before backup.' }
+  $startedUtc = [DateTimeOffset]::UtcNow.ToString('o')
+  docker run @common -it @connect --mount $mountArchive $image pg_dump -W --dbname $service --format custom --schema public --schema auth --lock-wait-timeout 5s --file /backup/public-auth.dump
+  if ($LASTEXITCODE -ne 0) { throw 'Backup failed. Treat any partial archive as invalid.' }
+  $completedUtc = [DateTimeOffset]::UtcNow.ToString('o')
+}
 ```
 
 Custom archive giữ metadata owner và ACL để review. Role mapping cần được kiểm trước mọi restore. Archive có dữ liệu `public` và `auth`, nên giữ ACL private và retention theo Owner. [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html)
@@ -123,7 +140,8 @@ if ($dump.Length -le 0 -or $schema.Length -le 0) { throw 'Empty backup artifact'
   startedUtc = $startedUtc
   completedUtc = $completedUtc
   targetMatched = $true
-  readOnly = $true
+  guardTransactionReadOnly = $true
+  dumpTransactionMode = 'REPEATABLE READ, READ ONLY (pg_dump 17.12)'
   postgresClient = '17.12'
   scopes = @('public','auth')
   archiveBytes = $dump.Length
