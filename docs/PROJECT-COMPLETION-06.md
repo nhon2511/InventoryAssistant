@@ -33,7 +33,7 @@ giao, không tự chuyển mục.
 | PC06-05 | Hoàn tất kiểm thử ghi UI trên staging/test target được chỉ định | Owner chỉ định target cô lập, tài khoản và dữ liệu demo; chỉ ghi trong phạm vi được duyệt, đối chiếu UI → Nest → DB và ledger | PASS ghi synthetic trên Local; nghiệm thu ghi release client trên staging còn thiếu |
 | PC06-06 | Quyết định và thực hiện SQL004 nếu được giao riêng | Backup ngay trước thay đổi, exact SQL, impact, recovery, target/current SHA và phê duyệt Owner theo AGENTS.md; không thuộc mặc định của kế hoạch này | PASS Owner duyệt SQL004; đã COMMIT một lần ở 06L2 |
 | PC06-07 | Post-change smoke và cập nhật readiness trên exact deployed SHA | Chỉ sau các approval/deployment riêng; dùng read-only probes trước, không ghi production nếu không có phê duyệt riêng | PASS smoke 06M trên production đã được duyệt |
-| PC06-08 | Đóng acceptance và chốt bàn giao theo quyết định Owner | Các mục bắt buộc có bằng chứng và Owner chấp thuận; không tự merge, deploy, tag hoặc phát hành | TASK-06N đã tổng hợp theo phạm vi; chờ hai phê duyệt Owner |
+| PC06-08 | Đóng acceptance và chốt bàn giao theo quyết định Owner | Các mục bắt buộc có bằng chứng và Owner chấp thuận; không tự merge, deploy, tag hoặc phát hành | TASK-06N nghiệm thu theo phạm vi, cleanup và integration trial đã xong; chờ quyết định đồng bộ thật |
 
 ## Quy tắc thực hiện
 
@@ -68,4 +68,4 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06N — Final Acceptance](TASK-06N-FINAL-ACCEPTANCE.md). Chờ Owner duyệt cleanup hai phiếu và thử đồng bộ trên worktree riêng. Owner chốt phạm vi nghiệm thu demo.
+Dừng tại [TASK-06N — Final Acceptance](TASK-06N-FINAL-ACCEPTANCE.md). Hai phiếu đã cleanup và worktree tích hợp thử đã được kiểm. Chờ Owner quyết định đồng bộ thật và chốt phạm vi nghiệm thu demo.

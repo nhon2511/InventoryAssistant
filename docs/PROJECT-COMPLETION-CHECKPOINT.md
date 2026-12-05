@@ -8,7 +8,8 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 - **HEAD kiểm tra** `0baaf41`. PR #25 merge đúng candidate, CI main Flutter/Backend/Business DB **PASS**, Supabase Preview **SKIPPED**. Render Live `9caf4fe` theo Owner, health/readiness và DB đạt ở 06N. SQL004 không chạy lại. P0 **CLOSED** trong phạm vi Supabase Direct REST đã kiểm ở 06M.
 - **Kết luận** Development **PASS**, Internal Testing **GO kỹ thuật**, Demo Local synthetic **GO kỹ thuật có giới hạn**, Public Production **NO-GO**. Bằng chứng hiện có được tái sử dụng. Pilot vẫn đóng.
 - **Worktree gốc chỉ đọc** `a18641d`, sau main 174 commit, 61 tracked sửa local và 77 untracked khi đếm từng file. Có 60 tracked và 63 untracked overlap theo đường dẫn với main. Đề xuất tích hợp riêng, giữ nguyên gốc.
-- **Điểm dừng** Chờ Owner phê duyệt riêng cleanup đúng hai phiếu qua NestJS và phương án đồng bộ thử trên worktree riêng. [Báo cáo và checklist](TASK-06N-FINAL-ACCEPTANCE.md)
+- **Integration trial từ `85dcfdd`** Worktree `InventoryAssistant-integration-06N` trên `codex/final-integration-06n`, exact main `9caf4fe`. 95 file trùng/đã có, 9 tài liệu local để review, 24 conflict/add-add, 5 private, 1 generated, 3 legacy/SQL, 1 test không tương thích. Đã giữ bản sao private đủ 138 file. Hash 618 mục, HEAD,index và status project gốc khớp trước/sau. Test local với HTTPS **FAIL** do hằng legacy; suite cấu hình Nest hiện hành **PASS 4/4** với HTTPS synthetic.
+- **Điểm dừng** Cleanup hoàn tất. Chờ Owner duyệt phương án đồng bộ thật và quyết định các file giữ riêng. Project gốc chưa đồng bộ, không merge main, pilot đóng. [Báo cáo và checklist](TASK-06N-FINAL-ACCEPTANCE.md)
 
 ## TASK-06L2 và TASK-06M — SQL004 production
 

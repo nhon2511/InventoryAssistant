@@ -44,12 +44,26 @@ Owner duyệt từ `5da8293`. Chỉ gửi một POST review `approve:false` cho 
 3. Snapshot trước/sau từng phiếu gồm GET chi tiết qua Nest, `GET /inventory/stock?productId=…&locationId=…` để so cùng tập ID dòng/LOT và on-hand/reserved, `GET /warehouse/ledger?productId=…&limit=100` và `GET /warehouse/ledger?orderId=…&limit=100` cho từng phiếu. So tập ID ledger private, giữ 0 ledger theo phiếu. Reservation được đối chiếu qua `quantityReserved` và nhánh source, kiểm trực tiếp bảng reservation chưa có bằng chứng. Sau cleanup yêu cầu đúng hai trạng thái mới `CANCELLED`, cùng owner/line, tồn/reserved/ledger giữ nguyên.
 4. Timeout hoặc mất kết nối thì kiểm GET trước. Dừng khi `409`, trạng thái mơ hồ hay có tác động ngoài dự kiến. Chỉ khi còn trong scope được duyệt và đã xác minh trạng thái, retry cùng key và payload, tránh tạo request mới. Nếu phiếu đầu đã hủy và phiếu thứ hai lỗi, báo partial completion và giữ nguyên phiếu thứ hai đến khi Owner quyết định. Hủy phiếu là trạng thái nghiệp vụ cuối của hai fixture; mọi hành động phục hồi cần phê duyệt riêng.
 
-## Đồng bộ project gốc — chờ duyệt riêng
+## Thử đồng bộ riêng — hoàn tất kiểm kê, chờ quyết định xung đột
+
+Owner duyệt thử riêng. Tạo worktree `InventoryAssistant-integration-06N`, branch `codex/final-integration-06n`, từ đúng main `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`. Đã tạo bản sao private của đủ 138 file local. Đối chiếu SHA-256 của 618 mục trong snapshot gồm tracked/untracked và các đường dẫn cấu hình local đã chọn, cùng HEAD, hash index và status. Hai manifest trước/sau giống nhau, digest `f985892a59331b4281d0c71afd77636ef18c553ccc84e2635554b003e347a528`. Không thay đổi project gốc. Danh mục đường dẫn và bản sao giữ ngoài Git.
+
+| Phân loại 138 file | Số file | Kết quả |
+| --- | ---: | --- |
+| Đã có trên main | 95 | 91 khớp sau chuẩn hóa CRLF. 4 merge sạch cho kết quả giống main. |
+| Local độc lập ở worktree thử | 9 | Tài liệu audit để review. Chưa stage hoặc push. |
+| Xung đột tracked | 11 | Giữ hai phiên bản và base để Owner quyết định. |
+| Untracked trùng đường dẫn, khác nội dung | 13 | Giữ bản local private và bản main trong worktree thử. |
+| Cấu hình/private | 5 | Giữ riêng ngoài Git, gồm bản `.bak` được giữ lại sau review. |
+| Generated khác main | 1 | Giữ private, chờ quyết định về source rồi tạo lại bằng công cụ khi cần. |
+| Legacy hoặc migration chưa duyệt | 3 | Giữ riêng DTO/datasource AI legacy và migration CP5, chưa áp dụng. |
+| Test local không tương thích | 1 | `app_constants_test.dart` đạt default và analyze, nhưng FAIL với `--dart-define` vì test nhắm `AppConstants.nestJsBaseUrl` legacy. Đã giữ riêng. |
+
+**Kiểm thử worktree tích hợp.** `flutter pub get --offline` đạt. Dùng `.env` placeholder gitignored không chứa credential. Test cấu hình Nest hiện hành đạt 3, skip 1 khi chạy default, rồi **4/4 PASS** khi truyền URL HTTPS synthetic bằng `--dart-define`. `git diff --check` đạt. Sau review, worktree tích hợp giữ nguyên các file tracked của main và có 9 tài liệu audit untracked để Owner xem. Không chạy SQL, hướng dẫn adoption hoặc migration nằm trong các file local đã giữ lại.
 
 - Worktree gốc `codex/project-delivery-20261201` ở `a18641d`, là ancestor và sau main 174 commit. Có **61 file tracked sửa chưa stage, 77 file untracked** khi đếm từng file, không có staged/unmerged. 60/61 tracked chạm đường dẫn main đã đổi. 63/77 untracked có đường dẫn đã tồn tại trên main. Số 95 ở checkpoint cũ dùng chế độ gộp thư mục untracked. Phạm vi local gồm backend, Flutter, SQL, test, script và tài liệu. Worktree validation riêng ở branch preflight với evidence SQL004 đã push. Chỉ dùng lệnh đọc trên project gốc trong 06N.
-- **Phương án đề xuất** giữ nguyên project gốc và dùng một worktree/branch tích hợp cô lập từ exact main. Sau approval, tạo bản sao private ngoài Git có SHA-256 manifest cho file staged, unstaged, untracked và cấu hình local cần phục hồi. Giữ riêng secret/ignored file và tài nguyên Docker. Ghi base SHA, index và trạng thái hiện tại. Không dùng `stash` trên project gốc để chuyển thay đổi.
-- Trong worktree tích hợp, đối chiếu từng nhóm overlap và content hash. Đánh dấu bản đã có trên main; đưa phần thay đổi còn thiếu vào từng nhóm review. Với untracked trùng tên, giữ hai bản để Owner quyết định, tránh copy đè. Xem lại conflict, xác minh file cấu hình chỉ ở máy, chạy targeted checks cho khác biệt thực tế. Dùng nhánh evidence để tra checklist thay vì đưa SQL review vào cơ chế migration.
-- Bàn giao worktree tích hợp đã xác minh làm workspace đồng bộ. Chỉ đổi thư mục làm việc hoặc đặt lại đường dẫn project gốc theo quyết định riêng của Owner sau khi đối chiếu manifest và trạng thái cũ. Không pull/merge/reset/clean/ghi đè project gốc trong bước đề xuất hay diễn tập.
+- **Phương án đề xuất** tiếp tục phát triển từ worktree mới có tracked source khớp main. Review 9 tài liệu audit trước khi chọn tài liệu nào để giữ. Dùng danh mục private chọn cách xử lý 24 xung đột theo đường dẫn/nội dung. Review từng nhóm và giữ cả bản local lẫn bản main đến khi quyết định. Sửa test local theo API cấu hình hiện hành nếu cần thêm coverage. Tạo lại generated file từ source sau khi chốt nội dung.
+- Sau quyết định Owner, chỉ mang các thay đổi đã xác minh vào branch tích hợp và chạy targeted checks trên phần khác biệt. Cấu hình private được chuẩn bị tại máy, tài liệu SQL review đứng ngoài cơ chế migration. Đối chiếu lại manifest trước khi đổi workspace mặc định. Nếu Owner cần dùng lại đường dẫn gốc, trình phương án chuyển đường dẫn riêng và giữ bản gốc/bản snapshot phục hồi. Chưa thực hiện đồng bộ thật, pull/merge/reset/clean/stash hoặc ghi đè project gốc.
 
 ## Checklist bàn giao
 
@@ -57,5 +71,6 @@ Owner duyệt từ `5da8293`. Chỉ gửi một POST review `approve:false` cho 
 - [x] Chỉ định artifact Web/APK 06K và bằng chứng smoke 06M. Không phân phối APK ký thử công khai.
 - [x] Bàn giao checklist Android vật lý **DEFERRED — PHYSICAL DEVICE TEST**. GraphQL runtime, Android HTTP trace và replay archive mới **NOT TESTED**. RTO full restore chưa xác minh; Free Plan không dựa PITR, giữ phương án forward-fix quyền. [Physical checklist](PHYSICAL-DEVICE-TEST-CHECKLIST.md) · [Recovery](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
 - [x] Owner duyệt riêng, cleanup hai phiếu qua Nest và đối chiếu before/after đạt.
-- [ ] Owner duyệt thử đồng bộ trên worktree tích hợp riêng, giữ project gốc nguyên trạng.
+- [x] Owner duyệt và đã thử đồng bộ trên worktree riêng, hash xác minh project gốc nguyên trạng.
+- [ ] Owner duyệt phương án đồng bộ thật và cách xử lý các file xung đột/giữ riêng.
 - [ ] Owner xác nhận phạm vi demo/nội bộ và chỉ định người tiếp nhận ca phần cứng, tài liệu setup và tài khoản test qua kênh riêng. Pilot công khai chưa mở.
