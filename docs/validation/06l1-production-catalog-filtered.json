@@ -1,0 +1,1557 @@
+{
+  "columns": [
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": true,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "product_id",
+      "has_default": false,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "location_id",
+      "has_default": false,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "lot_number",
+      "has_default": false,
+      "not_null": false,
+      "table": "inventory_items",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "expiry_date",
+      "has_default": false,
+      "not_null": false,
+      "table": "inventory_items",
+      "type": "date"
+    },
+    {
+      "acl": null,
+      "column": "quantity_on_hand",
+      "has_default": true,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "column": "quantity_reserved",
+      "has_default": true,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "column": "updated_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "inventory_items",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": true,
+      "not_null": true,
+      "table": "locations",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "zone_code",
+      "has_default": false,
+      "not_null": true,
+      "table": "locations",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "aisle_code",
+      "has_default": false,
+      "not_null": true,
+      "table": "locations",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "rack_code",
+      "has_default": false,
+      "not_null": true,
+      "table": "locations",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "bin_code",
+      "has_default": false,
+      "not_null": true,
+      "table": "locations",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "location_barcode",
+      "has_default": false,
+      "not_null": true,
+      "table": "locations",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "max_capacity_kg",
+      "has_default": false,
+      "not_null": false,
+      "table": "locations",
+      "type": "numeric(10,2)"
+    },
+    {
+      "acl": null,
+      "column": "created_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "locations",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": true,
+      "not_null": true,
+      "table": "products",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "sku",
+      "has_default": false,
+      "not_null": true,
+      "table": "products",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "barcode",
+      "has_default": false,
+      "not_null": true,
+      "table": "products",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "name",
+      "has_default": false,
+      "not_null": true,
+      "table": "products",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "description",
+      "has_default": false,
+      "not_null": false,
+      "table": "products",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "unit",
+      "has_default": true,
+      "not_null": true,
+      "table": "products",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "min_safety_stock",
+      "has_default": true,
+      "not_null": true,
+      "table": "products",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "column": "created_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "products",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "updated_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "products",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": false,
+      "not_null": true,
+      "table": "profiles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "full_name",
+      "has_default": false,
+      "not_null": true,
+      "table": "profiles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "role",
+      "has_default": true,
+      "not_null": true,
+      "table": "profiles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "phone_number",
+      "has_default": false,
+      "not_null": false,
+      "table": "profiles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "created_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "profiles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "updated_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "profiles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "user_id",
+      "has_default": false,
+      "not_null": true,
+      "table": "trusted_user_roles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "role",
+      "has_default": false,
+      "not_null": true,
+      "table": "trusted_user_roles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "granted_by",
+      "has_default": false,
+      "not_null": false,
+      "table": "trusted_user_roles",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "assignment_source",
+      "has_default": true,
+      "not_null": true,
+      "table": "trusted_user_roles",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "granted_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "trusted_user_roles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "updated_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "trusted_user_roles",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "order_id",
+      "has_default": false,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "product_id",
+      "has_default": false,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "expected_quantity",
+      "has_default": false,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "column": "actual_quantity",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "integer"
+    },
+    {
+      "acl": null,
+      "column": "location_id",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_order_items",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "lot_number",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_order_items",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "expiry_date",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_order_items",
+      "type": "date"
+    },
+    {
+      "acl": null,
+      "column": "created_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_order_items",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "id",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "order_code",
+      "has_default": false,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "type",
+      "has_default": false,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "status",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "created_by",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "note",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "text"
+    },
+    {
+      "acl": null,
+      "column": "created_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "updated_at",
+      "has_default": true,
+      "not_null": true,
+      "table": "warehouse_orders",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "approved_by",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "approved_at",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "timestamp with time zone"
+    },
+    {
+      "acl": null,
+      "column": "completed_by",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "uuid"
+    },
+    {
+      "acl": null,
+      "column": "completed_at",
+      "has_default": false,
+      "not_null": false,
+      "table": "warehouse_orders",
+      "type": "timestamp with time zone"
+    }
+  ],
+  "default_function_acl": [
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definer": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "definer": "supabase_admin",
+      "schema": "public"
+    }
+  ],
+  "effective_table_grants": [
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "inventory_items",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "inventory_items",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "inventory_items",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "inventory_items",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "locations",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "locations",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "locations",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "locations",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "products",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "products",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "products",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "products",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "profiles",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "profiles",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "profiles",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "profiles",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": false,
+      "any_column_select": false,
+      "any_column_update": false,
+      "can_delete": false,
+      "can_insert": false,
+      "can_select": false,
+      "can_update": false,
+      "relation_name": "trusted_user_roles",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": false,
+      "any_column_select": false,
+      "any_column_update": false,
+      "can_delete": false,
+      "can_insert": false,
+      "can_select": false,
+      "can_update": false,
+      "relation_name": "trusted_user_roles",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "trusted_user_roles",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": false,
+      "any_column_select": false,
+      "any_column_update": false,
+      "can_delete": false,
+      "can_insert": false,
+      "can_select": false,
+      "can_update": false,
+      "relation_name": "trusted_user_roles",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_order_items",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_order_items",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_order_items",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_order_items",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_orders",
+      "rolname": "anon",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_orders",
+      "rolname": "authenticated",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_orders",
+      "rolname": "postgres",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "warehouse_orders",
+      "rolname": "service_role",
+      "schema_name": "public"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": false,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "messages",
+      "rolname": "anon",
+      "schema_name": "realtime"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": false,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "messages",
+      "rolname": "authenticated",
+      "schema_name": "realtime"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": true,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "messages",
+      "rolname": "postgres",
+      "schema_name": "realtime"
+    },
+    {
+      "any_column_insert": true,
+      "any_column_select": true,
+      "any_column_update": true,
+      "can_delete": false,
+      "can_insert": true,
+      "can_select": true,
+      "can_update": true,
+      "relation_name": "messages",
+      "rolname": "service_role",
+      "schema_name": "realtime"
+    }
+  ],
+  "identity": {
+    "current_user": "postgres",
+    "read_only": "on",
+    "server_version": "17.11",
+    "session_user": "postgres"
+  },
+  "memberships": [
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "pg_monitor",
+      "role": "pg_read_all_stats",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "pg_monitor",
+      "role": "pg_read_all_settings",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "pg_monitor",
+      "role": "pg_stat_scan_tables",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "pg_read_all_data",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "pg_signal_backend",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "authenticator",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "pg_create_subscription",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "anon",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "service_role",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "pg_monitor",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "authenticated",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": true,
+      "member": "postgres",
+      "role": "supabase_privileged_role",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "authenticator",
+      "role": "anon",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "authenticator",
+      "role": "service_role",
+      "set": true
+    },
+    {
+      "admin": false,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "authenticator",
+      "role": "authenticated",
+      "set": true
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on inventory_items",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "inventory_items",
+      "with_check": "true"
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on locations",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "locations",
+      "with_check": "true"
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on products",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "products",
+      "with_check": "true"
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on profiles",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "profiles",
+      "with_check": "true"
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on warehouse_order_items",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "warehouse_order_items",
+      "with_check": "true"
+    },
+    {
+      "cmd": "ALL",
+      "permissive": "PERMISSIVE",
+      "policyname": "Allow authenticated read/write on warehouse_orders",
+      "qual": "true",
+      "roles": [
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "warehouse_orders",
+      "with_check": "true"
+    }
+  ],
+  "publications": [
+    {
+      "attnames": [
+        "id",
+        "product_id",
+        "location_id",
+        "lot_number",
+        "expiry_date",
+        "quantity_on_hand",
+        "quantity_reserved",
+        "updated_at"
+      ],
+      "pubname": "supabase_realtime",
+      "rowfilter": null,
+      "schemaname": "public",
+      "tablename": "inventory_items"
+    }
+  ],
+  "roles": [
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "anon",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "authenticated",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": false,
+      "rolname": "authenticator",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_create_subscription",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_database_owner",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_monitor",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_data",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_settings",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_stats",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_signal_backend",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "pg_stat_scan_tables",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": true,
+      "rolinherit": true,
+      "rolname": "postgres",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": true,
+      "rolinherit": true,
+      "rolname": "service_role",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "rolname": "supabase_privileged_role",
+      "rolsuper": false
+    }
+  ],
+  "routines": [
+    {
+      "acl": "{=X/supabase_auth_admin,supabase_auth_admin=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",
+      "arguments": "",
+      "definition_md5": "ea3b41bf29e2ad573067939329aa088e",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "uid",
+      "owner": "supabase_auth_admin",
+      "schema": "auth",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "370af44ecc509ef17eb22b658ab8a6cb",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_cascade_del",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "1d61f37aa5d841868619bc5213e05cb7",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_check_ins",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "91f3ff61ee7527b0688ce1a1f11db752",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_check_upd",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "dae4248018b89ad39b9bd38c0eaa5a54",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_noaction_upd",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "253aa1f96333ac2ce5f05cd227965091",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_restrict_del",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin}",
+      "arguments": "",
+      "definition_md5": "1c38b71d4bcb1bebb247fb6d1c518e23",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "RI_FKey_setnull_del",
+      "owner": "supabase_admin",
+      "schema": "pg_catalog",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "arguments": "p_order_id uuid",
+      "definition_md5": "d8edb6c5bc20207c6b5cf6ae8c3fddb8",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "confirm_outbound_order",
+      "owner": "postgres",
+      "schema": "public",
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "arguments": "",
+      "definition_md5": "7ec7e43f6804f90e3ffa7cc97b675607",
+      "effective_execute": {
+        "anon": false,
+        "authenticated": false,
+        "postgres": true,
+        "service_role": false
+      },
+      "explicit_empty_search_path": true,
+      "name": "delivery_provision_signup",
+      "owner": "postgres",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "arguments": "",
+      "definition_md5": "d67057f2ede876008792664a40f4f160",
+      "effective_execute": {
+        "anon": false,
+        "authenticated": false,
+        "postgres": true,
+        "service_role": false
+      },
+      "explicit_empty_search_path": true,
+      "name": "delivery_reject_ledger_mutation",
+      "owner": "postgres",
+      "schema": "public",
+      "security_definer": false
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "arguments": "",
+      "definition_md5": "c714985e3b9960957f96e31320eb55ea",
+      "effective_execute": {
+        "anon": true,
+        "authenticated": true,
+        "postgres": true,
+        "service_role": true
+      },
+      "explicit_empty_search_path": false,
+      "name": "update_updated_at_column",
+      "owner": "postgres",
+      "schema": "public",
+      "security_definer": false
+    }
+  ],
+  "schema_access": [
+    {
+      "create": false,
+      "role": "postgres",
+      "schema": "auth",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "postgres",
+      "schema": "realtime",
+      "usage": true
+    },
+    {
+      "create": true,
+      "role": "postgres",
+      "schema": "public",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "authenticated",
+      "schema": "auth",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "authenticated",
+      "schema": "realtime",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "authenticated",
+      "schema": "public",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "anon",
+      "schema": "auth",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "anon",
+      "schema": "realtime",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "anon",
+      "schema": "public",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "service_role",
+      "schema": "auth",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "service_role",
+      "schema": "realtime",
+      "usage": true
+    },
+    {
+      "create": false,
+      "role": "service_role",
+      "schema": "public",
+      "usage": true
+    }
+  ],
+  "scope": "06L1 owner catalog, public and realtime metadata",
+  "section_counts": {
+    "columns": 58,
+    "default_function_acl": 2,
+    "effective_table_grants": 32,
+    "memberships": 15,
+    "policies": 6,
+    "publications": 1,
+    "roles": 14,
+    "routines": 11,
+    "schema_access": 12,
+    "tables": 8,
+    "triggers": 4,
+    "views": 0
+  },
+  "source_sha256": "4d204464f9b6e4aec00e2d5de9b4efb72186890e53ea39b52f135db1b402c882",
+  "tables": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "inventory_items",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "locations",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "products",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "profiles",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "trusted_user_roles",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "warehouse_order_items",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "force_rls": false,
+      "kind": "r",
+      "name": "warehouse_orders",
+      "owner": "postgres",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "public"
+    },
+    {
+      "acl": "{supabase_realtime_admin=arwdDxtm/supabase_realtime_admin,postgres=a*r*wdDxtm/supabase_realtime_admin,dashboard_user=arwdDxtm/supabase_realtime_admin,anon=arw/supabase_realtime_admin,authenticated=arw/supabase_realtime_admin,service_role=arw/supabase_realtime_admin}",
+      "force_rls": false,
+      "kind": "p",
+      "name": "messages",
+      "owner": "supabase_realtime_admin",
+      "present": true,
+      "replica_identity": "d",
+      "rls": true,
+      "schema": "realtime"
+    }
+  ],
+  "triggers": [
+    {
+      "enabled": "O",
+      "name": "update_profiles_updated_at",
+      "schema": "public",
+      "table": "profiles"
+    },
+    {
+      "enabled": "O",
+      "name": "update_products_updated_at",
+      "schema": "public",
+      "table": "products"
+    },
+    {
+      "enabled": "O",
+      "name": "update_inventory_items_updated_at",
+      "schema": "public",
+      "table": "inventory_items"
+    },
+    {
+      "enabled": "O",
+      "name": "update_warehouse_orders_updated_at",
+      "schema": "public",
+      "table": "warehouse_orders"
+    }
+  ],
+  "views": []
+}
