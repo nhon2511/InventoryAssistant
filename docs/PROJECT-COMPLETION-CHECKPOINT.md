@@ -2,6 +2,13 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06K — Nghiệm thu cutover nội bộ
+
+- **HEAD source** `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`. Build/checksum đã ghi tại commit `d04a0f1`. Health và readiness 200.
+- **PASS** Web Local login/role/self-profile, restore, refresh, logout và GET sản phẩm/tồn/phiếu qua Nest. CORS 204 với origin thực. Không quan sát request Direct API phiếu/dòng hoặc legacy.
+- **PASS** APK ký thử trên `medium_phone`, login/role, self-profile, cold restore, đọc sản phẩm/tồn/phiếu, logout. **NOT TESTED** refresh Android riêng, phát hành và thiết bị vật lý.
+- **GO kỹ thuật** cho cutover nội bộ qua Nest. Owner quyết định pilot. Rollback giữ artifact 06K, P0 Direct API và SQL004 còn theo gate riêng. Hai phiếu còn trong hạn lưu. [Báo cáo TASK-06K](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md)
+
 ## TASK-06K — Build và xác minh artifact
 
 - **HEAD source** `9caf4fe` trên main, app và lockfile khớp worktree `ff5555b` trước khi build.

@@ -68,6 +68,6 @@ giao, không tự chuyển mục.
 
 ## Điểm dừng hiện tại
 
-Dừng tại [TASK-06J2 — production backend smoke test](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md).
+Dừng tại [TASK-06K — nghiệm thu client nội bộ](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md).
 Owner acceptance cho Demo Local + AI MOCK vẫn chờ quyết định riêng
 và được theo dõi ở PC06-08.
