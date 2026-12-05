@@ -2,6 +2,12 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06K — Build và xác minh artifact
+
+- **HEAD source** `9caf4fe` trên main, app và lockfile khớp worktree `ff5555b` trước khi build.
+- **PASS** Build Web/APK Release, HTTPS API/Auth đúng project, checksum, v2/v3, zipalign và bốn constructor ML Kit R8. Artifact trong thư mục Git ignored.
+- **Bước còn lại** Nghiệm thu Web Local, `medium_phone`, rollback và quyết định cutover. [Báo cáo và checksum](TASK-06K-INTERNAL-PRODUCTION-CLIENT-CUTOVER.md)
+
 ## TASK-06J2 — Production Backend Smoke Test
 
 - **Source kiểm tra** Live `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e` theo Owner, trùng `origin/main`. Chứng cứ smoke ghi ở branch preflight.
