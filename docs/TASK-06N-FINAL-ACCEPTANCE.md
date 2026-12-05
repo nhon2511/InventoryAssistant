@@ -33,7 +33,9 @@ P01–P04 có roadmap, kết nối, catalog và SQL được duyệt. P05–P11 
 
 [Audit gốc](TASK-06A-FUNCTIONAL-COMPLETION-AUDIT.md) · [Dependency gate](TASK-06J1-POST-MERGE-BACKEND-DEPLOYMENT-PREFLIGHT.md) · [Kiểm camera/Barcode](TASK-06C2-BARCODE-QR-BUSINESS-INTEGRATION.md) · [Voice manual](TASK-06E3-MANUAL-VOICE-VALIDATION.md)
 
-## Cleanup hai phiếu 06J2 — chờ duyệt riêng
+## Cleanup hai phiếu 06J2 — PASS sau phê duyệt riêng
+
+Owner duyệt từ `5da8293`. Chỉ gửi một POST review `approve:false` cho mỗi phiếu đã duyệt bằng MANAGER test. Trình kiểm tra ban đầu chỉ nhận HTTP 200 nên tạm dừng trước phiếu thứ hai. GET xác minh phiếu STAFF đã `CANCELLED`, đúng ID/owner/dòng và cùng baseline tồn/reserved/ledger. Không gửi lại phiếu STAFF. Phiếu MANAGER sau đó trả HTTP 201, GET xác nhận `CANCELLED`. Cả hai giữ bản ghi, một dòng, quantity 1/0 và 0 mục ledger theo phiếu. Đã đối chiếu stock/reserved/ledger trước và sau từng bước. Snapshot đầy đủ dòng stock và tập ledger được so trước/sau phiếu MANAGER. Reservation được xác minh qua `quantityReserved`. Không chạy DML trực tiếp. Idempotency key và hồ sơ chi tiết chỉ lưu trong thư mục private đã kiểm ACL.
 
 06M xác nhận đúng hai phiếu INBOUND `PENDING` khác chủ, mỗi phiếu đúng một dòng synthetic số lượng dự kiến 1 và thực tế 0. Hạn lưu theo approval cũ là 00:25:33 ngày 12/12/2026 GMT+7 nếu chưa gia hạn. Scope được định danh từ hồ sơ private 06J2 tại máy. Git chỉ lưu quy trình và kết quả tổng hợp. [06J2](TASK-06J2-PRODUCTION-BACKEND-SMOKE.md) · [06M](TASK-06M-SQL004-PRODUCTION-VERIFICATION.md)
 
@@ -54,6 +56,6 @@ P01–P04 có roadmap, kết nối, catalog và SQL được duyệt. P05–P11 
 - [x] Source SHA, CI main, provenance Render, SQL004 và P0 Direct REST được ghi nhận.
 - [x] Chỉ định artifact Web/APK 06K và bằng chứng smoke 06M. Không phân phối APK ký thử công khai.
 - [x] Bàn giao checklist Android vật lý **DEFERRED — PHYSICAL DEVICE TEST**. GraphQL runtime, Android HTTP trace và replay archive mới **NOT TESTED**. RTO full restore chưa xác minh; Free Plan không dựa PITR, giữ phương án forward-fix quyền. [Physical checklist](PHYSICAL-DEVICE-TEST-CHECKLIST.md) · [Recovery](TASK-06L1-SQL004-PRODUCTION-SECURITY-PREFLIGHT.md)
-- [ ] Owner duyệt cleanup hai phiếu đúng scope ở trên, có before/after evidence.
+- [x] Owner duyệt riêng, cleanup hai phiếu qua Nest và đối chiếu before/after đạt.
 - [ ] Owner duyệt thử đồng bộ trên worktree tích hợp riêng, giữ project gốc nguyên trạng.
 - [ ] Owner xác nhận phạm vi demo/nội bộ và chỉ định người tiếp nhận ca phần cứng, tài liệu setup và tài khoản test qua kênh riêng. Pilot công khai chưa mở.

@@ -4,6 +4,7 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 
 ## TASK-06N — Final Acceptance
 
+- **Cleanup PASS theo approval riêng từ `5da8293`.** Chỉ đúng hai phiếu 06J2 chuyển `CANCELLED` qua Nest `review approve:false`. Tạm dừng khi verifier chỉ nhận HTTP 200, xác minh phiếu đầu đã hủy qua GET trước khi tiếp tục phiếu thứ hai. Lượt hai HTTP 201. Hai order/line/owner giữ nguyên, đối chiếu stock/reserved/ledger đạt. Không hard delete; evidence private.
 - **HEAD kiểm tra** `0baaf41`. PR #25 merge đúng candidate, CI main Flutter/Backend/Business DB **PASS**, Supabase Preview **SKIPPED**. Render Live `9caf4fe` theo Owner, health/readiness và DB đạt ở 06N. SQL004 không chạy lại. P0 **CLOSED** trong phạm vi Supabase Direct REST đã kiểm ở 06M.
 - **Kết luận** Development **PASS**, Internal Testing **GO kỹ thuật**, Demo Local synthetic **GO kỹ thuật có giới hạn**, Public Production **NO-GO**. Bằng chứng hiện có được tái sử dụng. Pilot vẫn đóng.
 - **Worktree gốc chỉ đọc** `a18641d`, sau main 174 commit, 61 tracked sửa local và 77 untracked khi đếm từng file. Có 60 tracked và 63 untracked overlap theo đường dẫn với main. Đề xuất tích hợp riêng, giữ nguyên gốc.
