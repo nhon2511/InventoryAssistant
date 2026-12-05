@@ -4,6 +4,16 @@ Cập nhật: 05/12/2026 (Asia/Saigon)
 
 ## TASK-06L2 — Final preflight
 
+### Cửa sổ Owner xác nhận 16:34:25–17:34:25 GMT+7, ngày 05/12/2026
+
+- **FINAL PREFLIGHT PASS, chờ Owner phê duyệt thực thi riêng.** HEAD kiểm tra `0e03976`. SHA-256 SQL004 đã kiểm lại và khớp `0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5`. Không chạy SQL004. [Runbook và checklist](TASK-06L2-SQL004-PRODUCTION-RUNBOOK.md)
+- **PASS backup mới** `public` + `auth`, bắt đầu **16:34:43.9598719**, hoàn tất khoảng **16:35:03** GMT+7, 196640 bytes. Kiểm độc lập SHA-256, TOC, full decode trong Docker `--network none` và schema/owner/ACL khớp baseline đã audit. Archive SHA-256 `81f9efd193c3b87583394af341a3c1b0455f537103d63595a2cfcfa568d30f58`. Schema SHA-256 `c823de15eabfd8136724539ef8dd6384bc774947cb5675dbe2c4ec83bdd815af`. Archive chỉ giữ private. Replay archive **NOT TESTED**.
+- **PASS production target và catalog** Guard `target_ok=1`, `current_user=session_user=postgres`, PostgreSQL 17.11, transaction `read_only=on`. Hai snapshot khớp baseline pre-SQL004, gồm ACL ngoài DML, RPC legacy và GraphQL stub. GraphQL runtime **NOT TESTED**.
+- **PASS Render và PreApply** Owner xác nhận Live `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`, Auto-Deploy Off. Health `200/ok`, readiness `200/ready`, DB connected. PreApply đạt sau lần đầu gặp lỗi transport: đúng Auth project/role, hai phiếu `PENDING` đúng owner và một dòng synthetic theo baseline, STAFF own `200`, MANAGER own `200`, STAFF other `404`.
+- **Thời hạn apply** Backup còn trong mốc 30 phút đến **17:04:43.9598719**, nên cutoff áp dụng thực tế là **16:49:25 GMT+7**. Cutoff recovery **17:09:25** nếu đã apply và smoke thiết yếu chưa đạt. Owner vận hành, giữ pilot đóng và Free Plan. Ưu tiên forward-fix sau COMMIT. Revert cần containment REST/GraphQL/Realtime và phê duyệt riêng. RTO phục hồi toàn bộ chưa được xác minh.
+
+### Cửa sổ trước và readiness
+
 - **HEAD kiểm tra** `166f564`, branch `codex/task-06j1-post-merge-preflight`. Bằng chứng remote `main` `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e` và project gốc `a18641d` với 95 mục local đã ghi ở lượt trước. Lượt này chỉ dùng cấu hình tài khoản test tại chỗ để xác minh fixture, không thay đổi project gốc.
 - **PASS** SHA-256 SQL004 `0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5`. Docker API có lỗi tạm lúc đầu, kiểm lại đạt Engine 29.9.3 và client PostgreSQL 17.12. Profile private có port 5432, DB `postgres`, `verify-full` và CA. Lệnh 06M có sẵn, parse PowerShell đạt; tái sử dụng mock PASS từ 06L1.
 - **PASS trong cửa sổ** Render health `200/ok`, readiness `200/ready`, DB connected. Auth và role STAFF/MANAGER đúng trên project khớp profile. STAFF own `200`, MANAGER own `200`, STAFF other `404`. Owner, PENDING và đúng một dòng với số lượng 1/0 đều khớp fixture. Hai phiếu giữ đến 00:25:33 ngày 12/12/2026 GMT+7.
