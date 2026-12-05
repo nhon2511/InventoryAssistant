@@ -2,6 +2,15 @@
 
 Cập nhật: 05/12/2026 (Asia/Saigon)
 
+## TASK-06L2 — Final preflight
+
+- **HEAD kiểm tra** `6b75c34`, branch `codex/task-06j1-post-merge-preflight` khớp remote, `main` vẫn `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`. Worktree validation sạch trước phiên. Project gốc `a18641d` trên branch `codex/project-delivery-20261201`, ghi nhận 95 mục local bằng thao tác chỉ đọc.
+- **PASS** SHA-256 SQL004 `0f99296bf3a6873a0c62f1a1545bb97510f9324f45c3767bc138901a5d38fba5`. Docker API có lỗi tạm lúc đầu, kiểm lại đạt Engine 29.9.3 và client PostgreSQL 17.12. Profile private có port 5432, DB `postgres`, `verify-full` và CA. Lệnh 06M có sẵn, parse PowerShell đạt; tái sử dụng mock PASS từ 06L1.
+- **PASS HTTP sau kiểm lại** Render health `200/ok` và readiness `200/ready`, database connected. Lượt probe đầu bị lỗi transport. Live SHA và Auto-Deploy phải được Owner tái xác nhận ở Dashboard sát cửa sổ. Hồ sơ private hai phiếu khớp target/SHA, có hai phiếu và dòng riêng, còn hạn đến 00:25:33 ngày 12/12/2026 GMT+7. Kiểm tra live phiếu và catalog sát cửa sổ còn chờ Owner.
+- **Lịch Owner xác nhận** 16:30–17:30 ngày 05/12/2026 GMT+7. Cutoff apply là mốc sớm hơn giữa **16:45** và `startedUtc+30 phút`. Cutoff recovery là **17:05** nếu smoke thiết yếu chưa PASS.
+- **BLOCKED** Chưa có archive mới. Archive 06L1 hết mốc freshness lúc 12:02:55 ngày 05/12/2026 GMT+7. Owner chạy backup với profile hiện có, sau đó Codex kiểm lại checksum, TOC, full decode evidence và schema/ACL. [Hướng dẫn tái sử dụng profile](TASK-06L1-PRODUCTION-BACKUP-OPERATOR-GUIDE.md) · [Runbook](TASK-06L2-SQL004-PRODUCTION-RUNBOOK.md)
+- **Điểm dừng** Final preflight và phê duyệt riêng của Owner còn chờ. SQL004 chưa chạy, giữ pilot đóng và Free Plan. GraphQL runtime và replay archive mới **NOT TESTED**. RTO phục hồi toàn bộ chưa được xác minh.
+
 ## TASK-06L1 — SQL004 Production Security Preflight
 
 - **HEAD kiểm tra** `37dd343`, main/Render Live `9caf4fe` theo Owner, Auto-Deploy Off. **PASS** SHA-256 SQL004, health/readiness và hai phiếu 06J2 từ bước trước.

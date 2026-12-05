@@ -4,7 +4,25 @@ Thực hiện trước cửa sổ SQL004, sau khi Owner chọn đúng project v�
 
 ## 1. Tạo profile trên máy operator
 
-Nếu đã xác thực thành công profile `sql004_production_readonly` qua Session pooler 5432 với `verify-full` và CA, giữ nguyên profile và chuyển tới bước 2 trong shell hiện tại.
+Nếu đã xác thực thành công profile `sql004_production_readonly` qua Session pooler 5432 với `verify-full` và CA, giữ nguyên profile. Để tạo backup mới, chạy khối dưới đây tại PowerShell 7.5+ rồi chạy bước 2 và 3 trong cùng shell. Chọn thư mục `profile` hiện có bên trong thư mục private đã hạn chế ACL. Khối tạo một thư mục archive mới cùng cấp và giữ archive cũ để đối chiếu.
+
+```powershell
+$profile = (Resolve-Path -LiteralPath (Read-Host 'Existing private profile directory') -ErrorAction Stop).Path
+if ($profile.Contains(',') -or
+    !(Test-Path -LiteralPath (Join-Path $profile 'pg_service.conf') -PathType Leaf) -or
+    !(Test-Path -LiteralPath (Join-Path $profile 'supabase-root.crt') -PathType Leaf)) {
+  throw 'Verified private profile and CA required'
+}
+$privateRoot = Split-Path -Parent $profile
+$archiveDir = (New-Item -ItemType Directory -Path (Join-Path $privateRoot ('archive-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))) -ErrorAction Stop).FullName
+$image = 'postgres:17.12'
+$service = 'service=sql004_production_readonly'
+$common = @('--rm','--read-only','--cap-drop','ALL','--tmpfs','/tmp:rw,nosuid,size=32m')
+$mountProfile = "type=bind,source=$profile,target=/profile,readonly"
+$mountArchive = "type=bind,source=$archiveDir,target=/backup"
+```
+
+Nếu chưa có profile đã xác minh, dùng các bước tạo profile sau đây.
 
 Profile cần dùng sau rotation là profile backup **cục bộ** `sql004_production_readonly`, cùng project và role `postgres` đã đối chiếu với Render. File cấu hình cục bộ được dùng ở lần backup cũ có trước rotation. Tạo profile riêng theo hướng dẫn này để giữ nguyên các file ứng dụng/Render. Chỉ ghi host, port, role, DB và đường dẫn CA. Mật khẩu mới được nhập trực tiếp tại hai prompt che ký tự của `psql` và `pg_dump`. Giữ password trong credential store nếu cần sử dụng lại. [Supabase SSL với psql](https://supabase.com/docs/guides/database/psql) · [libpq service file](https://www.postgresql.org/docs/17/libpq-pgservice.html)
 
