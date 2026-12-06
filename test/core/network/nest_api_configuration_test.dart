@@ -59,12 +59,25 @@ void main() {
       expect(await api.get('/api/v1/products'), isEmpty);
     },
   );
-  test('canonical build variable configures the default API client', () {
-    final client = http.Client();
-    addTearDown(client.close);
-    expect(
-      NestApiClient(client, () => null).baseUrl,
-      const String.fromEnvironment('NEST_API_BASE_URL'),
-    );
-  }, skip: !const bool.hasEnvironment('NEST_API_BASE_URL'));
+  test(
+    'the default client sends requests to the HTTPS build target',
+    () async {
+      const endpoint = String.fromEnvironment('NEST_API_BASE_URL');
+      final configuredUri = Uri.parse(endpoint);
+      const path = '/api/v1/products';
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.scheme, 'https');
+        expect(request.url, configuredUri.replace(path: path));
+        expect(request.headers['Authorization'], 'Bearer synthetic-test-token');
+        return http.Response('{"success":true,"data":[]}', 200);
+      });
+      addTearDown(client.close);
+      final api = NestApiClient(client, () => 'synthetic-test-token');
+
+      expect(await api.get(path), isEmpty);
+    },
+    skip: !const String.fromEnvironment('NEST_API_BASE_URL')
+        .startsWith('https://'),
+  );
 }
