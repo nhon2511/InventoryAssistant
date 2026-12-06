@@ -2,6 +2,14 @@
 
 Cập nhật: 06/12/2026 (Asia/Saigon)
 
+## TASK-06N — Hoàn tất bàn giao PROJECT-COMPLETION-06
+
+- **Hoàn tất** 24/24 quyết định. Owner giữ G3.16 như main và giữ biến thể RPC local trong snapshot private. Không có diff migration.
+- **Workspace chính đã được Owner duyệt** `InventoryAssistant-integration-06N`, branch `codex/final-integration-06n`. Bắt đầu chốt từ `0db0dcc`. Project gốc tiếp tục giữ tách riêng.
+- **Local PASS** Flutter analyze, Flutter 230/230 và backend 271/271 cùng build tại mốc tích hợp. **CI** Flutter PASS tại `66c044f` và `0db0dcc`. Kết quả commit bàn giao tra riêng theo SHA. Backend/Business DB CI không kích hoạt vì bộ lọc đường dẫn.
+- **Điều kiện Local còn thiếu** Docker Engine và Local runtime/Auth cần setup theo hướng dẫn bàn giao. Không chạy thêm suite đã PASS trong lượt chỉ sửa Markdown.
+- **Điểm dừng** PROJECT-COMPLETION-06 hoàn tất phạm vi đã nghiệm thu. Internal/Demo giữ phạm vi đã duyệt. Public Production NO-GO, pilot đóng. [Hướng dẫn mở workspace, setup, backlog và release gate](delivery/WORKSPACE-HANDOFF-06N.md)
+
 ## TASK-06N — Tích hợp worktree và bàn giao kỹ thuật
 
 - **Task** TASK-06N, rà soát ba phía và chuẩn bị bàn giao workspace ngày 06/12/2026.

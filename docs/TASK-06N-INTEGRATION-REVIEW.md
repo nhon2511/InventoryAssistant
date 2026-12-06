@@ -4,7 +4,7 @@ Ngày 06/12/2026. Bắt đầu từ checkpoint `11c8895`, nơi đã ghi Cleanup 
 
 ## 24 xung đột ba phía
 
-**23 xử lý xong, 1 chờ quyết định.** Đã đọc `ancestor → local`, `ancestor → main` và đối chiếu trực tiếp `local ↔ main`. Với nhóm add/add, ancestor chưa có file. Các dòng “Main” đã đối chiếu đủ để chọn bản đang chạy. Bản local vẫn nằm trong snapshot private. Git index của nhánh tích hợp không có unmerged entry.
+**24/24 đã chốt.** Đã đối chiếu ancestor, main và local. Với nhóm add/add, ancestor chưa có file. Git index không có unmerged entry.
 
 ### Add/add — 13 file
 
@@ -22,7 +22,7 @@ Ngày 06/12/2026. Bắt đầu từ checkpoint `11c8895`, nơi đã ghi Cleanup 
 | `docs/KE_HOACH_KIEN_TRUC_TYPESCRIPT_BACKEND_SMART_WMS.md` | Hai bản 517 dòng, chỉ khác khoảng trắng cuối dòng. **Main** giữ tài liệu lịch sử. |
 | `supabase/candidate_archive/task_db_04e/README.md` | Local gọi G3.7 là chuỗi đang dùng. **Main** ghi đúng G3.16 và vai trò lưu vết của hai ứng viên G3.7 đã archive. |
 | `supabase/migrations/20261128100000_baseline_public_app.sql` | 577 dòng, nội dung SQL khớp sau khi bỏ khoảng trắng cuối dòng. **Main** giữ byte của migration. |
-| `supabase/migrations/20261128102000_cp5_state_constraints.sql` | **Chờ Owner**. Local thêm thân hàm fail-closed cho `confirm_outbound_order(uuid)`, trả `0A000` khi được gọi. Main giữ constraints và trình tự tương thích G3.16. Quyền gọi của client trong Production hiện đã thu hồi theo 06M. Worktree giữ nguyên migration main trong lúc chờ. |
+| `supabase/migrations/20261128102000_cp5_state_constraints.sql` | **Main, Owner đã duyệt.** Giữ byte migration lịch sử và trình tự G3.16. Biến thể local thêm fail-closed cho `confirm_outbound_order(uuid)` được giữ private. Quyền gọi của client Production đã thu hồi theo 06M. |
 
 ### Content conflict — 11 file
 
@@ -40,7 +40,7 @@ Ngày 06/12/2026. Bắt đầu từ checkpoint `11c8895`, nơi đã ghi Cleanup 
 | `lib/features/orders/data/repositories/nest_order_workflow_repository.dart` | **Main** giữ workflow và thông tin HTTP status qua boundary để UI phân loại lỗi. |
 | `lib/features/orders/presentation/widgets/order_detail_screen.dart` | **Main** giữ luồng xác nhận/hủy và hiển thị chi tiết; giữ xử lý ngày theo giờ local và invalidate tồn kho theo sản phẩm sau thao tác. |
 
-**Quyết định đề nghị Owner**. Với môi trường dựng mới, giữ cửa sổ tương thích G3.16 như main (đề xuất hiện tại), hoặc yêu cầu RPC từ chối ở thân hàm ngay cả khi principal còn EXECUTE. Phương án thứ hai cần một SQL mới được review riêng và kiểm compatibility caller nội bộ. Cả hai lựa chọn giữ nguyên lịch sử migration và phạm vi Production hiện tại. Quyết định này chỉ liên quan thay đổi hành vi bootstrap/RPC trong tương lai. Phát triển Flutter/Nest trên branch hiện tại có thể tiếp tục.
+Owner giữ hành vi tương thích G3.16 cho môi trường dựng mới trong phạm vi hiện tại. Thư mục migration khớp main.
 
 ## Chín tài liệu audit ngày 29/11
 
@@ -72,4 +72,4 @@ Năm file private/config là `.env.example`, `backend/.env.example`, `backend/sr
 
 ## Bàn giao workspace
 
-**GO cho phát triển trên worktree tích hợp sau khi Owner chọn chuyển workspace.** Dùng thư mục `InventoryAssistant-integration-06N` làm root IDE và branch `codex/final-integration-06n` làm mốc bắt đầu. Thiết lập cấu hình phát triển Local ngoài Git từ example của nhánh, giữ project gốc và snapshot private để tra lại các quyết định. Mỗi thay đổi tiếp theo có thể tách từ branch này. Chưa chuyển workspace mặc định, đồng bộ project gốc hoặc đề nghị triển khai Production từ branch tích hợp.
+**TASK-06N hoàn tất tích hợp và bàn giao kỹ thuật.** Owner chọn worktree này và nhánh `codex/final-integration-06n` làm workspace phát triển chính. [Hướng dẫn bàn giao](delivery/WORKSPACE-HANDOFF-06N.md)

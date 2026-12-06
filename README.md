@@ -50,8 +50,6 @@ Local đã có Business API/PostgreSQL, RLS/JWT, Flutter và Playwright tests th
 Unit/HTTP mock không thay thế DB integration. Preview qua main_preview.dart dùng
 fixtures trong bộ nhớ, không chứng minh production.
 
-Production còn SQL004 chưa apply, Direct API bypass đã xác nhận và3 high npm
-production. Gemini200 không chứng minh model runtime hoặc nguyên nhân503 lịch
-sử. Native camera/OCR, Realtime/Storage và full managed-platform recovery chưa
-được nghiệm thu như core Local Web workflows. Merge/deploy/migration/tag/publish
-chỉ sau Owner phê duyệt riêng.
+TASK-06M xác nhận SQL004 đã COMMIT và P0 Direct API đã đóng trong phạm vi kiểm
+chứng. TASK-06N hoàn tất bàn giao kỹ thuật. Public Production vẫn NO-GO.
+[Workspace phát triển và điều kiện phát hành](docs/delivery/WORKSPACE-HANDOFF-06N.md)
