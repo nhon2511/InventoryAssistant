@@ -1,6 +1,26 @@
 # PROJECT-COMPLETION-06 — Checkpoint
 
-Cập nhật: 04/12/2026 (Asia/Saigon)
+Cập nhật: 06/12/2026 (Asia/Saigon)
+
+## TASK-06N — Hoàn tất bàn giao PROJECT-COMPLETION-06
+
+- **Hoàn tất** 24/24 quyết định. Owner giữ G3.16 như main và giữ biến thể RPC local trong snapshot private. Không có diff migration.
+- **Workspace chính đã được Owner duyệt** `InventoryAssistant-integration-06N`, branch `codex/final-integration-06n`. Bắt đầu chốt từ `0db0dcc`. Project gốc tiếp tục giữ tách riêng.
+- **Local PASS** Flutter analyze, Flutter 230/230 và backend 271/271 cùng build tại mốc tích hợp. **CI** Flutter PASS tại `66c044f` và `0db0dcc`. Kết quả commit bàn giao tra riêng theo SHA. Backend/Business DB CI không kích hoạt vì bộ lọc đường dẫn.
+- **Điều kiện Local còn thiếu** Docker Engine và Local runtime/Auth cần setup theo hướng dẫn bàn giao. Không chạy thêm suite đã PASS trong lượt chỉ sửa Markdown.
+- **Điểm dừng** PROJECT-COMPLETION-06 hoàn tất phạm vi đã nghiệm thu. Internal/Demo giữ phạm vi đã duyệt. Public Production NO-GO, pilot đóng. [Hướng dẫn mở workspace, setup, backlog và release gate](delivery/WORKSPACE-HANDOFF-06N.md)
+
+## TASK-06N — Tích hợp worktree và bàn giao kỹ thuật
+
+- **Task** TASK-06N, rà soát ba phía và chuẩn bị bàn giao workspace ngày 06/12/2026.
+- **Checkpoint nguồn** `11c8895` trên `codex/task-06j1-post-merge-preflight`. Cleanup Production PASS theo evidence nguồn.
+- **Branch/HEAD** `codex/final-integration-06n` từ `9caf4fe428a25b9d3a937b7999bb7a2126cf5e3e`. Test cấu hình HTTPS tại `66c044f`. Checkpoint và báo cáo nằm trong commit tài liệu tiếp theo trên cùng nhánh.
+- **PASS** 23/24 quyết định tích hợp, tổng hợp 9 audit, bảo toàn 10/10 file held và 138/138 bản sao private. 618 mục, HEAD, index và status project gốc khớp. Flutter analyze đạt, targeted Flutter 31/31, full Flutter 230/230, backend build và Vitest 271/271.
+- **Chờ Owner** 1 khác biệt thiết kế tại `20261128102000_cp5_state_constraints.sql` về hành vi RPC trong môi trường dựng mới. Giữ file main và bản local private. Không có Git unmerged entry. Khác biệt này không chặn phát triển trên worktree tích hợp.
+- **NOT TESTED** Production smoke mới, SQL migration/replay trong lượt tích hợp này. Không thay đổi Production theo quyết định hiện tại.
+- **Điểm dừng** Chờ Owner quyết định giữ chuỗi G3.16 hay yêu cầu một review SQL riêng cho fail-closed thân RPC, và quyết định chuyển workspace phát triển chính. Chưa đồng bộ project gốc.
+
+[Danh mục từng file, review audit và bàn giao](TASK-06N-INTEGRATION-REVIEW.md)
 
 ## TASK-06I3 — Release Gate Re-evaluation
 
