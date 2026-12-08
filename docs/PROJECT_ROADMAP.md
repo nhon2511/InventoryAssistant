@@ -60,13 +60,14 @@ triển khai khi có nhu cầu nghiệp vụ; AI/scanning/OCR hiện có cần k
 | SYNC-01A | **BLOCKED**. Chưa có phiên production hợp lệ để đối chiếu API danh sách và chi tiết của cùng một phiếu nhập và một phiếu xuất. |
 | SYNC-01C | **NOT_VERIFIED** cho chuỗi nghiệm thu đầy đủ. Chưa có bằng chứng lượt này về biến động tồn, reservation, stock ledger, idempotency và kiểm tra quyền trên hai phiên thật. |
 
-**Phát hiện khi review PR.** Với HTTP giả lập, khi GET danh sách lần đầu
-đã đọc `PENDING` nhưng còn chờ trả về và GET chi tiết nhận `CONFIRMED` trước,
-danh sách có thể hoàn tất sau với `PENDING`. Tại thời điểm chi tiết nhận dữ
-liệu, provider chưa có chi tiết cũ và danh sách cũng chưa có dòng để so
-sánh, nên không invalidate. Chi tiết đã duyệt sẽ dừng polling. Kéo làm mới
-danh sách sẽ lấy trạng thái mới. Cần xử lý thứ tự phản hồi này và bổ sung
-regression trước khi merge theo tiêu chí nhất quán danh sách và chi tiết.
+**SYNC-01B.7 · Đã sửa thứ tự phản hồi list/detail.** Review PR #27 tái hiện
+GET danh sách lần đầu trả snapshot `PENDING` sau khi chi tiết đã nhận
+`CONFIRMED`. Chi tiết giờ invalidate lần tải danh sách đang chạy khi lần đầu
+nhận dữ liệu hoặc khi trạng thái hay thông tin duyệt đổi. Riverpod bỏ kết quả
+của lần tải đã bị thay thế. Polling khi dữ liệu duyệt không đổi không tạo thêm
+request danh sách. Regression nhập và xuất đều thất bại trước bản vá và đạt
+sau bản vá bằng HTTP giả lập. Xác nhận demo của Owner ở trên áp dụng cho bản
+SYNC-01B đã thử trước khi có SYNC-01B.7.
 
 ## Cách kiểm tra kết nối
 
