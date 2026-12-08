@@ -51,6 +51,23 @@ Báo cáo BACKEND_PROGRESS_REPORT cũ chỉ phản ánh thời điểm lịch s�
 chạy được, không dựa vào tỷ lệ hoàn thành của tài liệu cũ. Storage/Realtime chỉ
 triển khai khi có nhu cầu nghiệp vụ; AI/scanning/OCR hiện có cần kiểm tra trong P14.
 
+## TASK-DEMO-SYNC-01 · Đồng bộ trạng thái phiếu (2026-12-08)
+
+| Hạng mục | Trạng thái và bằng chứng |
+|---|---|
+| SYNC-01B | **DONE** ở mã Flutter `7118c06` và `0920031`. Chi tiết tải lại khi mở, quay lại màn hình hoặc đưa app về foreground. Khi phiếu còn chờ duyệt, polling mỗi 5 giây lúc màn hình hiển thị, có backoff khi lỗi mạng. |
+| Demo thủ công | **OWNER VERIFIED** trong phạm vi các tình huống Owner đã thử trực tiếp bằng SYNC-01B trên Web và Android Emulator. Owner báo hoạt động ổn định. Chưa có danh sách từng ca hoặc dữ liệu đối chiếu backend cho lượt demo này. |
+| SYNC-01A | **BLOCKED**. Chưa có phiên production hợp lệ để đối chiếu API danh sách và chi tiết của cùng một phiếu nhập và một phiếu xuất. |
+| SYNC-01C | **NOT_VERIFIED** cho chuỗi nghiệm thu đầy đủ. Chưa có bằng chứng lượt này về biến động tồn, reservation, stock ledger, idempotency và kiểm tra quyền trên hai phiên thật. |
+
+**Phát hiện khi review PR.** Với HTTP giả lập, khi GET danh sách lần đầu
+đã đọc `PENDING` nhưng còn chờ trả về và GET chi tiết nhận `CONFIRMED` trước,
+danh sách có thể hoàn tất sau với `PENDING`. Tại thời điểm chi tiết nhận dữ
+liệu, provider chưa có chi tiết cũ và danh sách cũng chưa có dòng để so
+sánh, nên không invalidate. Chi tiết đã duyệt sẽ dừng polling. Kéo làm mới
+danh sách sẽ lấy trạng thái mới. Cần xử lý thứ tự phản hồi này và bổ sung
+regression trước khi merge theo tiêu chí nhất quán danh sách và chi tiết.
+
 ## Cách kiểm tra kết nối
 
 Điền cấu hình ở `backend/.env` bằng kênh nội bộ; không gửi giá trị vào chat.
