@@ -160,6 +160,7 @@ class NestOrderDataSource {
       status: status,
       createdBy: _optionalString(data['createdBy']),
       approvedBy: _optionalString(data['approvedBy']),
+      approvedAt: DateTime.tryParse(data['approvedAt']?.toString() ?? ''),
       note: _optionalString(data['note']),
       createdAt: DateTime.tryParse(data['createdAt']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(data['updatedAt']?.toString() ?? ''),

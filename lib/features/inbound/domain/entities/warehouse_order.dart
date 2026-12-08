@@ -10,6 +10,7 @@ class WarehouseOrder {
     required this.status,
     this.createdBy,
     this.approvedBy,
+    this.approvedAt,
     this.note,
     this.createdAt,
     this.updatedAt,
@@ -22,6 +23,7 @@ class WarehouseOrder {
   final OrderStatus status;
   final String? createdBy;
   final String? approvedBy;
+  final DateTime? approvedAt;
   final String? note;
   final DateTime? createdAt;
   final DateTime? updatedAt;
