@@ -161,19 +161,28 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       _pollFailures = next.hasError ? (_pollFailures + 1).clamp(0, 3) : 0;
     }
     final order = next.asData?.value;
-    final list = ordersProvider(widget.type);
-    if (order != null && ref.exists(list)) {
-      final oldDetail = previous?.value;
-      final cachedList = ref.read(list);
-      final listOrder = cachedList.value
-          ?.where((item) => item.id == order.id)
-          .firstOrNull;
-      if ((oldDetail != null && _approvalChanged(oldDetail, order)) ||
-          (listOrder != null && _approvalChanged(listOrder, order))) {
-        ref.invalidate(list);
-      }
+    final oldDetail = previous?.value;
+    if (order != null &&
+        (oldDetail == null || _approvalChanged(oldDetail, order))) {
+      _reconcileList(order, hadDetail: oldDetail != null);
     }
     _schedulePoll(next);
+  }
+
+  void _reconcileList(WarehouseOrder order, {required bool hadDetail}) {
+    final list = ordersProvider(widget.type);
+    if (!ref.exists(list)) return;
+
+    final cachedList = ref.read(list);
+    final listOrder = cachedList.value
+        ?.where((item) => item.id == order.id)
+        .firstOrNull;
+    // A list read already in flight may have captured an older snapshot.
+    // Invalidation retires that generation even before it has any data.
+    if (cachedList.isLoading ||
+        (listOrder == null ? hadDetail : _approvalChanged(listOrder, order))) {
+      ref.invalidate(list);
+    }
   }
 
   @override

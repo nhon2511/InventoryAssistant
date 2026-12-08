@@ -20,6 +20,140 @@ import 'package:smart_wms/features/orders/presentation/controllers/order_workspa
 import 'package:smart_wms/features/orders/presentation/widgets/order_detail_screen.dart';
 
 void main() {
+  testWidgets('unchanged pending polls do not restart an in-flight list', (
+    tester,
+  ) async {
+    final demo = await _Demo.start(tester, OrderType.inbound);
+    final list = ordersProvider(demo.type);
+    final previous = Completer<void>();
+    demo.listDelay = previous;
+    final subscription = demo.container.listen(list, (_, _) {});
+    addTearDown(subscription.close);
+    await tester.pump();
+
+    final replacement = Completer<void>();
+    demo.listDelay = replacement;
+    await demo.open(tester);
+    expect(demo.listRequests[demo.type.dbValue], 2);
+    for (var tick = 0; tick < 2; tick++) {
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+    expect(demo.detailRequests, 3);
+    expect(demo.listRequests[demo.type.dbValue], 2);
+
+    replacement.complete();
+    previous.complete();
+    await tester.pumpAndSettle();
+    expect(
+      (await demo.container.read(list.future)).single.status,
+      OrderStatus.pending,
+    );
+    expect(demo.listRequests[demo.type.dbValue], 2);
+  });
+
+  for (final type in OrderType.values) {
+    testWidgets(
+      '${type.name} keeps the newest list across out-of-order refreshes',
+      (tester) async {
+        final demo = await _Demo.start(tester, type);
+        final list = ordersProvider(type);
+        final seenAfterApproval = <OrderStatus>[];
+        final subscription = demo.container.listen(list, (_, next) {
+          if (next.asData case final data? when demo.approved) {
+            seenAfterApproval.add(data.value.single.status);
+          }
+        });
+        addTearDown(subscription.close);
+        final cached = await demo.container.read(list.future);
+        expect(cached.single.status, OrderStatus.pending);
+        await demo.open(tester);
+        expect(demo.listRequests[type.dbValue], 1);
+
+        final older = Completer<void>();
+        demo.listDelay = older;
+        demo.container.invalidate(list);
+        await tester.pump();
+        expect(demo.listRequests[type.dbValue], 2);
+        expect(
+          demo.container.read(list).value!.single.status,
+          OrderStatus.pending,
+        );
+
+        final replacement = Completer<void>();
+        demo
+          ..approved = true
+          ..listDelay = replacement;
+        await tester.tap(find.text('Làm mới'));
+        await tester.pumpAndSettle();
+        expect(find.text('Xác nhận tồn kho'), findsOneWidget);
+        expect(demo.listRequests[type.dbValue], 3);
+
+        final newest = await demo.container.refresh(list.future);
+        expect(newest.single.status, OrderStatus.confirmed);
+        replacement.complete();
+        older.complete();
+        await tester.pumpAndSettle();
+        expect(
+          (await demo.container.read(list.future)).single.status,
+          OrderStatus.confirmed,
+        );
+        expect(seenAfterApproval, [OrderStatus.confirmed]);
+        await tester.pump(const Duration(seconds: 20));
+        expect(demo.listRequests[type.dbValue], 4);
+        expect(demo.detailRequests, 2);
+      },
+    );
+  }
+
+  testWidgets('opening detail does not fetch a list that has not been opened', (
+    tester,
+  ) async {
+    final demo = await _Demo.start(tester, OrderType.inbound)
+      ..approved = true;
+    final list = ordersProvider(demo.type);
+    expect(demo.container.exists(list), isFalse);
+    await demo.open(tester);
+    expect(demo.listRequests, isEmpty);
+    expect(find.text('Xác nhận tồn kho'), findsOneWidget);
+    final first = await demo.container.read(list.future);
+    expect(first.single.status, OrderStatus.confirmed);
+    expect(demo.listRequests[demo.type.dbValue], 1);
+  });
+
+  for (final type in OrderType.values) {
+    testWidgets(
+      '${type.name} ignores a late first list response after approval',
+      (tester) async {
+        final demo = await _Demo.start(tester, type);
+        final list = ordersProvider(type);
+        final oldList = Completer<void>();
+        demo.listDelay = oldList;
+        final subscription = demo.container.listen(list, (_, _) {});
+        addTearDown(subscription.close);
+        await tester.pump();
+        expect(demo.listRequests[type.dbValue], 1);
+        expect(demo.container.read(list).hasValue, isFalse);
+
+        demo.approved = true;
+        await demo.open(tester);
+        expect(find.textContaining('Trạng thái: Đã duyệt'), findsOneWidget);
+        expect(find.text('Xác nhận tồn kho'), findsOneWidget);
+        oldList.complete();
+        await tester.pumpAndSettle();
+
+        expect(
+          (await demo.container.read(list.future)).single.status,
+          OrderStatus.confirmed,
+        );
+        expect(demo.listRequests[type.dbValue], 2);
+        await tester.pump(const Duration(seconds: 20));
+        expect(demo.listRequests[type.dbValue], 2);
+        expect(demo.detailRequests, 1);
+      },
+    );
+  }
+
   for (final type in OrderType.values) {
     testWidgets('${type.name} reopens with the approval seen in the list', (
       tester,
@@ -279,6 +413,7 @@ class _Demo {
   String owner = 'staff';
   int detailStatus = 200;
   Completer<void>? detailDelay;
+  Completer<void>? listDelay;
 
   static Future<_Demo> start(WidgetTester tester, OrderType type) async {
     final demo = _Demo(type);
@@ -357,6 +492,9 @@ class _Demo {
     } else if (path == '/api/v1/orders') {
       final filter = request.url.queryParameters['type']!;
       listRequests.update(filter, (count) => count + 1, ifAbsent: () => 1);
+      final delay = listDelay;
+      listDelay = null;
+      if (delay != null) await delay.future;
       data = filter == type.dbValue ? [order] : <Object>[];
     } else if (path == '/api/v1/products') {
       data = [
