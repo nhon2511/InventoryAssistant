@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:smart_wms/core/di/inventory_providers.dart';
 import 'package:smart_wms/core/enums/order_status.dart';
 import 'package:smart_wms/core/enums/order_type.dart';
+import 'package:smart_wms/core/errors/failure_state_error.dart';
 import 'package:smart_wms/core/widgets/async_panel.dart';
 import 'package:smart_wms/core/widgets/confirm_dialog.dart';
 import 'package:smart_wms/core/widgets/workspace_layout.dart';
@@ -46,8 +49,146 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   DateTime? previousCameraAt;
   final scanHistory = <(String, String)>[];
 
+  static const _pollInterval = Duration(seconds: 5);
+  late final AppLifecycleListener _lifecycle;
+  Timer? _poll;
+  bool? _routeCurrent;
+  int _pollFailures = 0;
+
+  (OrderType, String) get _detailKey => (widget.type, widget.orderId);
+
+  bool get _foreground {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  bool get _visible => (_routeCurrent ?? false) && _foreground;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        _poll?.cancel();
+        if (state == AppLifecycleState.resumed && (_routeCurrent ?? false)) {
+          unawaited(_refresh());
+        }
+      },
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final current =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        TickerMode.valuesOf(context).enabled;
+    final revealed = _routeCurrent == false && current;
+    _routeCurrent = current;
+    if (!current) _poll?.cancel();
+    if (revealed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _visible) unawaited(_refresh());
+      });
+    }
+  }
+
+  int? _failureCode(AsyncValue<WarehouseOrder> state) {
+    final error = state.error;
+    return error is FailureStateError ? error.failure.statusCode : null;
+  }
+
+  bool _allowsStaleData(AsyncValue<WarehouseOrder> state) {
+    final code = _failureCode(state);
+    return code == null || code == 429 || code >= 500;
+  }
+
+  void _schedulePoll(AsyncValue<WarehouseOrder> state) {
+    _poll?.cancel();
+    if (!_visible ||
+        state.isLoading ||
+        !_allowsStaleData(state) ||
+        state.value?.status != OrderStatus.pending ||
+        ref.read(authControllerProvider) is! AuthAuthenticated) {
+      return;
+    }
+    final delay = _pollInterval * (1 << _pollFailures.clamp(0, 3));
+    _poll = Timer(delay, () {
+      if (!_visible) return;
+      if (busy) {
+        _schedulePoll(ref.read(orderDetailProvider(_detailKey)));
+      } else {
+        unawaited(_refresh());
+      }
+    });
+  }
+
+  Future<void> _refresh({bool afterMutation = false}) async {
+    if (!mounted || ref.read(authControllerProvider) is! AuthAuthenticated) {
+      return;
+    }
+    final provider = orderDetailProvider(_detailKey);
+    if (ref.read(provider).isLoading) {
+      if (!afterMutation) return;
+      // The request already in flight may have read before the write.
+      await _waitForRead(ref.read(provider.future));
+      if (!mounted || ref.read(authControllerProvider) is! AuthAuthenticated) {
+        return;
+      }
+    }
+    _poll?.cancel();
+    await _waitForRead(ref.refresh(provider.future));
+  }
+
+  Future<void> _waitForRead(Future<WarehouseOrder> read) async {
+    try {
+      await read;
+    } on Object {
+      // Riverpod exposes the failure to the screen and the polling listener.
+    }
+  }
+
+  bool _approvalChanged(WarehouseOrder previous, WarehouseOrder next) =>
+      previous.status != next.status ||
+      previous.approvedBy != next.approvedBy ||
+      previous.approvedAt != next.approvedAt;
+
+  void _onDetailChanged(
+    AsyncValue<WarehouseOrder>? previous,
+    AsyncValue<WarehouseOrder> next,
+  ) {
+    if (!next.isLoading) {
+      _pollFailures = next.hasError ? (_pollFailures + 1).clamp(0, 3) : 0;
+    }
+    final order = next.asData?.value;
+    final oldDetail = previous?.value;
+    if (order != null &&
+        (oldDetail == null || _approvalChanged(oldDetail, order))) {
+      _reconcileList(order, hadDetail: oldDetail != null);
+    }
+    _schedulePoll(next);
+  }
+
+  void _reconcileList(WarehouseOrder order, {required bool hadDetail}) {
+    final list = ordersProvider(widget.type);
+    if (!ref.exists(list)) return;
+
+    final cachedList = ref.read(list);
+    final listOrder = cachedList.value
+        ?.where((item) => item.id == order.id)
+        .firstOrNull;
+    // A list read already in flight may have captured an older snapshot.
+    // Invalidation retires that generation even before it has any data.
+    if (cachedList.isLoading ||
+        (listOrder == null ? hadDetail : _approvalChanged(listOrder, order))) {
+      ref.invalidate(list);
+    }
+  }
+
   @override
   void dispose() {
+    _poll?.cancel();
+    _lifecycle.dispose();
     for (final controller in actualControllers.values) {
       controller.dispose();
     }
@@ -122,16 +263,24 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final key = (widget.type, widget.orderId);
+    final provider = orderDetailProvider(_detailKey);
+    final detail = ref.watch(provider);
+    ref.listen(provider, _onDetailChanged);
     final auth = ref.watch(authControllerProvider);
     final profile = auth is AuthAuthenticated ? auth.profile : null;
     final products = ref.watch(productControllerProvider).value ?? [];
     final locations = ref.watch(locationControllerProvider).value ?? [];
     final manager = profile?.role.isManagerOrAbove ?? false;
+    final keepDetail =
+        profile != null &&
+        detail.hasValue &&
+        !detail.isReloading &&
+        _allowsStaleData(detail);
+    final actionBusy = busy || detail.isLoading;
     return Scaffold(
       body: AsyncPanel(
-        value: ref.watch(orderDetailProvider(key)),
-        onRetry: () => ref.invalidate(orderDetailProvider(key)),
+        value: keepDetail ? AsyncData(detail.value!) : detail,
+        onRetry: () => unawaited(_refresh()),
         builder: (order) => WorkspaceContent(
           child: ListView(
             padding: workspacePadding(context),
@@ -141,6 +290,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 description:
                     'Chi tiết phiếu ${widget.type == OrderType.inbound ? "nhập" : "xuất"}',
                 actions: [
+                  TextButton.icon(
+                    onPressed: actionBusy ? null : () => unawaited(_refresh()),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Làm mới'),
+                  ),
                   TextButton.icon(
                     onPressed: () => context.go(
                       widget.type == OrderType.inbound
@@ -152,10 +306,19 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                 ],
               ),
+              if (detail.isLoading) const LinearProgressIndicator(),
+              if (detail.hasError && !detail.isLoading)
+                const Text(
+                  'Chưa làm mới được phiếu. Kiểm tra kết nối rồi thử lại.',
+                ),
               const SizedBox(height: 12),
               Text(
                 'Trạng thái: ${orderStatusLabel(order.status)}\nNgười tạo: ${order.createdBy ?? "Chưa cung cấp"}\nNgười duyệt: ${order.approvedBy ?? "Chưa có"}\nNgày tạo: ${order.createdAt == null ? "Chưa cung cấp" : DateFormat("dd/MM/yyyy HH:mm").format(order.createdAt!.toLocal())}',
               ),
+              if (order.approvedAt case final approvedAt?)
+                Text(
+                  'Thời gian duyệt: ${DateFormat("dd/MM/yyyy HH:mm").format(approvedAt.toLocal())}',
+                ),
               if (order.note?.isNotEmpty ?? false)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -213,7 +376,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   children: [
                     for (final approve in [true, false])
                       OutlinedButton(
-                        onPressed: busy
+                        onPressed: actionBusy
                             ? null
                             : () async {
                                 if (!await ConfirmDialog.show(
@@ -254,8 +417,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                   (_) {
                                     transitionKeys.remove(transitionId);
                                     setState(() => busy = false);
+                                    unawaited(_refresh(afterMutation: true));
                                     ref
-                                      ..invalidate(orderDetailProvider(key))
                                       ..invalidate(ordersProvider(widget.type))
                                       ..invalidate(stockSnapshotProvider)
                                       ..invalidate(stockOverviewItemsProvider)
@@ -462,7 +625,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ],
                 ],
                 FilledButton.icon(
-                  onPressed: busy
+                  onPressed: actionBusy
                       ? null
                       : () async {
                           final quantities = {
@@ -504,8 +667,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                             }),
                             (_) {
                               setState(() => busy = false);
+                              unawaited(_refresh(afterMutation: true));
                               ref
-                                ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
                                 ..invalidate(stockOverviewItemsProvider)
@@ -528,7 +691,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   widget.type == OrderType.outbound &&
                   order.status == OrderStatus.confirmed)
                 OutlinedButton.icon(
-                  onPressed: busy
+                  onPressed: actionBusy
                       ? null
                       : () async {
                           if (!await ConfirmDialog.show(
@@ -566,8 +729,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 busy = false;
                                 transitionKeys.remove('cancel');
                               });
+                              unawaited(_refresh(afterMutation: true));
                               ref
-                                ..invalidate(orderDetailProvider(key))
                                 ..invalidate(ordersProvider(widget.type))
                                 ..invalidate(stockSnapshotProvider)
                                 ..invalidate(stockOverviewItemsProvider)

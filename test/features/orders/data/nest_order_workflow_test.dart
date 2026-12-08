@@ -160,6 +160,33 @@ void main() {
     },
   );
 
+  test('list and detail map approval metadata from Nest', () async {
+    final approved = {
+      ...order,
+      'status': 'CONFIRMED',
+      'approvedBy': 'reviewer',
+      'approvedAt': '2026-12-08T05:00:00Z',
+    };
+    final repo = repository(
+      MockClient(
+        (request) async => http.Response(
+          jsonEncode(
+            envelope(
+              request.url.path.endsWith('orders') ? [approved] : approved,
+            ),
+          ),
+          200,
+        ),
+      ),
+    );
+    final list = (await repo.list(OrderType.inbound)).getRight().toNullable()!;
+    final detail = (await repo.detail(requestId)).getRight().toNullable()!;
+    for (final result in [list.single, detail]) {
+      expect(result.approvedBy, 'reviewer');
+      expect(result.approvedAt, DateTime.utc(2026, 12, 8, 5));
+    }
+  });
+
   test(
     'review maps approval and cancellation, rejects stale local state',
     () async {

@@ -17,11 +17,8 @@ final ordersProvider = FutureProvider.family<List<WarehouseOrder>, OrderType>((
   final result = await ref.watch(readOrdersProvider).list(type, auth.profile);
   return result.fold((f) => throw FailureStateError(f), (orders) => orders);
 });
-final orderDetailProvider =
-    FutureProvider.family<WarehouseOrder, (OrderType, String)>((
-      ref,
-      key,
-    ) async {
+final orderDetailProvider = FutureProvider.autoDispose
+    .family<WarehouseOrder, (OrderType, String)>((ref, key) async {
       final auth = ref.watch(authControllerProvider);
       if (auth is! AuthAuthenticated) throw StateError('Chưa đăng nhập.');
       final result = await ref

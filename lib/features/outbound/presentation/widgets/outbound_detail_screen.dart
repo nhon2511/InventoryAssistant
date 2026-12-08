@@ -6,6 +6,9 @@ class OutboundDetailScreen extends StatelessWidget {
   const OutboundDetailScreen({required this.orderId, super.key});
   final String orderId;
   @override
-  Widget build(BuildContext context) =>
-      OrderDetailScreen(type: OrderType.outbound, orderId: orderId);
+  Widget build(BuildContext context) => OrderDetailScreen(
+    key: ValueKey(orderId),
+    type: OrderType.outbound,
+    orderId: orderId,
+  );
 }

@@ -51,6 +51,38 @@ Báo cáo BACKEND_PROGRESS_REPORT cũ chỉ phản ánh thời điểm lịch s�
 chạy được, không dựa vào tỷ lệ hoàn thành của tài liệu cũ. Storage/Realtime chỉ
 triển khai khi có nhu cầu nghiệp vụ; AI/scanning/OCR hiện có cần kiểm tra trong P14.
 
+## TASK-DEMO-SYNC-01 · Đồng bộ trạng thái phiếu (2026-12-08)
+
+| Hạng mục | Trạng thái và bằng chứng |
+|---|---|
+| SYNC-01B.1–B.7 | **DONE** ở mã Flutter `7118c06`, `0920031` và `298968d`. Chi tiết tải lại khi mở, quay lại màn hình hoặc đưa app về foreground. Khi phiếu còn chờ duyệt, polling mỗi 5 giây lúc màn hình hiển thị, có backoff khi lỗi mạng. |
+| Flutter synchronization acceptance | **PASS**. Owner chạy smoke test **7/7 PASS** trên Web và Android Emulator tại HEAD `295b963`, bao gồm SYNC-01B.1–B.7. |
+| Flutter quality gates tại `295b963` | **PASS**. Bộ đầy đủ **249/249**, bộ theo phạm vi **58/58**, và GitHub Actions [PR](https://github.com/nhon2511/InventoryAssistant/actions/runs/48059615549) và [push](https://github.com/nhon2511/InventoryAssistant/actions/runs/48059600900) đều đạt. |
+| SYNC-01A | **BLOCKED**. Chưa có phiên production hợp lệ để đối chiếu API danh sách và chi tiết của cùng một phiếu nhập và một phiếu xuất. |
+| SYNC-01C | **NOT_VERIFIED** cho chuỗi nghiệm thu đầy đủ. Chưa có bằng chứng lượt này về biến động tồn, reservation, stock ledger, idempotency và kiểm tra quyền trên hai phiên thật. |
+
+**SYNC-01B.7 · Đã sửa thứ tự phản hồi list/detail.** Review PR #27 tái hiện
+GET danh sách lần đầu trả snapshot `PENDING` sau khi chi tiết đã nhận
+`CONFIRMED`. Chi tiết giờ invalidate lần tải danh sách đang chạy khi lần đầu
+nhận dữ liệu hoặc khi trạng thái hay thông tin duyệt đổi. Riverpod bỏ kết quả
+của lần tải đã bị thay thế. Polling khi dữ liệu duyệt không đổi không tạo thêm
+request danh sách. Regression nhập và xuất đều thất bại trước bản vá và đạt
+sau bản vá bằng HTTP giả lập.
+
+Smoke test cuối do Owner xác nhận tại `295b963`:
+
+1. Mở lại phiếu đã duyệt và kiểm tra trạng thái.
+2. Đối chiếu trạng thái danh sách và chi tiết.
+3. STAFF giữ màn hình chi tiết khi ADMIN duyệt phiếu.
+4. Android tự động cập nhật trạng thái.
+5. Nút xác nhận tồn kho xuất hiện đúng điều kiện.
+6. Kiểm tra luồng tương tự với phiếu xuất.
+7. Cập nhật thành công mà không cần Hot Restart.
+
+Smoke test này xác nhận đồng bộ giao diện. SYNC-01C vẫn cần đối chiếu
+tồn kho, reservation, stock ledger và idempotency trên môi trường test
+được phép sử dụng.
+
 ## Cách kiểm tra kết nối
 
 Điền cấu hình ở `backend/.env` bằng kênh nội bộ; không gửi giá trị vào chat.

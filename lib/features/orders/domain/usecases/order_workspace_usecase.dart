@@ -37,7 +37,10 @@ class ReadOrdersUseCase {
               (profile.role.isManagerOrAbove || order.createdBy == profile.id)
           ? Right(order)
           : const Left(
-              ServerFailure(message: 'Bạn không có quyền xem phiếu này.'),
+              ServerFailure(
+                message: 'Bạn không có quyền xem phiếu này.',
+                statusCode: 403,
+              ),
             ),
     );
   }
