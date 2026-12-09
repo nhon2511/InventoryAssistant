@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:smart_wms/core/utils/internal_code_generator.dart';
 import 'package:smart_wms/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:smart_wms/features/auth/presentation/states/auth_state.dart';
 import 'package:smart_wms/features/inventory/domain/entities/location.dart';
@@ -109,7 +110,16 @@ class _InventoryEditDialogState extends ConsumerState<InventoryEditDialog> {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: TextFormField(
                       controller: fields[i],
-                      decoration: InputDecoration(labelText: labels[i]),
+                      decoration: InputDecoration(
+                        labelText: labels[i],
+                        suffixIcon: i == (widget.isLocation ? 4 : 2)
+                            ? IconButton(
+                                tooltip: 'Tạo mã nội bộ tự động',
+                                onPressed: () => _generateCode(i),
+                                icon: const Icon(Icons.auto_awesome),
+                              )
+                            : null,
+                      ),
                       keyboardType: i == (widget.isLocation ? 5 : 4)
                           ? TextInputType.number
                           : TextInputType.text,
@@ -164,6 +174,47 @@ class _InventoryEditDialogState extends ConsumerState<InventoryEditDialog> {
         ),
       ],
     );
+  }
+
+  void _generateCode(int barcodeIndex) {
+    final existing = fields[barcodeIndex].text.trim();
+    if (existing.isNotEmpty) {
+      setState(
+        () => error =
+            'Mã hiện có được giữ nguyên. Xóa trống ô mã nếu muốn cấp mã nội bộ mới.',
+      );
+      return;
+    }
+
+    final usedCodes = <String>{
+      ...?ref
+          .read(productControllerProvider)
+          .asData
+          ?.value
+          .map((p) => p.barcode),
+      ...?ref
+          .read(locationControllerProvider)
+          .asData
+          ?.value
+          .map((l) => l.locationBarcode),
+    };
+
+    final generated = widget.isLocation
+        ? InternalCodeGenerator.generateLocationBarcode(
+            zoneCode: fields[0].text,
+            aisleCode: fields[1].text,
+            rackCode: fields[2].text,
+            binCode: fields[3].text,
+            existingCodes: usedCodes,
+          )
+        : InternalCodeGenerator.generateProductBarcode(
+            sku: fields[1].text,
+            existingCodes: usedCodes,
+          );
+    setState(() {
+      fields[barcodeIndex].text = generated;
+      error = null;
+    });
   }
 
   Future<void> save() async {
