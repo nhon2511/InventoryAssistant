@@ -200,6 +200,7 @@ class PreviewRepository
   final changes = StreamController<List<InventoryItem>>.broadcast();
   static const missing = ServerFailure(
     message: 'Không tìm thấy trong dữ liệu xem trước.',
+    statusCode: 404,
   );
   @override
   bool get available => true;
@@ -349,7 +350,17 @@ class PreviewRepository
           p.id != product.id &&
           (p.sku == product.sku || p.barcode == product.barcode),
     )) {
-      return const Left(ServerFailure(message: 'SKU hoặc mã vạch đã tồn tại.'));
+      return const Left(
+        ServerFailure(message: 'SKU hoặc mã vạch đã tồn tại.', statusCode: 409),
+      );
+    }
+    if (locations.any((l) => l.locationBarcode == product.barcode)) {
+      return const Left(
+        ServerFailure(
+          message: 'Mã vạch sản phẩm trùng với mã vị trí kho.',
+          statusCode: 409,
+        ),
+      );
     }
     final saved = product.id.isEmpty
         ? Product(
@@ -390,7 +401,18 @@ class PreviewRepository
               l.locationBarcode == location.locationBarcode),
     )) {
       return const Left(
-        ServerFailure(message: 'Mã vị trí hoặc mã vạch đã tồn tại.'),
+        ServerFailure(
+          message: 'Mã vị trí hoặc mã vạch đã tồn tại.',
+          statusCode: 409,
+        ),
+      );
+    }
+    if (products.any((p) => p.barcode == location.locationBarcode)) {
+      return const Left(
+        ServerFailure(
+          message: 'Mã vạch vị trí trùng với mã vạch sản phẩm.',
+          statusCode: 409,
+        ),
       );
     }
     final saved = location.id.isEmpty
