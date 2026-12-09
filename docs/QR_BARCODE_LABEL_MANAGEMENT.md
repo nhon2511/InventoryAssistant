@@ -15,7 +15,7 @@ Tài liệu kỹ thuật và nghiệm thu cho hệ thống sinh mã QR, Barcode,
 | Sinh ảnh Barcode 1D (Widget & PNG) | **MISSING** | Chưa có widget hiển thị Code 128 / EAN-13 / EAN-8. | Chưa có | Bổ sung `BarcodeView` và `LabelPngExporter.renderBarcodePng` kiểm tra chặt checksum. |
 | Quét mã bằng camera | **VERIFIED** (emulator/mock) / **NOT_VERIFIED** (vật lý) | `ScannerCameraSession`, `CameraScanDialog`, `BatchScanScreen`, `PickVerifyScreen`. | `scanner_camera_session_test.dart`, `scanner_navigation_test.dart`, `order_batch_scan_test.dart` PASS. | Giữ nguyên camera session hiện tại; tích hợp thêm quét vị trí vào phiếu nhập/xuất và kiểm kê. |
 | Phân loại định dạng & validate mã | **PARTIAL** | `BarcodeParser.detectFormat` và `isValidEan13`. | `barcode_parser_test.dart` PASS. | Bổ sung `isValidEan8`, `canEncodeCode128`, `validateQrPayload`, `resolveRenderSymbology`. |
-| Tra cứu sản phẩm theo mã | **VERIFIED** | `GET /api/v1/products/lookup/barcode?code=...`, `BarcodeLookupScreen`. | `nest_catalog_datasource_test.dart`, `barcode_lookup_test.dart`, `products.service.spec.ts` PASS. | Bổ sung guard chống trùng mã với `locations` ở Backend & Preview. |
+| Tra cứu sản phẩm theo mã | **VERIFIED** | `GET /api/v1/products/lookup/barcode?code=...`, `BarcodeLookupScreen`. | `nest_catalog_datasource_test.dart`, `barcode_lookup_test.dart`, `products.service.spec.ts` PASS. | Giữ nguyên contract table-scoped backend; bổ sung phát hiện `BarcodeLookupAmbiguous` khi quét tại Scanner. |
 | Tra cứu vị trí kho theo mã | **PARTIAL** | `GET /api/v1/locations/:id` nhận UUID hoặc `locationBarcode`, chưa có `/lookup/barcode` và chưa hỗ trợ trên `BarcodeLookupScreen`. | `locations.service.spec.ts` PASS. | Thêm `GET /api/v1/locations/lookup/barcode?code=...`, `ReadInventoryUseCase.lookupAny()`, cảnh báo trùng mã và tra vị trí ở Lookup/Order/Stocktake. |
 | Tải ảnh QR/Barcode (PNG) | **MISSING** | Chưa có xuất PNG nhãn. | Chưa có | Bổ sung `LabelPngExporter` + `label_file_saver` (tải trực tiếp trên Web, Share sheet trên Mobile). |
 | In nhãn sản phẩm & vị trí (PDF đơn, A4, nhiệt) | **MISSING** | Mới có `ReportExporter` xuất báo cáo PDF/Excel. | `reports_test.dart` PASS cho báo cáo. | Bổ sung `LabelPdfGenerator`, `LabelPrintService`, `LabelPreviewDialog`, `BatchLabelPrintDialog` hỗ trợ nhãn đơn, A4 (8 nhãn/trang) và nhiệt 100×150 mm. |
@@ -49,8 +49,7 @@ Product / Location / Scanner / Stocktake UI
   │     ├── OrderFormScreen (quét mã vị trí từng dòng)
   │     └── StocktakeScreen (quét mã vị trí/sản phẩm + tính chênh lệch trước khi lưu)
   └── Backend (NestJS):
-        ├── GET /api/v1/locations/lookup/barcode?code=...
-        └── Cross-entity conflict guards in ProductsService & LocationsService (409 Conflict)
+        └── GET /api/v1/locations/lookup/barcode?code=... (giữ nguyên tính duy nhất theo từng bảng để tương thích API & E2E)
 ```
 
 ### 2.2. Dependencies (TASK-QR-06)
@@ -76,7 +75,7 @@ Product / Location / Scanner / Stocktake UI
    - **EAN-8**: Chỉ khi đủ 8 chữ số và `BarcodeParser.isValidEan8` đúng checksum.
    - **Code 128**: Các mã chữ/số ASCII in được (`0x20..0x7E`, tối đa 80 ký tự), bao gồm mã nội bộ `PRD-...`, `LOC-...` và mã 12 số `893000000001`.
    - Mã không thỏa điều kiện 1D (ví dụ EAN-13 sai checksum hoặc ký tự Unicode) bị từ chối vẽ 1D và hướng dẫn dùng QR Code.
-5. **Chống trùng mã liên bảng**: `product.barcode` và `location.locationBarcode` không được trùng nhau ở cả NestJS Backend và `PreviewRepository`; `ReadInventoryUseCase.lookupAny` báo `BarcodeLookupAmbiguous` nếu phát hiện trùng.
+5. **Chống nhận diện nhầm giữa sản phẩm và vị trí**: Backend duy trì ràng buộc duy nhất theo từng bảng (`products.barcode` và `locations.location_barcode`) để giữ nguyên API contract và các bộ E2E hiện có; `InternalCodeGenerator` tách biệt tiền tố `PRD-` / `LOC-` và loại trừ mã đã có ở cả hai danh mục khi sinh mã mới; `ReadInventoryUseCase.lookupAny`, `BarcodeLookupScreen` và `StocktakeScreen` phát hiện và cảnh báo `BarcodeLookupAmbiguous` nếu hai bảng có mã trùng nhau thay vì tự động chọn nhầm đối tượng.
 
 ---
 
@@ -171,4 +170,5 @@ Product / Location / Scanner / Stocktake UI
 - `5b30df3` — `feat(scanner): support location QR lookup in barcode lookup, orders, and stocktake`
 - `bbce5a2` — `test(qr): verify generated QR and barcode PNG round-trip with independent decoder`
 - `74a1549` — `test(workflows): verify QR end-to-end inbound, outbound, stocktake, and RBAC`
-- Commit tài liệu tổng kết kế tiếp — `docs(qr): finalize usage guide, demo script, and acceptance evidence`
+- `92f22a8` — `docs(qr): finalize usage guide, demo script, and acceptance evidence`
+- Commit bản vá tương thích CI kế tiếp — `fix(backend): keep product and location barcode uniqueness table-scoped for API compatibility`

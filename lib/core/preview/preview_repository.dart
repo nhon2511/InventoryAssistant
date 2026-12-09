@@ -354,14 +354,6 @@ class PreviewRepository
         ServerFailure(message: 'SKU hoặc mã vạch đã tồn tại.', statusCode: 409),
       );
     }
-    if (locations.any((l) => l.locationBarcode == product.barcode)) {
-      return const Left(
-        ServerFailure(
-          message: 'Mã vạch sản phẩm trùng với mã vị trí kho.',
-          statusCode: 409,
-        ),
-      );
-    }
     final saved = product.id.isEmpty
         ? Product(
             id: const Uuid().v4(),
@@ -403,14 +395,6 @@ class PreviewRepository
       return const Left(
         ServerFailure(
           message: 'Mã vị trí hoặc mã vạch đã tồn tại.',
-          statusCode: 409,
-        ),
-      );
-    }
-    if (products.any((p) => p.barcode == location.locationBarcode)) {
-      return const Left(
-        ServerFailure(
-          message: 'Mã vạch vị trí trùng với mã vạch sản phẩm.',
           statusCode: 409,
         ),
       );
