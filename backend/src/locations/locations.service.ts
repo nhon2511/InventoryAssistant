@@ -33,7 +33,27 @@ export class LocationsService {
     return location;
   }
 
+  async findByBarcode(locationBarcode: string) {
+    const location = await this.prisma.location.findUnique({ where: { locationBarcode } });
+    if (!location) {
+      throw new NotFoundException('Location barcode not found');
+    }
+    return location;
+  }
+
+  private async ensureBarcodeNotUsedByProduct(locationBarcode: string) {
+    const product = await this.prisma.product?.findUnique({
+      where: { barcode: locationBarcode },
+    });
+    if (product) {
+      throw new ConflictException(
+        'Location barcode conflicts with an existing product barcode',
+      );
+    }
+  }
+
   async create(dto: CreateLocationDto) {
+    await this.ensureBarcodeNotUsedByProduct(dto.locationBarcode);
     try {
       return await this.prisma.location.create({
         data: {
@@ -69,6 +89,10 @@ export class LocationsService {
 
     if (Object.keys(data).length === 0) {
       return this.findById(id);
+    }
+
+    if (dto.locationBarcode !== undefined) {
+      await this.ensureBarcodeNotUsedByProduct(dto.locationBarcode);
     }
 
     try {

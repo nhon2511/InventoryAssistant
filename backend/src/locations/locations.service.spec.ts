@@ -12,6 +12,9 @@ function makePrisma() {
       update: vi.fn(),
       delete: vi.fn(),
     },
+    product: {
+      findUnique: vi.fn(),
+    },
   };
 }
 
@@ -73,6 +76,22 @@ describe('LocationsService', () => {
     it('throws NotFoundException when not found', async () => {
       prisma.location.findUnique.mockResolvedValue(null);
       await expect(service.findById('nonexistent')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('findByBarcode', () => {
+    it('finds by exact locationBarcode', async () => {
+      prisma.location.findUnique.mockResolvedValue(SAMPLE_LOCATION);
+      const result = await service.findByBarcode('LOC-ZA-A01-R01-B01');
+      expect(result).toEqual(SAMPLE_LOCATION);
+      expect(prisma.location.findUnique).toHaveBeenCalledWith({
+        where: { locationBarcode: 'LOC-ZA-A01-R01-B01' },
+      });
+    });
+
+    it('throws NotFoundException when barcode missing', async () => {
+      prisma.location.findUnique.mockResolvedValue(null);
+      await expect(service.findByBarcode('UNKNOWN')).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -140,6 +159,20 @@ describe('LocationsService', () => {
         }),
       ).rejects.toThrow(ConflictException);
     });
+
+    it('throws ConflictException when locationBarcode matches an existing product barcode', async () => {
+      prisma.product.findUnique.mockResolvedValue({ id: 'prod-1', barcode: '893000000001' });
+      await expect(
+        service.create({
+          zoneCode: 'Z-A',
+          aisleCode: 'A-01',
+          rackCode: 'R-01',
+          binCode: 'B-01',
+          locationBarcode: '893000000001',
+        }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.location.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('update', () => {
@@ -182,6 +215,14 @@ describe('LocationsService', () => {
       await expect(
         service.update(SAMPLE_LOCATION.id, { locationBarcode: 'DUP' }),
       ).rejects.toThrow(ConflictException);
+    });
+
+    it('throws ConflictException when updated locationBarcode matches a product barcode', async () => {
+      prisma.product.findUnique.mockResolvedValue({ id: 'prod-1', barcode: '893000000001' });
+      await expect(
+        service.update(SAMPLE_LOCATION.id, { locationBarcode: '893000000001' }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.location.update).not.toHaveBeenCalled();
     });
   });
 

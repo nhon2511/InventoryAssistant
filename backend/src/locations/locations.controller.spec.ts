@@ -25,6 +25,7 @@ describe('LocationsController', () => {
     service = {
       findAll: vi.fn(),
       findById: vi.fn(),
+      findByBarcode: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       remove: vi.fn(),
@@ -51,6 +52,12 @@ describe('LocationsController', () => {
     service.findById.mockResolvedValue(SAMPLE);
     expect(await controller.findOne({ id: SAMPLE.id })).toEqual(SAMPLE);
     expect(service.findById).toHaveBeenCalledWith(SAMPLE.id);
+  });
+
+  it('findByBarcode returns a location by code query', async () => {
+    service.findByBarcode.mockResolvedValue(SAMPLE);
+    expect(await controller.findByBarcode({ code: SAMPLE.locationBarcode })).toEqual(SAMPLE);
+    expect(service.findByBarcode).toHaveBeenCalledWith(SAMPLE.locationBarcode);
   });
 
   it('findOne throws NotFoundException', async () => {

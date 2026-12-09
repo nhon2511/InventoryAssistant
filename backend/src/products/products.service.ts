@@ -34,7 +34,19 @@ export class ProductsService {
     return product;
   }
 
+  private async ensureBarcodeNotUsedByLocation(barcode: string) {
+    const location = await this.prisma.location?.findUnique({
+      where: { locationBarcode: barcode },
+    });
+    if (location) {
+      throw new ConflictException(
+        'Product barcode conflicts with an existing location barcode',
+      );
+    }
+  }
+
   async create(dto: CreateProductDto) {
+    await this.ensureBarcodeNotUsedByLocation(dto.barcode);
     try {
       return await this.prisma.product.create({
         data: {
@@ -72,6 +84,10 @@ export class ProductsService {
 
     if (Object.keys(data).length === 0) {
       return this.findById(id);
+    }
+
+    if (dto.barcode !== undefined) {
+      await this.ensureBarcodeNotUsedByLocation(dto.barcode);
     }
 
     try {

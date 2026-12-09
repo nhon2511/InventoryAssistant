@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
+import { Transform } from 'class-transformer';
 import {
   IsNotEmpty,
   IsNumber,
@@ -106,4 +107,13 @@ export class LocationParamsDto {
   @IsString()
   @IsNotEmpty()
   id!: string;
+}
+
+export class LocationBarcodeQueryDto {
+  @ApiProperty({ description: 'Mã Barcode/QR của vị trí' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  code!: string;
 }

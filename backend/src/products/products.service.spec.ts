@@ -12,6 +12,9 @@ function makePrisma() {
       update: vi.fn(),
       delete: vi.fn(),
     },
+    location: {
+      findUnique: vi.fn(),
+    },
   };
 }
 
@@ -112,6 +115,17 @@ describe('ProductsService', () => {
         service.create({ name: 'Test', sku: 'DUP', barcode: 'x' }),
       ).rejects.toThrow(ConflictException);
     });
+
+    it('throws ConflictException when barcode matches an existing locationBarcode', async () => {
+      prisma.location.findUnique.mockResolvedValue({
+        id: 'loc-1',
+        locationBarcode: 'LOC-A010101',
+      });
+      await expect(
+        service.create({ name: 'Test', sku: 'SKU-NEW', barcode: 'LOC-A010101' }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.product.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('update', () => {
@@ -154,6 +168,17 @@ describe('ProductsService', () => {
       await expect(
         service.update(SAMPLE_PRODUCT.id, { barcode: 'DUP' }),
       ).rejects.toThrow(ConflictException);
+    });
+
+    it('throws ConflictException when updated barcode matches an existing locationBarcode', async () => {
+      prisma.location.findUnique.mockResolvedValue({
+        id: 'loc-1',
+        locationBarcode: 'LOC-A010101',
+      });
+      await expect(
+        service.update(SAMPLE_PRODUCT.id, { barcode: 'LOC-A010101' }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.product.update).not.toHaveBeenCalled();
     });
   });
 
