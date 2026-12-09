@@ -12,11 +12,13 @@ import 'package:smart_wms/core/preview/preview_mode.dart';
 import 'package:smart_wms/core/preview/preview_repository.dart';
 import 'package:smart_wms/core/utils/typedefs.dart';
 import 'package:smart_wms/features/inbound/presentation/widgets/barcode_lookup_screen.dart';
+import 'package:smart_wms/features/inventory/domain/entities/location.dart';
 import 'package:smart_wms/features/inventory/domain/entities/product.dart';
 
 class _Catalog extends PreviewRepository {
   final barcodeRequests = <String>[];
   final firstRequest = Completer<Either<Failure, Product>>();
+  bool simulateCollision = false;
 
   @override
   FutureEither<Product> getProductByBarcode(String barcode) {
@@ -27,7 +29,18 @@ class _Catalog extends PreviewRepository {
         const Left(ServerFailure(message: 'internal 404', statusCode: 404)),
       );
     }
+    if (simulateCollision && barcode == 'COLLIDE-01') {
+      return Future.value(Right(products.first));
+    }
     return super.getProductByBarcode(barcode);
+  }
+
+  @override
+  FutureEither<Location> getLocationByBarcode(String barcode) {
+    if (simulateCollision && barcode == 'COLLIDE-01') {
+      return Future.value(Right(locations.first));
+    }
+    return super.getLocationByBarcode(barcode);
   }
 }
 
@@ -98,8 +111,30 @@ void main() {
       expect(find.text('Găng tay bảo hộ'), findsNothing);
       await tester.tap(lookup);
       await tester.pumpAndSettle();
-      expect(find.text('Không tìm thấy sản phẩm theo mã này.'), findsOneWidget);
+      expect(
+        find.text('Không tìm thấy sản phẩm hoặc vị trí theo mã này.'),
+        findsOneWidget,
+      );
       expect(find.text('internal 404'), findsNothing);
+
+      // Location lookup works from the unified lookup screen.
+      await tester.enterText(input, 'LOC-A010101');
+      await tester.pumpAndSettle();
+      await tester.tap(lookup);
+      await tester.pumpAndSettle();
+      expect(find.text('A-01-01-01'), findsOneWidget);
+      expect(find.textContaining('LOC-A010101'), findsWidgets);
+
+      // Ambiguous collision between product and location is explicitly flagged.
+      catalog.simulateCollision = true;
+      await tester.enterText(input, 'COLLIDE-01');
+      await tester.pumpAndSettle();
+      await tester.tap(lookup);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Cảnh báo trùng mã định danh'),
+        findsOneWidget,
+      );
     },
   );
 }

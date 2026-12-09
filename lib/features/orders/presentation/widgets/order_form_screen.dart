@@ -13,6 +13,7 @@ import 'package:smart_wms/features/auth/presentation/controllers/auth_controller
 import 'package:smart_wms/features/auth/presentation/states/auth_state.dart';
 import 'package:smart_wms/features/inbound/domain/entities/warehouse_order.dart';
 import 'package:smart_wms/features/inbound/presentation/controllers/batch_scanner_controller.dart';
+import 'package:smart_wms/features/inbound/presentation/widgets/camera_scan_dialog.dart';
 import 'package:smart_wms/features/inventory/domain/entities/inventory_item.dart';
 import 'package:smart_wms/features/inventory/domain/entities/location.dart';
 import 'package:smart_wms/features/inventory/domain/entities/product.dart';
@@ -359,33 +360,54 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
                   validator: (v) => v == null ? 'Chọn sản phẩm' : null,
                 ),
 
-                DropdownButtonFormField<String>(
-                  initialValue: locations.any((l) => l.id == line.locationId)
-                      ? line.locationId
-                      : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Vị trí *'),
-                  items: locations
-                      .map(
-                        (l) => DropdownMenuItem(
-                          value: l.id,
-                          child: Text(l.displayLabel),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue:
+                            locations.any((l) => l.id == line.locationId)
+                            ? line.locationId
+                            : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Vị trí *',
                         ),
-                      )
-                      .toList(),
-                  onChanged: editingLocked
-                      ? null
-                      : (v) => setState(() {
-                          line
-                            ..locationId = v
-                            ..inventoryItemId = null;
-                          if (widget.type == OrderType.outbound) {
-                            line.lotNumber.clear();
-                            line.expiryDate.clear();
-                          }
-                        }),
-                  menuMaxHeight: 320,
-                  validator: (v) => v == null ? 'Chọn vị trí' : null,
+                        items: locations
+                            .map(
+                              (l) => DropdownMenuItem(
+                                value: l.id,
+                                child: Text(l.displayLabel),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: editingLocked
+                            ? null
+                            : (v) => setState(() {
+                                line
+                                  ..locationId = v
+                                  ..inventoryItemId = null;
+                                if (widget.type == OrderType.outbound) {
+                                  line.lotNumber.clear();
+                                  line.expiryDate.clear();
+                                }
+                              }),
+                        menuMaxHeight: 320,
+                        validator: (v) => v == null ? 'Chọn vị trí' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: IconButton.outlined(
+                        tooltip: 'Quét mã vị trí',
+                        onPressed: editingLocked
+                            ? null
+                            : () => _scanLocationForLine(line, locations),
+                        icon: const Icon(Icons.qr_code_scanner),
+                      ),
+                    ),
+                  ],
                 ),
 
                 TextFormField(
@@ -685,6 +707,75 @@ class _OrderFormScreenState extends ConsumerState<OrderFormScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _scanLocationForLine(
+    _Line line,
+    List<Location> locations,
+  ) async {
+    String? code;
+    if (CameraScanDialog.supported) {
+      code = await showDialog<String>(
+        context: context,
+        builder: (_) => const CameraScanDialog(),
+      );
+    } else {
+      final controller = TextEditingController();
+      code = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Quét / nhập mã vị trí'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Mã vị trí (ví dụ: LOC-A010101)',
+            ),
+            onSubmitted: (value) => Navigator.pop(dialogContext, value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, controller.text),
+              child: const Text('Áp dụng'),
+            ),
+          ],
+        ),
+      );
+      controller.dispose();
+    }
+    if (!mounted || code == null || code.trim().isEmpty) return;
+
+    final trimmed = code.trim();
+    final match = locations
+        .where((l) => l.locationBarcode == trimmed)
+        .firstOrNull;
+    if (match == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Không tìm thấy vị trí có mã $trimmed.')),
+        );
+      return;
+    }
+
+    setState(() {
+      line
+        ..locationId = match.id
+        ..inventoryItemId = null;
+      if (widget.type == OrderType.outbound) {
+        line.lotNumber.clear();
+        line.expiryDate.clear();
+      }
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Đã chọn vị trí ${match.displayLabel}.')),
+      );
   }
 
   Future<void> scanIntoOrder(List<Product> products) async {
