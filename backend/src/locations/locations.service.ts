@@ -33,6 +33,14 @@ export class LocationsService {
     return location;
   }
 
+  async findByBarcode(locationBarcode: string) {
+    const location = await this.prisma.location.findUnique({ where: { locationBarcode } });
+    if (!location) {
+      throw new NotFoundException('Location barcode not found');
+    }
+    return location;
+  }
+
   async create(dto: CreateLocationDto) {
     try {
       return await this.prisma.location.create({

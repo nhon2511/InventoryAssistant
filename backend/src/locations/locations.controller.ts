@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,6 +26,7 @@ import { JwtAuthenticationGuard } from '../auth/authentication.guard.js';
 import { RequireTrustedRoles, TrustedRolesGuard } from '../auth/trusted-roles.guard.js';
 import {
   CreateLocationDto,
+  LocationBarcodeQueryDto,
   LocationParamsDto,
   LocationResponseDto,
   UpdateLocationDto,
@@ -44,6 +46,14 @@ export class LocationsController {
   @ApiUnauthorizedResponse({ description: 'Token không hợp lệ.' })
   async findAll(): Promise<LocationResponseDto[]> {
     return this.locationsService.findAll();
+  }
+
+  @Get('lookup/barcode')
+  @ApiOperation({ summary: 'Tra cứu vị trí theo mã Barcode/QR' })
+  @ApiOkResponse({ description: 'Thông tin vị trí kệ kho.', type: LocationResponseDto })
+  @ApiNotFoundResponse({ description: 'Mã không có trong danh mục vị trí.' })
+  async findByBarcode(@Query() query: LocationBarcodeQueryDto): Promise<LocationResponseDto> {
+    return this.locationsService.findByBarcode(query.code);
   }
 
   @Get(':id')

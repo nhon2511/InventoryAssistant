@@ -76,6 +76,22 @@ describe('LocationsService', () => {
     });
   });
 
+  describe('findByBarcode', () => {
+    it('finds by exact locationBarcode', async () => {
+      prisma.location.findUnique.mockResolvedValue(SAMPLE_LOCATION);
+      const result = await service.findByBarcode('LOC-ZA-A01-R01-B01');
+      expect(result).toEqual(SAMPLE_LOCATION);
+      expect(prisma.location.findUnique).toHaveBeenCalledWith({
+        where: { locationBarcode: 'LOC-ZA-A01-R01-B01' },
+      });
+    });
+
+    it('throws NotFoundException when barcode missing', async () => {
+      prisma.location.findUnique.mockResolvedValue(null);
+      await expect(service.findByBarcode('UNKNOWN')).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('create', () => {
     it('creates a location successfully', async () => {
       prisma.location.create.mockResolvedValue(SAMPLE_LOCATION);

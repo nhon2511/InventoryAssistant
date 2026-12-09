@@ -8,6 +8,9 @@ import 'package:smart_wms/features/auth/presentation/states/auth_state.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/inventory_workspace_controller.dart';
 import 'package:smart_wms/features/inventory/presentation/controllers/location_controller.dart';
 import 'package:smart_wms/features/inventory/presentation/widgets/inventory_edit_dialog.dart';
+import 'package:smart_wms/features/labels/domain/entities/label_item.dart';
+import 'package:smart_wms/features/labels/presentation/widgets/batch_label_print_dialog.dart';
+import 'package:smart_wms/features/labels/presentation/widgets/label_preview_dialog.dart';
 
 class LocationListScreen extends ConsumerStatefulWidget {
   const LocationListScreen({super.key});
@@ -18,6 +21,8 @@ class LocationListScreen extends ConsumerStatefulWidget {
 class _LocationListScreenState extends ConsumerState<LocationListScreen> {
   String query = '';
   bool busy = false;
+  bool selectionMode = false;
+  final Set<String> selectedIds = <String>{};
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
@@ -37,6 +42,20 @@ class _LocationListScreenState extends ConsumerState<LocationListScreen> {
                     title: 'Vị trí lưu trữ',
                     description: 'Tra cứu khu, dãy, kệ và ô chứa hàng.',
                     actions: [
+                      OutlinedButton.icon(
+                        onPressed: () => setState(() {
+                          selectionMode = !selectionMode;
+                          if (!selectionMode) selectedIds.clear();
+                        }),
+                        icon: Icon(
+                          selectionMode
+                              ? Icons.close
+                              : Icons.qr_code_2_outlined,
+                        ),
+                        label: Text(
+                          selectionMode ? 'Hủy chọn' : 'In nhãn hàng loạt',
+                        ),
+                      ),
                       if (editor)
                         FilledButton.icon(
                           onPressed: () => showDialog<void>(
@@ -92,6 +111,57 @@ class _LocationListScreenState extends ConsumerState<LocationListScreen> {
                           ),
                         ),
                       ),
+                      if (selectionMode)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            workspacePadding(context).left,
+                            0,
+                            workspacePadding(context).right,
+                            8,
+                          ),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              TextButton(
+                                onPressed: filtered.isEmpty
+                                    ? null
+                                    : () => setState(
+                                        () => selectedIds.addAll(
+                                          filtered.map((l) => l.id),
+                                        ),
+                                      ),
+                                child: const Text('Chọn tất cả'),
+                              ),
+                              TextButton(
+                                onPressed: selectedIds.isEmpty
+                                    ? null
+                                    : () => setState(selectedIds.clear),
+                                child: const Text('Bỏ chọn'),
+                              ),
+                              FilledButton.icon(
+                                onPressed: selectedIds.isEmpty
+                                    ? null
+                                    : () {
+                                        final selectedLocations = locations
+                                            .where(
+                                              (l) => selectedIds.contains(l.id),
+                                            )
+                                            .map(LabelItem.fromLocation)
+                                            .toList();
+                                        if (selectedLocations.isEmpty) return;
+                                        BatchLabelPrintDialog.show(
+                                          context,
+                                          items: selectedLocations,
+                                        );
+                                      },
+                                icon: const Icon(Icons.print_outlined),
+                                label: Text('In nhãn (${selectedIds.length})'),
+                              ),
+                            ],
+                          ),
+                        ),
                       Expanded(
                         child: filtered.isEmpty
                             ? Center(
@@ -111,24 +181,38 @@ class _LocationListScreenState extends ConsumerState<LocationListScreen> {
                                 itemCount: filtered.length,
                                 itemBuilder: (context, index) {
                                   final l = filtered[index];
+                                  final selected = selectedIds.contains(l.id);
                                   return ListTile(
                                     minVerticalPadding: 12,
-                                    leading: Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primaryContainer,
-                                        borderRadius: BorderRadius.circular(9),
-                                      ),
-                                      child: Icon(
-                                        Icons.location_on_outlined,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer,
-                                      ),
-                                    ),
+                                    leading: selectionMode
+                                        ? Checkbox(
+                                            value: selected,
+                                            onChanged: (checked) =>
+                                                setState(() {
+                                                  if (checked ?? false) {
+                                                    selectedIds.add(l.id);
+                                                  } else {
+                                                    selectedIds.remove(l.id);
+                                                  }
+                                                }),
+                                          )
+                                        : Container(
+                                            width: 42,
+                                            height: 42,
+                                            decoration: BoxDecoration(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primaryContainer,
+                                              borderRadius:
+                                                  BorderRadius.circular(9),
+                                            ),
+                                            child: Icon(
+                                              Icons.location_on_outlined,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer,
+                                            ),
+                                          ),
                                     title: Text(
                                       l.displayLabel,
                                       style: Theme.of(context)
@@ -139,97 +223,116 @@ class _LocationListScreenState extends ConsumerState<LocationListScreen> {
                                       'Mã vị trí ${l.locationBarcode}\nSức chứa ${l.maxCapacityKg == null ? "Chưa cung cấp" : "${l.maxCapacityKg} kg"}',
                                     ),
                                     isThreeLine: true,
-                                    onTap: () => showDialog<void>(
-                                      context: context,
-                                      builder: (_) => AlertDialog(
-                                        title: Text(l.displayLabel),
-                                        content: Text(
-                                          'Khu: ${l.zoneCode}\nDãy: ${l.aisleCode}\nKệ: ${l.rackCode}\nÔ: ${l.binCode}\nMã vạch: ${l.locationBarcode}',
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context),
-                                            child: const Text('Đóng'),
+                                    onTap: selectionMode
+                                        ? () => setState(() {
+                                            if (selected) {
+                                              selectedIds.remove(l.id);
+                                            } else {
+                                              selectedIds.add(l.id);
+                                            }
+                                          })
+                                        : () => LabelPreviewDialog.show(
+                                            context,
+                                            item: LabelItem.fromLocation(l),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    trailing: editor
-                                        ? PopupMenuButton<String>(
-                                            enabled: !busy,
-                                            tooltip: 'Thao tác vị trí',
-                                            onSelected: (action) async {
-                                              if (action == 'edit') {
-                                                await showDialog<void>(
-                                                  context: context,
-                                                  builder: (_) =>
-                                                      InventoryEditDialog(
-                                                        isLocation: true,
-                                                        location: l,
-                                                      ),
-                                                );
-                                                return;
-                                              }
-                                              if (!await ConfirmDialog.show(
-                                                context,
-                                                title: 'Xóa vị trí?',
-                                                content: 'Chỉ được xóa vị trí không có tồn và tham chiếu. Backend phải xác nhận điều kiện này.',
-                                                isDestructive: true,
-                                              )) {
-                                                return;
-                                              }
-                                              if (!mounted) return;
-                                              setState(() => busy = true);
-                                              final result = await ref
-                                                  .read(
-                                                    maintainInventoryProvider,
-                                                  )
-                                                  .deleteLocation(
-                                                    l.id,
-                                                    auth.profile.role,
-                                                  );
-                                              if (!mounted) return;
-                                              setState(() => busy = false);
-                                              result.fold(
-                                                (f) =>
-                                                    ScaffoldMessenger.of(
+                                    trailing: selectionMode
+                                        ? null
+                                        : Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              IconButton(
+                                                tooltip: 'Xem mã QR & in nhãn',
+                                                onPressed: () =>
+                                                    LabelPreviewDialog.show(
                                                       context,
-                                                    ).showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          f.message,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                (_) {
-                                                  ref.invalidate(
-                                                    locationControllerProvider,
-                                                  );
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text(
-                                                            'Đã xóa vị trí.',
+                                                      item:
+                                                          LabelItem.fromLocation(
+                                                            l,
                                                           ),
-                                                        ),
-                                                      );
-                                                },
-                                              );
-                                            },
-                                            itemBuilder: (_) => [
-                                              const PopupMenuItem(
-                                                value: 'edit',
-                                                child: Text('Sửa'),
+                                                    ),
+                                                icon: const Icon(
+                                                  Icons.qr_code_2,
+                                                ),
                                               ),
-                                              if (admin)
-                                                const PopupMenuItem(
-                                                  value: 'delete',
-                                                  child: Text('Xóa'),
+                                              if (editor)
+                                                PopupMenuButton<String>(
+                                                  enabled: !busy,
+                                                  tooltip: 'Thao tác vị trí',
+                                                  onSelected: (action) async {
+                                                    if (action == 'edit') {
+                                                      await showDialog<void>(
+                                                        context: context,
+                                                        builder: (_) =>
+                                                            InventoryEditDialog(
+                                                              isLocation: true,
+                                                              location: l,
+                                                            ),
+                                                      );
+                                                      return;
+                                                    }
+                                                    if (!await ConfirmDialog.show(
+                                                      context,
+                                                      title: 'Xóa vị trí?',
+                                                      content: 'Chỉ được xóa vị trí không có tồn và tham chiếu. Backend phải xác nhận điều kiện này.',
+                                                      isDestructive: true,
+                                                    )) {
+                                                      return;
+                                                    }
+                                                    if (!mounted) return;
+                                                    setState(() => busy = true);
+                                                    final result = await ref
+                                                        .read(
+                                                          maintainInventoryProvider,
+                                                        )
+                                                        .deleteLocation(
+                                                          l.id,
+                                                          auth.profile.role,
+                                                        );
+                                                    if (!mounted) return;
+                                                    setState(
+                                                      () => busy = false,
+                                                    );
+                                                    result.fold(
+                                                      (f) =>
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                f.message,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                      (_) {
+                                                        ref.invalidate(
+                                                          locationControllerProvider,
+                                                        );
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          const SnackBar(
+                                                            content: Text(
+                                                              'Đã xóa vị trí.',
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                  itemBuilder: (_) => [
+                                                    const PopupMenuItem(
+                                                      value: 'edit',
+                                                      child: Text('Sửa'),
+                                                    ),
+                                                    if (admin)
+                                                      const PopupMenuItem(
+                                                        value: 'delete',
+                                                        child: Text('Xóa'),
+                                                      ),
+                                                  ],
                                                 ),
                                             ],
-                                          )
-                                        : null,
+                                          ),
                                   );
                                 },
                               ),

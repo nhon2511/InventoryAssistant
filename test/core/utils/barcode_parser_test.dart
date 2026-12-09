@@ -12,10 +12,7 @@ void main() {
       });
 
       test('detects EAN-8 format', () {
-        expect(
-          BarcodeParser.detectFormat('96385074'),
-          BarcodeFormat.ean8,
-        );
+        expect(BarcodeParser.detectFormat('96385074'), BarcodeFormat.ean8);
       });
 
       test('detects Code128 format', () {
@@ -48,6 +45,61 @@ void main() {
 
       test('returns false for non-numeric', () {
         expect(BarcodeParser.isValidEan13('400638133393A'), isFalse);
+      });
+    });
+
+    group('isValidEan8', () {
+      test('returns true for valid EAN-8', () {
+        expect(BarcodeParser.isValidEan8('96385074'), isTrue);
+      });
+
+      test('returns false for invalid EAN-8 check digit', () {
+        expect(BarcodeParser.isValidEan8('96385075'), isFalse);
+      });
+    });
+
+    group('validateQrPayload & resolveRenderSymbology', () {
+      test(
+        'preserves leading zeros and rejects empty/over-length payloads',
+        () {
+          final ok = BarcodeParser.validateQrPayload('  000123456789  ');
+          expect(ok.isValid, isTrue);
+          expect(ok.value, '000123456789');
+
+          expect(BarcodeParser.validateQrPayload('   ').isValid, isFalse);
+          expect(BarcodeParser.validateQrPayload('A' * 201).isValid, isFalse);
+        },
+      );
+
+      test('selects strict symbology without rendering bad EAN checksums', () {
+        expect(
+          BarcodeParser.resolveRenderSymbology('4006381333931'),
+          LabelBarcodeSymbology.ean13,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('4006381333932'),
+          LabelBarcodeSymbology.unsupported,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('96385074'),
+          LabelBarcodeSymbology.ean8,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('96385075'),
+          LabelBarcodeSymbology.unsupported,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('893000000001'),
+          LabelBarcodeSymbology.code128,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('LOC-A010101'),
+          LabelBarcodeSymbology.code128,
+        );
+        expect(
+          BarcodeParser.resolveRenderSymbology('Sản phẩm tiếng Việt'),
+          LabelBarcodeSymbology.unsupported,
+        );
       });
     });
   });

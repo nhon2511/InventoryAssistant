@@ -91,6 +91,18 @@ void main() {
     expect((await api.productByBarcode(code)).id, 'p1');
   });
 
+  test('sends location barcode as exact lookup query', () async {
+    const code = 'LOC-A/01?zone=1';
+    final api = source(
+      MockClient((request) async {
+        expect(request.url.path, '/api/v1/locations/lookup/barcode');
+        expect(request.url.queryParameters, {'code': code});
+        return http.Response(jsonEncode(envelope(locationJson)), 200);
+      }),
+    );
+    expect((await api.locationByBarcode(code)).id, 'l1');
+  });
+
   test('creates, updates and deletes with correct method and body', () async {
     final calls = <String>[];
     final api = source(
