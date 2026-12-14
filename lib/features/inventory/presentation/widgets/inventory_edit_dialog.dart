@@ -128,6 +128,11 @@ class _InventoryEditDialogState extends ConsumerState<InventoryEditDialog> {
                           return 'Trường bắt buộc';
                         }
                         if (!widget.isLocation &&
+                            i == 3 &&
+                            RegExp(r'\d').hasMatch(v!)) {
+                          return 'Đơn vị chỉ được nhập chữ, không chứa số';
+                        }
+                        if (!widget.isLocation &&
                             i == 4 &&
                             (int.tryParse(v ?? '') == null ||
                                 int.parse(v!) < 0)) {

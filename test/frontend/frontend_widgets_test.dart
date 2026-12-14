@@ -312,6 +312,16 @@ void main() {
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Trường bắt buộc'), findsWidgets);
+      await tester.enterText(
+        find.byType(TextFormField).at(3),
+        '123',
+      );
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Đơn vị chỉ được nhập chữ, không chứa số'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }
